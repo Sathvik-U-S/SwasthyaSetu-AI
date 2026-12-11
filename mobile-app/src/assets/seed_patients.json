@@ -11,10 +11,10 @@
     "history": [
       {
         "visit_date": "2026-10-25",
-        "systolic_bp": 138,
-        "diastolic_bp": 88,
-        "random_glucose": 190,
-        "spo2": 97,
+        "systolic_bp": 172,
+        "diastolic_bp": 102,
+        "random_glucose": 268,
+        "spo2": 91,
         "prescription": "Tab Amlodipine 5mg OD, Tab Metformin 500mg BD (30 days)",
         "supply_days": 30
       }

@@ -26,7 +26,7 @@ Related: [[00 - Index]] | [[06 - V2 Roadmap]]
    - *Solution*: Auto-generate a simple **Sun / Noon / Moon** (Morning / Afternoon / Night) visual dosage card in Kannada/Hindi + a QR code for their next camp visit.
 2. **Village Cluster / Outbreak Radar (PHC Heatmap)**
    - *Problem*: ASHA workers see individual patients, but PHC doctors miss village-level spikes.
-   - *Solution*: Group synced visits by `village` + `risk_level` to flag *"Holebenavalli: 4 High-Risk Hypertension cases this week"* on a simple dashboard card.
+   - *Solution*: [DONE — Backend] `GET /api/analytics/village-clusters` in `backend/main.py` groups synced visits by `village` + `risk_level` and flags `cluster_alert: true` when `high + moderate >= 2`. Frontend card to be wired by Member 2.
 3. **1-Tap "Missed Call / WhatsApp" ASHA Alert**
    - *Problem*: ASHA workers use WhatsApp daily, not complex dashboards.
    - *Solution*: A 1-tap `Share on WhatsApp` (`wa.me/?text=...`) button on `AshaDashboard` that pre-fills the patient's follow-up summary in local language.

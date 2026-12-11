@@ -11,16 +11,16 @@ Related: [[00 - Index]] | [[01 - Architecture Overview]]
 
 ## API Endpoints
 
-| Endpoint | File | Purpose |
-| :--- | :--- | :--- |
-| `GET /api/health` | `main.py` | Health check |
-| `POST /api/sync` | `main.py` | CRDT Last-Writer-Wins merge `(version, updated_at)`, Presidio masking, FHIR R4 generation, auto-creates `asha_tasks` if `risk_score >= 0.55` or `risk_level in ("HIGH", "MODERATE")` |
-| `GET /api/privacy-inspector` | `main.py` | Returns raw, Presidio-masked, and FHIR R4 bundles |
-| `GET /api/asha/tasks` | `main.py` | Lists ASHA 3-day follow-up tasks |
-| `POST /api/asha/tasks/{task_id}/checkin` | `main.py` | Updates task status (`Urgent PHC Referral`, `Stabilizing`, or `Needs Doctor Review`) |
-| `GET /api/capabilities/ai` | `ocr_bhashini.py` | Reports PaddleOCR / Bhashini availability |
-| `POST /api/ocr/prescription` | `ocr_bhashini.py` | Lazy-loads `PaddleOCR(use_textline_orientation=True, lang="en")` + `parse_prescription_lines()` |
-| `POST /api/bhashini/translate` | `ocr_bhashini.py` | Bhashini ULCA/Dhruva NMT pipeline with `CLINICAL_INDIC_GLOSSARY` fallback |
+| Endpoint                                 | File              | Purpose                                                                                                                                                                              |
+| :--------------------------------------- | :---------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/health`                        | `main.py`         | Health check                                                                                                                                                                         |
+| `POST /api/sync`                         | `main.py`         | CRDT Last-Writer-Wins merge `(version, updated_at)`, Presidio masking, FHIR R4 generation, auto-creates `asha_tasks` if `risk_score >= 0.55` or `risk_level in ("HIGH", "MODERATE")` |
+| `GET /api/privacy-inspector`             | `main.py`         | Returns raw, Presidio-masked, and FHIR R4 bundles                                                                                                                                    |
+| `GET /api/asha/tasks`                    | `main.py`         | Lists ASHA 3-day follow-up tasks                                                                                                                                                     |
+| `POST /api/asha/tasks/{task_id}/checkin` | `main.py`         | Updates task status (`Urgent PHC Referral`, `Stabilizing`, or `Needs Doctor Review`)                                                                                                 |
+| `GET /api/capabilities/ai`               | `ocr_bhashini.py` | Reports PaddleOCR / Bhashini availability                                                                                                                                            |
+| `POST /api/ocr/prescription`             | `ocr_bhashini.py` | Lazy-loads `PaddleOCR(use_textline_orientation=True, lang="en")` + `parse_prescription_lines()`                                                                                      |
+| `POST /api/bhashini/translate`           | `ocr_bhashini.py` | Bhashini ULCA/Dhruva NMT pipeline with `CLINICAL_INDIC_GLOSSARY` fallback                                                                                                            |
 
 ## Privacy & FHIR R4 (`privacy_fhir.py`)
 - `hash_abha_id()`: Salted SHA-256 truncated to 24 chars (`ABHA-SHA256-...`).

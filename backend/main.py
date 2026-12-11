@@ -9,6 +9,15 @@ from fastapi.middleware.cors import CORSMiddleware
 from schemas import SyncBatchRequest, AshaCheckInRequest
 from privacy_fhir import anonymize_visit_for_cloud, build_fhir_r4_bundle
 
+for _env_path in (os.path.join(os.path.dirname(__file__), "..", ".env"), os.path.join(os.path.dirname(__file__), ".env")):
+    if os.path.exists(_env_path):
+        with open(_env_path, encoding="utf-8") as _ef:
+            for _line in _ef:
+                _line = _line.strip()
+                if _line and not _line.startswith("#") and "=" in _line:
+                    _k, _v = _line.split("=", 1)
+                    os.environ.setdefault(_k.strip(), _v.strip().strip('"').strip("'"))
+
 DATABASE_URL = os.getenv("DATABASE_URL")
 USE_POSTGRES = bool(DATABASE_URL and DATABASE_URL.startswith("postgres"))
 if USE_POSTGRES:
@@ -149,10 +158,11 @@ def crdt_delta_sync(batch: SyncBatchRequest, background_tasks: BackgroundTasks):
 
     for visit in batch.visits:
         v_dict = visit.model_dump()
-        existing = cur.execute(
+        cur.execute(
             _q("SELECT version, updated_at FROM synced_visits WHERE visit_uuid = ?"),
             (visit.visit_uuid,),
-        ).fetchone()
+        )
+        existing = cur.fetchone()
 
         # CRDT Last-Writer-Wins merge check
         if existing and (
@@ -229,9 +239,11 @@ def crdt_delta_sync(batch: SyncBatchRequest, background_tasks: BackgroundTasks):
 @app.get("/api/privacy-inspector")
 def get_privacy_inspector():
     conn = get_db()
-    rows = conn.execute(
+    cur = conn.cursor()
+    cur.execute(
         "SELECT visit_uuid, version, updated_at, raw_json, masked_json, fhir_bundle_json FROM synced_visits ORDER BY updated_at DESC"
-    ).fetchall()
+    )
+    rows = cur.fetchall()
     conn.close()
     return [
         {
@@ -249,9 +261,11 @@ def get_privacy_inspector():
 @app.get("/api/asha/tasks")
 def list_asha_tasks():
     conn = get_db()
-    rows = conn.execute(
+    cur = conn.cursor()
+    cur.execute(
         "SELECT * FROM asha_tasks ORDER BY risk_score DESC, updated_at DESC"
-    ).fetchall()
+    )
+    rows = cur.fetchall()
     conn.close()
     return [dict(r) for r in rows]
 
@@ -260,9 +274,10 @@ def list_asha_tasks():
 def submit_asha_checkin(task_id: str, checkin: AshaCheckInRequest):
     conn = get_db()
     cur = conn.cursor()
-    task = cur.execute(
-        "SELECT * FROM asha_tasks WHERE task_id = ?", (task_id,)
-    ).fetchone()
+    cur.execute(
+        _q("SELECT * FROM asha_tasks WHERE task_id = ?"), (task_id,)
+    )
+    task = cur.fetchone()
     if not task:
         conn.close()
         raise HTTPException(status_code=404, detail="ASHA task not found")
@@ -312,4 +327,48 @@ def submit_asha_checkin(task_id: str, checkin: AshaCheckInRequest):
         "updated_status": new_status,
         "updated_at": now_iso,
     }
+@app.get("/api/analytics/village-clusters")
+def get_village_clusters():
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute("SELECT raw_json FROM synced_visits")
+    rows = cur.fetchall()
+    conn.close()
+
+    clusters = {}
+    for r in rows:
+        d = json.loads(r["raw_json"])
+        village = d.get("village") or "Unknown"
+        if village not in clusters:
+            clusters[village] = {
+                "village": village,
+                "total_visits": 0,
+                "high_risk_count": 0,
+                "moderate_risk_count": 0,
+                "risk_sum": 0.0,
+            }
+        c = clusters[village]
+        c["total_visits"] += 1
+        c["risk_sum"] += float(d.get("risk_score") or 0.0)
+        lvl = d.get("risk_level")
+        if lvl == "HIGH":
+            c["high_risk_count"] += 1
+        elif lvl == "MODERATE":
+            c["moderate_risk_count"] += 1
+
+    result = []
+    for c in clusters.values():
+        elevated = c["high_risk_count"] + c["moderate_risk_count"]
+        result.append({
+            "village": c["village"],
+            "total_visits": c["total_visits"],
+            "high_risk_count": c["high_risk_count"],
+            "moderate_risk_count": c["moderate_risk_count"],
+            "avg_risk_score": round(c["risk_sum"] / c["total_visits"], 3) if c["total_visits"] else 0.0,
+            "cluster_alert": elevated >= 2,
+        })
+    result.sort(key=lambda x: (x["high_risk_count"], x["avg_risk_score"]), reverse=True)
+    return result
+
+
 app.include_router(ocr_bhashini_router)
