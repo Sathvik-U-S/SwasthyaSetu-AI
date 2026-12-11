@@ -139,9 +139,9 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 pb-16 transition-colors duration-200">
+    <div className="min-h-screen bg-[#FFF8F4] dark:bg-slate-950 text-slate-900 dark:text-slate-100 pb-16 transition-colors duration-200">
       {/* Clean Sticky Header */}
-      <header className="sticky top-0 z-30 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4">
+      <header className="sticky top-0 z-30 bg-white dark:bg-slate-900 border-b border-[#FED7AA]/60 dark:border-slate-800 px-4">
         <div className="max-w-5xl mx-auto h-16 flex items-center justify-between gap-2">
           <h1 className="text-sm sm:text-base font-bold tracking-tight truncate">
             SwasthyaSetu AI
