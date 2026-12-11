@@ -4,6 +4,11 @@
 
 Related: [[00 - Index]] | [[02 - Mobile App (Edge PWA)]] | [[03 - Backend (FastAPI & FHIR)]] | [[04 - ML Pipeline (XGBoost & ONNX)]]
 
+## Beginner & Theory Guide (Plain English)
+- **Offline-First Edge Computing**: Instead of sending every button click to a cloud server, the phone stores data and runs AI models locally. This is critical in rural Indian villages where 4G/5G is unavailable.
+- **CRDT (Conflict-Free Replicated Data Type)**: A math/data rule for syncing offline devices without losing data. When two devices edit the same record offline, CRDT Last-Writer-Wins compares `(version, updated_at)` and keeps the newest update cleanly.
+- **HITL (Human-in-the-Loop)**: AI never prescribes medicine on its own. It ranks risk and explains why, but a real doctor must click **Approve & Sign Off** before any prescription becomes active.
+
 ## System Diagram
 
 ```mermaid

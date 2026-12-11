@@ -4,6 +4,11 @@
 
 Related: [[00 - Index]] | [[01 - Architecture Overview]] | [[02 - Mobile App (Edge PWA)]]
 
+## Beginner & Theory Guide (Plain English)
+- **Gradient Boosting (XGBoost)**: Imagine 100 doctors reviewing a patient one after another—each new doctor focuses specifically on fixing the mistakes the previous doctors made. Together, 100 small decision trees make a highly accurate prediction.
+- **ONNX (Open Neural Network Exchange)**: A universal file format for AI models. You train the model in Python, export it to `triage_model.onnx`, and run that exact same file inside a browser or Android phone.
+- **SHAP (Explainable AI)**: A game-theory method that answers *"Why did the AI say 85% risk?"* by testing how much the risk drops when each single vital (like Systolic BP or Missed Doses) is removed.
+
 ## Pipeline (`ml-pipeline/train_and_seed.py`)
 
 ### 1. Dataset (`build_dataset(n_samples=4000, seed=42)`)
@@ -46,3 +51,4 @@ Related: [[00 - Index]] | [[01 - Architecture Overview]] | [[02 - Mobile App (Ed
   - `ramesh_abha_qr.png`
   - `lakshmi_abha_qr.png`
   - `arjun_abha_qr.png`
+	

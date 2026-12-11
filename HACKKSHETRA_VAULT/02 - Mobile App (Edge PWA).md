@@ -4,6 +4,11 @@
 
 Related: [[00 - Index]] | [[01 - Architecture Overview]] | [[04 - ML Pipeline (XGBoost & ONNX)]]
 
+## Beginner & Theory Guide (Plain English)
+- **PWA (Progressive Web App)**: A website built with React + Vite that behaves like a native mobile app—it caches its code, AI model, and assets on the phone so it opens even in Airplane Mode.
+- **WASM (WebAssembly)**: A fast binary format that lets browsers run heavy C/C++ engines (like `onnxruntime-web` for AI and `tesseract.js` for OCR) at near-native speed.
+- **Clinical NER (Named Entity Recognition)**: A text-scanning technique that reads messy doctor dictation (e.g., *"Tab Metformin 500mg BD"*) and tags each word's role (`DRUG`, `DOSAGE`, `FREQUENCY`).
+
 ## Tech Stack (`mobile-app/package.json` & `vite.config.js`)
 - **Framework**: React `19.3.1`, Vite `8.4.2` (dev server on `port: 5176`), Tailwind CSS `4.3.5` (`@tailwindcss/vite`), `lucide-react`.
 - **PWA**: `vite-plugin-pwa` with Workbox `globPatterns: ['**/*.{js,css,html,onnx,wasm,mjs,json,png,svg}']` (25 MB max cache).

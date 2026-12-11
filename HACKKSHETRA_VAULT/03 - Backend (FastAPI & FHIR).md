@@ -4,6 +4,11 @@
 
 Related: [[00 - Index]] | [[01 - Architecture Overview]]
 
+## Beginner & Theory Guide (Plain English)
+- **FastAPI**: A modern Python web framework that turns Python functions into fast HTTP APIs and automatically generates interactive docs at `/docs`.
+- **PII Masking (Microsoft Presidio) & Hashing (SHA-256)**: Under India's DPDP Act, patient names, phone numbers, and villages cannot be exposed in cloud analytics. Presidio redacts names/phones, while SHA-256 turns a 14-digit ABHA ID into a one-way scrambled ID (`ABHA-SHA256-...`).
+- **HL7 FHIR R4**: The global healthcare data standard (used by India's ABDM). Instead of custom JSON, it packages a visit into standard `Patient`, `Observation` (vitals/risk), and `MedicationRequest` blocks so any hospital system can read it.
+
 ## Tech Stack (`backend/`)
 - **Framework**: FastAPI (`title="SwasthyaSetu AI Cloud Sync & ASHA API"`) with wildcard CORS.
 - **Database**: SQLite (`cloud_swasthyasetu.db`) with tables `synced_visits` and `asha_tasks`.
