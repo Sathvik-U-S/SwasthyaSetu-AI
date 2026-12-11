@@ -72,6 +72,10 @@ export default function DoctorQueue({ visits, onVisitsUpdated }) {
   const [rxDrafts, setRxDrafts] = useState({});
   const [transcripts, setTranscripts] = useState({});
   const [recordingId, setRecordingId] = useState(null);
+  const [transcribingId, setTranscribingId] = useState(null);
+  const [voiceError, setVoiceError] = useState('');
+  const mediaRecorderRef = useRef(null);
+  const audioChunksRef = useRef([]);
   const [openGuidelineId, setOpenGuidelineId] = useState(null);
   const [selectedVisitId, setSelectedVisitId] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -179,41 +183,60 @@ export default function DoctorQueue({ visits, onVisitsUpdated }) {
     setRxDrafts((prev) => ({ ...prev, [visitUuid]: structuredRx }));
   }
 
-  function toggleVoiceDictation(visit) {
-    if (recordingId === visit.visit_uuid) {
-      recognitionRef.current?.stop();
+  async function toggleVoiceDictation(visit) {
+    if (recordingId === visit.visit_uuid && mediaRecorderRef.current) {
+      mediaRecorderRef.current.stop();
       setRecordingId(null);
       return;
     }
 
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRecognition) {
-      const fallbackSpeech =
-        visit.random_glucose >= 200
-          ? 'Start Tablet Amlodipine 5 mg once daily and Tablet Metformin 500 mg twice daily for 30 days, ASHA home BP check in 3 days'
-          : 'Continue Tablet Telmisartan 40 mg once daily for 30 days, ASHA follow-up visit in 3 days';
-      applyDictationText(visit.visit_uuid, fallbackSpeech);
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setVoiceError('Microphone not supported. Use Demo Voice Clip or type Rx below.');
       return;
     }
 
-    const recognition = new SpeechRecognition();
-    recognition.lang = 'en-IN';
-    recognition.interimResults = true;
-    recognition.continuous = false;
-
-    recognition.onresult = (event) => {
-      const text = Array.from(event.results)
-        .map((r) => r[0].transcript)
-        .join(' ');
-      applyDictationText(visit.visit_uuid, text);
-    };
-
-    recognition.onerror = () => setRecordingId(null);
-    recognition.onend = () => setRecordingId(null);
-
-    recognitionRef.current = recognition;
-    setRecordingId(visit.visit_uuid);
-    recognition.start();
+    try {
+      setVoiceError('');
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const recorder = new MediaRecorder(stream);
+      audioChunksRef.current = [];
+      recorder.ondataavailable = (e) => {
+        if (e.data.size > 0) audioChunksRef.current.push(e.data);
+      };
+      recorder.onstop = async () => {
+        stream.getTracks().forEach((t) => t.stop());
+        setTranscribingId(visit.visit_uuid);
+        const blob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
+        const fd = new FormData();
+        fd.append('audio', blob, 'doctor_rx.webm');
+        const apiBase =
+          import.meta.env.VITE_API_BASE ||
+          localStorage.getItem('ss_api_base') ||
+          (window.Capacitor?.isNativePlatform?.()
+            ? 'http://192.168.176.1:8000'
+            : `http://${window.location.hostname}:8000`);
+        try {
+          const res = await fetch(`${apiBase}/api/voice/upload-test`, { method: 'POST', body: fd });
+          const data = await res.json();
+          const text = (data.transcript || '').trim();
+          if (text) {
+            applyDictationText(visit.visit_uuid, text);
+          } else {
+            setVoiceError(data.error || 'No speech detected. Use Demo Voice Clip or type Rx below.');
+          }
+        } catch {
+          setVoiceError('Could not reach backend Whisper ASR. Use Demo Voice Clip or type Rx below.');
+        } finally {
+          setTranscribingId(null);
+        }
+      };
+      mediaRecorderRef.current = recorder;
+      recorder.start();
+      setRecordingId(visit.visit_uuid);
+    } catch {
+      setRecordingId(null);
+      setVoiceError('Microphone permission denied. Use Demo Voice Clip or type Rx below.');
+    }
   }
 
   function handleSignOff(visit, advanceNext = false) {
@@ -820,7 +843,11 @@ export default function DoctorQueue({ visits, onVisitsUpdated }) {
                     >
                       {recordingId === v.visit_uuid ? (
                         <>
-                          <MicOff className="w-3.5 h-3.5" /> Stop Mic
+                          <MicOff className="w-3.5 h-3.5" /> Recording... Click to Stop
+                        </>
+                      ) : transcribingId === v.visit_uuid ? (
+                        <>
+                          <Mic className="w-3.5 h-3.5 animate-pulse" /> Transcribing (~3-4s)...
                         </>
                       ) : (
                         <>
@@ -843,6 +870,12 @@ export default function DoctorQueue({ visits, onVisitsUpdated }) {
                     </button>
                   </div>
                 </div>
+
+                {voiceError && (
+                  <p className="text-xs text-rose-700 bg-rose-50 px-3 py-2 rounded-xl border border-rose-200">
+                    {voiceError}
+                  </p>
+                )}
 
                 {activeTranscript && (
                   <p className="text-xs italic text-slate-600 bg-white px-3 py-2 rounded-xl border border-slate-200">

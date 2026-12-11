@@ -147,6 +147,127 @@ CLINICAL_INDIC_GLOSSARY = {
 }
 
 
+class VoiceCheckRequest(BaseModel):
+    transcript: str
+    source_lang: str = "en"
+
+
+_whisper_model = None
+MEDICAL_PROMPT = (
+    "Patient vitals, BP, blood sugar, dizziness, chest pain, "
+    "Tablet Metformin 500 mg, Amlodipine 5 mg, Telmisartan 40 mg, "
+    "Glimepiride, Atorvastatin, Paracetamol, OD, BD, TDS, ASHA follow-up."
+)
+
+
+def get_whisper_model():
+    global _whisper_model
+    if _whisper_model is None:
+        from faster_whisper import WhisperModel
+        _whisper_model = WhisperModel("small", device="cpu", compute_type="int8")
+    return _whisper_model
+
+
+@router.post("/voice/upload-test")
+async def voice_upload_test(audio: UploadFile = File(...)):
+    """
+    Receives recorded audio from browser/APK and transcribes it offline using faster-whisper (tiny).
+    """
+    data = await audio.read()
+    if not data:
+        raise HTTPException(status_code=400, detail="Empty audio file")
+
+    tmp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(delete=False, suffix=".webm") as tmp:
+            tmp.write(data)
+            tmp_path = tmp.name
+        import av
+        import numpy as np
+
+        container = av.open(tmp_path)
+        resampler = av.audio.resampler.AudioResampler(format="fltp", layout="mono", rate=16000)
+        chunks = []
+        for frame in container.decode(audio=0):
+            for resampled in resampler.resample(frame):
+                chunks.append(resampled.to_ndarray().flatten())
+        container.close()
+        audio_np = np.concatenate(chunks).astype(np.float32) if chunks else np.zeros(0, dtype=np.float32)
+
+        model = get_whisper_model()
+        segments, info = model.transcribe(audio_np, beam_size=3, initial_prompt=MEDICAL_PROMPT)
+        transcript = " ".join(seg.text.strip() for seg in segments).strip()
+        return {
+            "audio_captured": True,
+            "size_bytes": len(data),
+            "language": info.language,
+            "transcript": transcript,
+        }
+    except Exception as exc:
+        return {
+            "audio_captured": True,
+            "size_bytes": len(data),
+            "transcript": "",
+            "error": str(exc),
+        }
+    finally:
+        if tmp_path and os.path.exists(tmp_path):
+            try:
+                os.remove(tmp_path)
+            except OSError:
+                pass
+
+
+@router.post("/voice/clinical-check")
+def voice_clinical_check(req: VoiceCheckRequest):
+    """
+    AI Voice Checker: Translates Indic/English voice transcript (Bhashini if configured,
+    else local clinical glossary) and flags urgent clinical red-flag symptoms.
+    """
+    text = (req.transcript or "").strip()
+    if not text:
+        raise HTTPException(status_code=400, detail="Transcript is empty")
+
+    translated = text
+    engine = "english-direct"
+    if req.source_lang != "en":
+        # Reuse local glossary translation for offline/zero-key reliability
+        lowered = text.lower()
+        hits = [
+            eng
+            for phrase, eng in CLINICAL_INDIC_GLOSSARY.get(req.source_lang, {}).items()
+            if phrase in lowered
+        ]
+        if hits:
+            translated = f"{text} -> [Translated: {'; '.join(hits)}]"
+            engine = "clinical-indic-glossary"
+        else:
+            engine = "passthrough-indic"
+
+    check_text = translated.lower()
+    red_flag_rules = {
+        "chest pain": "Acute cardiac/angina red flag",
+        "breathless": "Respiratory/hypoxia red flag",
+        "dizziness": "Hypertensive/hypoglycemic syncope risk",
+        "blurred vision": "Hypertensive retinopathy / crisis sign",
+        "swelling": "Fluid overload / renal-cardiac sign",
+        "missed": "Medication non-adherence risk",
+    }
+    red_flags = [
+        {"keyword": kw, "clinical_alert": msg}
+        for kw, msg in red_flag_rules.items()
+        if kw in check_text
+    ]
+
+    return {
+        "source_lang": req.source_lang,
+        "translated_text": translated,
+        "engine_used": engine,
+        "red_flags": red_flags,
+        "urgent_review_recommended": len(red_flags) > 0,
+    }
+
+
 @router.post("/bhashini/translate")
 def bhashini_translate(req: BhashiniTranslateRequest):
     text = req.text.strip()
