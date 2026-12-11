@@ -72,6 +72,7 @@ export default function DoctorQueue({ visits, onVisitsUpdated }) {
   const [rxDrafts, setRxDrafts] = useState({});
   const [transcripts, setTranscripts] = useState({});
   const [recordingId, setRecordingId] = useState(null);
+  const [voiceError, setVoiceError] = useState('');
   const [openGuidelineId, setOpenGuidelineId] = useState(null);
   const [selectedVisitId, setSelectedVisitId] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -208,9 +209,13 @@ export default function DoctorQueue({ visits, onVisitsUpdated }) {
       applyDictationText(visit.visit_uuid, text);
     };
 
-    recognition.onerror = () => setRecordingId(null);
+    recognition.onerror = (event) => {
+      setRecordingId(null);
+      setVoiceError(`Voice input failed (${event.error || 'unknown'}). Use Demo Voice Clip or type Rx below.`);
+    };
     recognition.onend = () => setRecordingId(null);
 
+    setVoiceError('');
     recognitionRef.current = recognition;
     setRecordingId(visit.visit_uuid);
     recognition.start();
@@ -843,6 +848,12 @@ export default function DoctorQueue({ visits, onVisitsUpdated }) {
                     </button>
                   </div>
                 </div>
+
+                {voiceError && (
+                  <p className="text-xs text-rose-700 bg-rose-50 px-3 py-2 rounded-xl border border-rose-200">
+                    {voiceError}
+                  </p>
+                )}
 
                 {activeTranscript && (
                   <p className="text-xs italic text-slate-600 bg-white px-3 py-2 rounded-xl border border-slate-200">
