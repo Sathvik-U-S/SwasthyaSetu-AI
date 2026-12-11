@@ -4,15 +4,18 @@ import re
 import uuid
 from datetime import datetime, timezone
 from typing import Dict, Any
-from presidio_analyzer import AnalyzerEngine
-from presidio_anonymizer import AnonymizerEngine
-from presidio_anonymizer.entities import OperatorConfig
-
 try:
+    from presidio_analyzer import AnalyzerEngine
+    from presidio_anonymizer import AnonymizerEngine
+    from presidio_anonymizer.entities import OperatorConfig
+
     analyzer = AnalyzerEngine()
     anonymizer = AnonymizerEngine()
     PRESIDIO_READY = True
 except Exception:
+    analyzer = None
+    anonymizer = None
+    OperatorConfig = None
     PRESIDIO_READY = False
 
 
