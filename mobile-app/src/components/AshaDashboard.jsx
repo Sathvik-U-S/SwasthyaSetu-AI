@@ -17,6 +17,8 @@ import {
   Activity,
   Sparkles,
   Check,
+  ChevronLeft,
+  ChevronRight,
   Edit3,
 } from 'lucide-react';
 import { getAllPatients, getAllVisits } from '../db/localStore';
@@ -48,6 +50,7 @@ const ASHA_I18N = {
     ivr: 'Send Regional IVR / SMS',
     markStable: 'Mark Stabilizing',
     markUrgent: 'Trigger Urgent PHC Referral',
+    backToList: 'Back to Patient List',
   },
   kn: {
     title: 'ಆಶಾ 3ನೇ ದಿನದ ಮನೆ ತಪಾಸಣೆ ಮತ್ತು ಆರೈಕೆ',
@@ -60,6 +63,7 @@ const ASHA_I18N = {
     ivr: 'ಪ್ರಾದೇಶಿಕ IVR / SMS ಕಳುಹಿಸಿ',
     markStable: 'ಸ್ಥಿರಗೊಳ್ಳುತ್ತಿದೆ ಎಂದು ಗುರುತಿಸಿ',
     markUrgent: 'ತುರ್ತು PHC ರೆಫರಲ್ ಕಳುಹಿಸಿ',
+    backToList: 'ರೋಗಿಗಳ ಪಟ್ಟಿಗೆ ಹಿಂತಿರುಗಿ',
   },
   hi: {
     title: 'आशा तीसरे दिन का होम चेक-इन और रिकवरी',
@@ -72,6 +76,7 @@ const ASHA_I18N = {
     ivr: 'क्षेत्रीय IVR / SMS भेजें',
     markStable: 'सुधार चिह्नित करें',
     markUrgent: 'तत्काल PHC रेफरल भेजें',
+    backToList: 'रोगी सूची पर वापस जाएं',
   },
   ta: {
     title: 'ஆஷா 3-ஆம் நாள் வீட்டுப் பரிசோதனை',
@@ -84,6 +89,7 @@ const ASHA_I18N = {
     ivr: 'பிராந்திய IVR / SMS அனுப்பு',
     markStable: 'சீரடைகிறது என குறி',
     markUrgent: 'அவசர PHC பரிந்துரை செய்',
+    backToList: 'நோயாளர் பட்டியலுக்குத் திரும்பு',
   },
   te: {
     title: 'ఆశా 3వ రోజు ఇంటి తనిఖీ & రికవరీ',
@@ -96,6 +102,7 @@ const ASHA_I18N = {
     ivr: 'ప్రాంతీయ IVR / SMS పంపండి',
     markStable: 'స్థిరపడుతోంది అని గుర్తించండి',
     markUrgent: 'అత్యవసర PHC రిఫరల్ పంపండి',
+    backToList: 'రోగుల జాబితాకు తిరిగి వెళ్ళండి',
   },
   mr: {
     title: 'आशा तिसऱ्या दिवसाची घरगुती तपासणी',
@@ -108,6 +115,7 @@ const ASHA_I18N = {
     ivr: 'प्रादेशिक IVR / SMS पाठवा',
     markStable: 'स्थिर होत आहे चिन्हांकित करा',
     markUrgent: 'तातडीचे PHC संदर्भ पाठवा',
+    backToList: 'रुग्ण यादीकडे परत जा',
   },
   bn: {
     title: 'আশা তৃতীয় দিনের হোম চেক-ইন ও রিকভারি',
@@ -120,6 +128,7 @@ const ASHA_I18N = {
     ivr: 'আঞ্চলিক IVR / SMS পাঠান',
     markStable: 'স্থিতিশীল চিহ্নিত করুন',
     markUrgent: 'জরুরি PHC রেফারেল পাঠান',
+    backToList: 'রোগীর তালিকায় ফিরে যান',
   },
 };
 
@@ -266,6 +275,7 @@ export default function AshaDashboard({ apiBase, airplaneMode, visits = [], lang
   const [loading, setLoading] = useState(false);
   const [bannerMsg, setBannerMsg] = useState('');
   const [filterTab, setFilterTab] = useState('all');
+  const [selectedPatientId, setSelectedPatientId] = useState(null);
   const [forms, setForms] = useState({});
   const [submittingKey, setSubmittingKey] = useState(null);
   const [ivrTarget, setIvrTarget] = useState(null);
@@ -847,7 +857,76 @@ export default function AshaDashboard({ apiBase, airplaneMode, visits = [], lang
           )}
         </div>
       ) : (
-        filteredPatients.map((item) => {
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          {/* Left: Compact Patient Queue List */}
+          <div className={`lg:col-span-4 space-y-2.5 ${selectedPatientId ? 'hidden lg:block' : 'block'}`}>
+            {filteredPatients.map((p) => {
+              const activeKey = selectedPatientId || filteredPatients[0]?.key;
+              const isSelected = p.key === activeKey;
+              const initials = (p.patient_name || 'PT')
+                .split(' ')
+                .map((w) => w[0])
+                .join('')
+                .slice(0, 2)
+                .toUpperCase();
+              return (
+                <button
+                  key={p.key}
+                  type="button"
+                  onClick={() => setSelectedPatientId(p.key)}
+                  className={`w-full text-left rounded-lg p-3.5 border transition-all cursor-pointer flex items-center justify-between gap-3 shadow-xs ${
+                    isSelected
+                      ? 'border-l-4 border-l-[#FF6B00] bg-[#FFF7ED]/40 border-[#FF6B00]/40'
+                      : 'bg-white border-slate-200 hover:border-[#FF6B00]'
+                  }`}
+                >
+                  <span className="w-10 h-10 rounded-md bg-[#FFF7ED] border border-[#FED7AA] text-[#C2410C] font-bold text-xs flex items-center justify-center shrink-0">
+                    {initials}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5">
+                      <p className="text-sm font-bold text-slate-900 truncate">{p.patient_name}</p>
+                      <span className="text-xs text-slate-500 shrink-0">
+                        {p.age}y {p.gender}
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-600 mt-0.5 truncate">
+                      {p.village} · BP {p.latest_bp} · Sugar {p.latest_glucose}
+                    </p>
+                    <div className="flex flex-wrap items-center gap-1.5 mt-2">
+                      <span
+                        className={`text-[11px] font-bold px-2 py-0.5 rounded ${
+                          p.risk_level === 'HIGH'
+                            ? 'bg-[#FF6B00] text-white'
+                            : 'bg-slate-800 text-white'
+                        }`}
+                      >
+                        {(p.risk_score * 100).toFixed(0)}% {p.risk_level}
+                      </span>
+                      <span className="bg-[#FFF7ED] border border-[#FED7AA] text-[#C2410C] text-[11px] font-semibold px-2 py-0.5 rounded truncate">
+                        {p.status}
+                      </span>
+                    </div>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Right: Single-Patient Detail View */}
+          <div className={`lg:col-span-8 space-y-3 ${selectedPatientId ? 'block' : 'hidden lg:block'}`}>
+            {selectedPatientId && (
+              <button
+                type="button"
+                onClick={() => setSelectedPatientId(null)}
+                className="lg:hidden h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:border-[#FF6B00] inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <ChevronLeft className="w-4 h-4" />
+                {ashaT.backToList}
+              </button>
+            )}
+            {[filteredPatients.find((p) => p.key === (selectedPatientId || filteredPatients[0]?.key))].filter(Boolean).map((item) => {
           const f = forms[item.key] || {};
           const isUrgent = item.status === 'Urgent PHC Referral';
           const isStable = item.status === 'Stabilizing';
@@ -1269,7 +1348,9 @@ export default function AshaDashboard({ apiBase, airplaneMode, visits = [], lang
               )}
             </div>
           );
-        })
+        })}
+          </div>
+        </div>
       )}
 
       <IvrReminderModal

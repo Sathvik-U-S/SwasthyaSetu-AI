@@ -1151,7 +1151,7 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
         </div>
 
         <div>
-          <div className="flex items-center justify-between mb-1">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
             <label className="block text-xs font-semibold text-slate-600">
               {t.ashaNotesLabel}
             </label>
@@ -1159,12 +1159,12 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
               type="button"
               onClick={startIndicVoiceNote}
               disabled={isTranscribing}
-              className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold flex items-center gap-1 border transition ${
+              className={`min-h-8 py-1.5 px-3 rounded-md text-xs font-semibold inline-flex items-center justify-center gap-1.5 border whitespace-nowrap shrink-0 transition ${
                 isListening
                   ? 'bg-rose-50 text-rose-700 border-rose-300'
                   : isTranscribing
                   ? 'bg-amber-50 text-amber-700 border-amber-300 cursor-wait'
-                  : 'h-8 px-3 rounded-lg border border-[#FF6B00]/30 bg-orange-50/70 text-[#FF6B00] hover:bg-orange-100/70 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer'
+                  : 'border-[#FF6B00]/30 bg-orange-50/70 text-[#FF6B00] hover:bg-orange-100/70 cursor-pointer'
               }`}
             >
               {isListening ? (
@@ -1220,11 +1220,11 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
           </div>
         )}
 
-        <div className="sticky bottom-3 z-20 pt-2">
+        <div>
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full h-12 rounded-lg bg-[#F26A0F] hover:bg-[#D95B08] disabled:opacity-70 text-white font-semibold text-sm shadow-lg shadow-[#F26A0F]/25 transition flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full h-11 mt-5 rounded-md bg-[#FF6B00] hover:bg-[#E66000] disabled:opacity-70 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2 cursor-pointer"
           >
             {isSubmitting ? t.submittingBtn : t.submitBtn}
           </button>
