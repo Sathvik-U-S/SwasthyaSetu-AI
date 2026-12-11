@@ -186,6 +186,7 @@ async def voice_upload_test(audio: UploadFile = File(...)):
         for frame in container.decode(audio=0):
             for resampled in resampler.resample(frame):
                 chunks.append(resampled.to_ndarray().flatten())
+        container.close()
         audio_np = np.concatenate(chunks).astype(np.float32) if chunks else np.zeros(0, dtype=np.float32)
 
         model = get_whisper_model()
@@ -206,7 +207,10 @@ async def voice_upload_test(audio: UploadFile = File(...)):
         }
     finally:
         if tmp_path and os.path.exists(tmp_path):
-            os.remove(tmp_path)
+            try:
+                os.remove(tmp_path)
+            except OSError:
+                pass
 
 
 @router.post("/voice/clinical-check")
