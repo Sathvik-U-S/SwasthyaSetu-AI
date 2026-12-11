@@ -9,6 +9,15 @@ from fastapi.middleware.cors import CORSMiddleware
 from schemas import SyncBatchRequest, AshaCheckInRequest
 from privacy_fhir import anonymize_visit_for_cloud, build_fhir_r4_bundle
 
+for _env_path in (os.path.join(os.path.dirname(__file__), "..", ".env"), os.path.join(os.path.dirname(__file__), ".env")):
+    if os.path.exists(_env_path):
+        with open(_env_path, encoding="utf-8") as _ef:
+            for _line in _ef:
+                _line = _line.strip()
+                if _line and not _line.startswith("#") and "=" in _line:
+                    _k, _v = _line.split("=", 1)
+                    os.environ.setdefault(_k.strip(), _v.strip().strip('"').strip("'"))
+
 DATABASE_URL = os.getenv("DATABASE_URL")
 USE_POSTGRES = bool(DATABASE_URL and DATABASE_URL.startswith("postgres"))
 if USE_POSTGRES:
