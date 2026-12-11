@@ -46,7 +46,17 @@ Related: [[00 - Index]] | [[01 - Architecture Overview]] | [[02 - Mobile App (Ed
 - **On-Device Explainability (Exact SHAP Ablation in `triageEngine.js`)**:
   - Computes full risk probability `pFull` and healthy baseline `pBase`, then runs **exact single-feature ablation** across all 13 features (`pFull - pAblated`, scaled to `pFull - pBase`) to surface the top-4 plain-English risk drivers.
 
-### 4. Seed Data & QR Cards (`generate_seed_and_qrs()`)
+### 4. Large-Scale Validation (100,000 Patients)
+- **Dataset**: All `100,000` rows from `data/raw/diabetes_prediction_dataset.csv` (`80,000` train / `20,000` hold-out test).
+- **5-Fold Stratified Cross-Validation ROC-AUC**: `0.9922 +/- 0.0004`
+- **Hold-out Test (`n = 20,000`)**:
+  - **ROC-AUC**: `0.9916`
+  - **PR-AUC**: `0.9881`
+  - **Accuracy**: `0.9474` (`94.74%`)
+  - **F1-Score**: `0.9332`
+  - **Brier Score**: `0.0478`
+
+### 5. Seed Data & QR Cards (`generate_seed_and_qrs()`)
 - Generates `artifacts/seed_patients.json` and 3 ABHA QR PNGs in `artifacts/qr_cards/`:
   - `ramesh_abha_qr.png`
   - `lakshmi_abha_qr.png`

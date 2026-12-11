@@ -7,8 +7,17 @@ import xgboost as xgb
 import shap
 import onnxruntime as rt
 import qrcode
-from sklearn.model_selection import train_test_split
-from sklearn.metrics import roc_auc_score
+from sklearn.model_selection import StratifiedKFold, train_test_split
+from sklearn.metrics import (
+    accuracy_score,
+    average_precision_score,
+    brier_score_loss,
+    confusion_matrix,
+    f1_score,
+    precision_score,
+    recall_score,
+    roc_auc_score,
+)
 from skl2onnx import convert_sklearn, update_registered_converter
 from skl2onnx.common.data_types import FloatTensorType
 from skl2onnx.common.shape_calculator import calculate_linear_classifier_output_shapes
@@ -47,12 +56,12 @@ FEATURE_LABELS = {
 }
 
 
-def build_dataset(n_samples: int = 4000, seed: int = 42) -> pd.DataFrame:
+def build_dataset(n_samples: int = 100000, seed: int = 42) -> pd.DataFrame:
     rng = np.random.default_rng(seed)
     raw_csv = os.path.join("data", "raw", "diabetes_prediction_dataset.csv")
 
     if os.path.exists(raw_csv):
-        raw = pd.read_csv(raw_csv).sample(n=min(n_samples, 4000), random_state=seed)
+        raw = pd.read_csv(raw_csv).sample(n=min(n_samples, 100000), random_state=seed)
         age = raw["age"].clip(25, 85).to_numpy()
         gender_code = (raw["gender"] == "Male").astype(int).to_numpy()
         random_glucose = raw["blood_glucose_level"].clip(80, 340).to_numpy()
@@ -152,7 +161,37 @@ def train_and_export(df: pd.DataFrame):
     model.fit(X_train, y_train)
 
     preds = model.predict_proba(X_test)[:, 1]
-    print(f"Validation ROC-AUC: {roc_auc_score(y_test, preds):.4f}")
+    pred_labels = (preds >= 0.5).astype(int)
+
+    # 5-Fold Stratified Cross-Validation on full dataset
+    skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+    cv_aucs = []
+    for tr_idx, va_idx in skf.split(X, y):
+        cv_m = xgb.XGBClassifier(
+            n_estimators=100, max_depth=4, learning_rate=0.08,
+            subsample=0.85, colsample_bytree=0.85, eval_metric="logloss", random_state=42,
+        )
+        cv_m.fit(X[tr_idx], y[tr_idx])
+        cv_aucs.append(roc_auc_score(y[va_idx], cv_m.predict_proba(X[va_idx])[:, 1]))
+
+    tn, fp, fn, tp = confusion_matrix(y_test, pred_labels).ravel()
+    val_metrics = {
+        "total_samples": int(len(df)),
+        "train_samples": int(len(X_train)),
+        "test_samples": int(len(X_test)),
+        "cv_5fold_roc_auc_mean": round(float(np.mean(cv_aucs)), 4),
+        "cv_5fold_roc_auc_std": round(float(np.std(cv_aucs)), 4),
+        "test_roc_auc": round(float(roc_auc_score(y_test, preds)), 4),
+        "test_pr_auc": round(float(average_precision_score(y_test, preds)), 4),
+        "test_accuracy": round(float(accuracy_score(y_test, pred_labels)), 4),
+        "test_precision": round(float(precision_score(y_test, pred_labels)), 4),
+        "test_recall": round(float(recall_score(y_test, pred_labels)), 4),
+        "test_f1": round(float(f1_score(y_test, pred_labels)), 4),
+        "test_brier_score": round(float(brier_score_loss(y_test, preds)), 4),
+        "confusion_matrix": {"tn": int(tn), "fp": int(fp), "fn": int(fn), "tp": int(tp)},
+    }
+    print(f"5-Fold CV ROC-AUC: {val_metrics['cv_5fold_roc_auc_mean']} +/- {val_metrics['cv_5fold_roc_auc_std']}")
+    print(f"Hold-out (n={len(X_test)}): ROC-AUC={val_metrics['test_roc_auc']}, PR-AUC={val_metrics['test_pr_auc']}, Acc={val_metrics['test_accuracy']}, F1={val_metrics['test_f1']}, Brier={val_metrics['test_brier_score']}")
 
     update_registered_converter(
         xgb.XGBClassifier,
