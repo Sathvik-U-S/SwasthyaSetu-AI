@@ -1045,7 +1045,7 @@ export default function AshaDashboard({ apiBase, airplaneMode, visits = [], lang
                         {item.latest_bp} <span className="text-[11px] font-semibold text-slate-500">mmHg</span>
                       </p>
                       {item.followup_bp && item.followup_bp !== item.camp_bp && (
-                        <p className="text-[10px] text-slate-500">Camp: {item.camp_bp}</p>
+
                       )}
                     </div>
 
@@ -1056,7 +1056,7 @@ export default function AshaDashboard({ apiBase, airplaneMode, visits = [], lang
                         <span className="text-[11px] font-semibold text-slate-500">mg/dL</span>
                       </p>
                       {item.followup_glucose && item.followup_glucose !== item.camp_glucose && (
-                        <p className="text-[10px] text-slate-500">Camp: {item.camp_glucose}</p>
+
                       )}
                     </div>
 
@@ -1155,23 +1155,12 @@ export default function AshaDashboard({ apiBase, airplaneMode, visits = [], lang
 
                   {/* Recorded Check-In Banner */}
                   {item.followup_bp && (
-                    <div
-                      className={`p-3 rounded-xl border text-xs flex flex-wrap items-center justify-between gap-2 ${isUrgent
-                        ? 'bg-rose-50 border-rose-300 text-rose-950'
-                        : 'bg-emerald-50 border-emerald-300 text-emerald-950'
-                        }`}
-                    >
-                      <span className="flex items-center gap-1.5 font-bold">
-                        {isUrgent ? (
-                          <AlertTriangle className="w-4 h-4 text-rose-700 shrink-0" />
-                        ) : (
-                          <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
-                        )}
-                        Day-3 Vitals Logged: BP {item.followup_bp} mmHg
-                        {item.followup_glucose ? ` | Sugar ${item.followup_glucose} mg/dL` : ''} |{' '}
+                    <div className="p-3 rounded-md border bg-slate-50 border-slate-200 text-slate-800 text-xs flex flex-wrap items-center justify-between gap-2">
+                      <span className="flex items-center gap-1.5 font-semibold">
+                        BP {item.followup_bp}
+                        {item.followup_glucose ? ` · Sugar ${item.followup_glucose}` : ''} ·{' '}
                         {item.symptom_status || item.status}
                       </span>
-                      {item.asha_notes && <span className="text-slate-700">{item.asha_notes}</span>}
                     </div>
                   )}
 
@@ -1194,7 +1183,7 @@ export default function AshaDashboard({ apiBase, airplaneMode, visits = [], lang
 
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
                       <div>
-                        <label className="block font-bold text-slate-700 mb-1">Home Sys BP</label>
+                        <label className="block font-bold text-slate-700 mb-1">Sys BP</label>
                         <input
                           type="number"
                           value={f.followup_bp_sys ?? 134}
@@ -1203,7 +1192,7 @@ export default function AshaDashboard({ apiBase, airplaneMode, visits = [], lang
                         />
                       </div>
                       <div>
-                        <label className="block font-bold text-slate-700 mb-1">Home Dia BP</label>
+                        <label className="block font-bold text-slate-700 mb-1">Dia BP</label>
                         <input
                           type="number"
                           value={f.followup_bp_dia ?? 84}
@@ -1212,7 +1201,7 @@ export default function AshaDashboard({ apiBase, airplaneMode, visits = [], lang
                         />
                       </div>
                       <div>
-                        <label className="block font-bold text-slate-700 mb-1">Home Sugar</label>
+                        <label className="block font-bold text-slate-700 mb-1">Sugar</label>
                         <input
                           type="number"
                           value={f.followup_glucose ?? 158}
@@ -1221,7 +1210,7 @@ export default function AshaDashboard({ apiBase, airplaneMode, visits = [], lang
                         />
                       </div>
                       <div>
-                        <label className="block font-bold text-slate-700 mb-1">Home SpO2 (%)</label>
+                        <label className="block font-bold text-slate-700 mb-1">SpO2 (%)</label>
                         <input
                           type="number"
                           value={f.followup_spo2 ?? 97}
