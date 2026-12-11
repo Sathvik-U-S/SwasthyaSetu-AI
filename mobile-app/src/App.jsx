@@ -2,6 +2,7 @@ import { INDIC_LANGUAGES, TRANSLATIONS } from './i18n/translations';
 import React, { useEffect, useState } from 'react';
 import {
   Activity,
+  ChevronDown,
   Globe,
   RotateCcw,
   ClipboardPlus,
@@ -17,6 +18,7 @@ import AshaDashboard from './components/AshaDashboard';
 import PrivacyInspector from './components/PrivacyInspector';
 import RoleLoginGate from './components/RoleLoginGate';
 import DayNightThemeToggle from './components/DayNightThemeToggle';
+import LanguageDropdown from './components/LanguageDropdown';
 
 const AUTH_SESSION_KEY = 'ss_auth_session_v1';
 
@@ -151,21 +153,11 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <div className="inline-flex items-center gap-1 h-9 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold">
-              <Globe className="w-3.5 h-3.5 text-[#F26A0F] shrink-0" />
-              <select
-                aria-label="Indic Language Selector"
-                value={lang}
-                onChange={(e) => setLang(e.target.value)}
-                className="bg-transparent focus:outline-none cursor-pointer text-xs font-semibold text-slate-800 dark:text-slate-100"
-              >
-                {INDIC_LANGUAGES.map((l) => (
-                  <option key={l.code} value={l.code} className="bg-white dark:bg-slate-900">
-                    {l.nativeLabel}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <LanguageDropdown
+              value={lang}
+              onChange={setLang}
+              ariaLabel="Indic Language Selector"
+            />
 
             <DayNightThemeToggle isDark={isDark} onToggle={() => setIsDark((p) => !p)} />
 

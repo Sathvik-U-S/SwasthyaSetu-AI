@@ -68,7 +68,109 @@ function getRiskStyle(level) {
   return RISK_STYLES[key] || RISK_STYLES.LOW;
 }
 
-export default function DoctorQueue({ visits, onVisitsUpdated }) {
+const DOC_I18N = {
+  en: {
+    totalQueue: 'Total Queue',
+    highRisk: 'High Risk',
+    pendingReview: 'Pending Review',
+    hitlVerified: 'HITL Verified',
+    allTiers: 'All Tiers',
+    bp: 'Blood Pressure',
+    sugar: 'Random Sugar',
+    refillOverdue: 'Refill Overdue',
+    signedOff: 'Signed Off (HITL Verified)',
+    searchPh: 'Search name, ABHA ID, village...',
+    rank: 'Rank',
+    daysUnit: 'days',
+  },
+  kn: {
+    totalQueue: 'ಒಟ್ಟು ಸರದಿ',
+    highRisk: 'ಹೆಚ್ಚಿನ ಅಪಾಯ',
+    pendingReview: 'ಪರಿಶೀಲನೆ ಬಾಕಿ',
+    hitlVerified: 'HITL ದೃಢೀಕರಿಸಿದ',
+    allTiers: 'ಎಲ್ಲಾ ಹಂತಗಳು',
+    bp: 'ರಕ್ತದೊತ್ತಡ',
+    sugar: 'ರಕ್ತದ ಸಕ್ಕರೆ',
+    refillOverdue: 'ಮಾತ್ರೆ ಬಾಕಿ',
+    signedOff: 'ಅನುಮೋದಿಸಲಾಗಿದೆ (HITL)',
+    searchPh: 'ಹೆಸರು, ABHA ID, ಗ್ರಾಮ ಹುಡುಕಿ...',
+    rank: 'ಶ್ರೇಣಿ',
+    daysUnit: 'ದಿನಗಳು',
+  },
+  hi: {
+    totalQueue: 'कुल कतार',
+    highRisk: 'उच्च जोखिम',
+    pendingReview: 'समीक्षा बाकी',
+    hitlVerified: 'HITL सत्यापित',
+    allTiers: 'सभी स्तर',
+    bp: 'रक्तचाप (BP)',
+    sugar: 'रक्त शर्करा',
+    refillOverdue: 'दवा बकाया',
+    signedOff: 'हस्ताक्षरित (HITL सत्यापित)',
+    searchPh: 'नाम, ABHA ID, गाँव खोजें...',
+    rank: 'रैंक',
+    daysUnit: 'दिन',
+  },
+  ta: {
+    totalQueue: 'மொத்த வரிசை',
+    highRisk: 'உயர் ஆபத்து',
+    pendingReview: 'நிலுவையில்',
+    hitlVerified: 'HITL சரிபார்க்கப்பட்டது',
+    allTiers: 'அனைத்து நிலைகள்',
+    bp: 'இரத்த அழுத்தம்',
+    sugar: 'இரத்த சர்க்கரை',
+    refillOverdue: 'மருந்து தாமதம்',
+    signedOff: 'கையொப்பமிடப்பட்டது',
+    searchPh: 'பெயர், ABHA ID, கிராமம் தேடு...',
+    rank: 'தரவரிசை',
+    daysUnit: 'நாட்கள்',
+  },
+  te: {
+    totalQueue: 'మొత్తం క్యూ',
+    highRisk: 'అధిక ప్రమాదం',
+    pendingReview: 'సమీక్ష పెండింగ్',
+    hitlVerified: 'HITL ధృవీకరించబడింది',
+    allTiers: 'అన్ని స్థాయిలు',
+    bp: 'రక్తపోటు (BP)',
+    sugar: 'బ్లడ్ షుగర్',
+    refillOverdue: 'మందులు ఆలస్యం',
+    signedOff: 'సంతకం చేయబడింది',
+    searchPh: 'పేరు, ABHA ID, గ్రామం వెతకండి...',
+    rank: 'ర్యాంక్',
+    daysUnit: 'రోజులు',
+  },
+  mr: {
+    totalQueue: 'एकूण रांग',
+    highRisk: 'उच्च जोखीम',
+    pendingReview: 'पुनरावलोकन बाकी',
+    hitlVerified: 'HITL सत्यापित',
+    allTiers: 'सर्व स्तर',
+    bp: 'रक्तदाब (BP)',
+    sugar: 'रक्तातील साखर',
+    refillOverdue: 'औषध थकीत',
+    signedOff: 'स्वाक्षरीकृत (HITL)',
+    searchPh: 'नाव, ABHA ID, गाव शोधा...',
+    rank: 'रँक',
+    daysUnit: 'दिवस',
+  },
+  bn: {
+    totalQueue: 'মোট সারি',
+    highRisk: 'উচ্চ ঝুঁকি',
+    pendingReview: 'পর্যালোচনা বাকি',
+    hitlVerified: 'HITL যাচাইকৃত',
+    allTiers: 'সকল স্তর',
+    bp: 'রক্তচাপ (BP)',
+    sugar: 'রক্তে শর্করা',
+    refillOverdue: 'ওষুধ বকেয়া',
+    signedOff: 'স্বাক্ষরিত (HITL)',
+    searchPh: 'নাম, ABHA ID, গ্রাম খুঁজুন...',
+    rank: 'র‍্যাঙ্ক',
+    daysUnit: 'দিন',
+  },
+};
+
+export default function DoctorQueue({ visits, onVisitsUpdated, lang = 'en' }) {
+  const docT = DOC_I18N[lang] || DOC_I18N.en;
   const [rxDrafts, setRxDrafts] = useState({});
   const [transcripts, setTranscripts] = useState({});
   const [recordingId, setRecordingId] = useState(null);
@@ -273,8 +375,8 @@ export default function DoctorQueue({ visits, onVisitsUpdated }) {
 
   if (visits.length === 0) {
     return (
-      <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center shadow-xs">
-        <div className="w-12 h-12 rounded-2xl bg-[#FFF7ED] text-[#FF6B00] flex items-center justify-center mx-auto mb-3">
+      <div className="bg-white rounded-xl border border-slate-200 p-10 text-center shadow-xs">
+        <div className="w-12 h-12 rounded-xl bg-[#FFF7ED] text-[#FF6B00] flex items-center justify-center mx-auto mb-3">
           <Stethoscope className="w-6 h-6" />
         </div>
         <h3 className="text-base font-bold text-slate-900">No Patients in Camp Queue Yet</h3>
@@ -307,7 +409,7 @@ export default function DoctorQueue({ visits, onVisitsUpdated }) {
   return (
     <div className="space-y-4">
       {/* Console Header & Clinical KPI Strip */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3.5">
+      <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs space-y-3.5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-[#FF6B00] text-white flex items-center justify-center shadow-xs shrink-0">
@@ -346,7 +448,7 @@ export default function DoctorQueue({ visits, onVisitsUpdated }) {
           >
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-semibold uppercase tracking-wide opacity-80">
-                Total Queue
+                {docT.totalQueue}
               </span>
               <UserCheck className="w-4 h-4 opacity-75" />
             </div>
@@ -367,7 +469,7 @@ export default function DoctorQueue({ visits, onVisitsUpdated }) {
           >
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-semibold uppercase tracking-wide opacity-85">
-                High Risk
+                {docT.highRisk}
               </span>
               <AlertCircle className="w-4 h-4 opacity-80" />
             </div>
@@ -388,7 +490,7 @@ export default function DoctorQueue({ visits, onVisitsUpdated }) {
           >
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-semibold uppercase tracking-wide opacity-85">
-                Pending Review
+                {docT.pendingReview}
               </span>
               <Clock className="w-4 h-4 opacity-80" />
             </div>
@@ -409,7 +511,7 @@ export default function DoctorQueue({ visits, onVisitsUpdated }) {
           >
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-semibold uppercase tracking-wide opacity-85">
-                HITL Verified
+                {docT.hitlVerified}
               </span>
               <CheckCircle2 className="w-4 h-4 opacity-80" />
             </div>
@@ -420,7 +522,7 @@ export default function DoctorQueue({ visits, onVisitsUpdated }) {
 
       {/* Collapsible Village High-Risk Cluster Alert */}
       {highRiskVillageClusters.length > 0 && (
-        <div className="bg-[#FFF7ED] border border-[#FF6B00]/30 rounded-2xl p-3.5 space-y-2.5">
+        <div className="bg-[#FFF7ED] border border-[#FF6B00]/30 rounded-xl p-3.5 space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <button
               type="button"
@@ -506,7 +608,7 @@ export default function DoctorQueue({ visits, onVisitsUpdated }) {
       {/* Master-Detail Clinical Console */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         {/* LEFT PANE: Searchable, Filterable AI-Ranked Queue */}
-        <aside className="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden flex flex-col lg:sticky lg:top-20">
+        <aside className="lg:col-span-4 bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden flex flex-col lg:sticky lg:top-20">
           <div className="p-3 border-b border-slate-200 bg-slate-50/80 space-y-2.5">
             <div className="relative">
               <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -541,7 +643,7 @@ export default function DoctorQueue({ visits, onVisitsUpdated }) {
                       : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
                   }`}
                 >
-                  {tier === 'ALL' ? 'All Tiers' : tier}
+                  {tier === 'ALL' ? docT.allTiers : tier}
                 </button>
               ))}
             </div>
@@ -616,11 +718,11 @@ export default function DoctorQueue({ visits, onVisitsUpdated }) {
         {/* RIGHT PANE: Focused Patient Clinical Workspace */}
         <section className="lg:col-span-8">
           {!v ? (
-            <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-500">
+            <div className="bg-white rounded-xl border border-slate-200 p-8 text-center text-xs text-slate-500">
               Select a patient from the queue to inspect SHAP drivers, vitals trajectory, and prescribe.
             </div>
           ) : (
-            <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-5">
+            <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-5">
               {/* Patient Header Bar */}
               <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-100">
                 <div>
@@ -696,7 +798,7 @@ export default function DoctorQueue({ visits, onVisitsUpdated }) {
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                 <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
                   <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500">
-                    <span>Blood Pressure</span>
+                    <span>{docT.bp}</span>
                     <HeartPulse className="w-3.5 h-3.5 text-rose-500" />
                   </div>
                   <p className="text-base font-bold text-slate-900 mt-1">
@@ -712,7 +814,7 @@ export default function DoctorQueue({ visits, onVisitsUpdated }) {
 
                 <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
                   <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500">
-                    <span>Random Sugar</span>
+                    <span>{docT.sugar}</span>
                     <Droplets className="w-3.5 h-3.5 text-indigo-500" />
                   </div>
                   <p className="text-base font-bold text-slate-900 mt-1">
@@ -757,7 +859,7 @@ export default function DoctorQueue({ visits, onVisitsUpdated }) {
                   }`}
                 >
                   <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500">
-                    <span>Refill Overdue</span>
+                    <span>{docT.refillOverdue}</span>
                     <CalendarClock className="w-3.5 h-3.5 text-[#FF6B00]" />
                   </div>
                   <p className="text-base font-bold text-slate-900 mt-1">
@@ -970,7 +1072,7 @@ export default function DoctorQueue({ visits, onVisitsUpdated }) {
                   >
                     {v.doctor_signed_off ? (
                       <>
-                        <ShieldCheck className="w-4 h-4" /> Signed Off (HITL Verified)
+                        <ShieldCheck className="w-4 h-4" /> {docT.signedOff}
                       </>
                     ) : (
                       <>

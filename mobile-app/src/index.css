@@ -40,6 +40,37 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+input,
+select,
+textarea,
+button:not([role="switch"]),
+.rounded-xl,
+.rounded-lg {
+  border-radius: 6px !important;
+}
+
+/* Language Dropdown Styling */
+select[aria-label*="Language"] {
+  min-width: 112px;
+  font-weight: 600;
+  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+
+select[aria-label*="Language"]:hover {
+  border-color: #f26a0f !important;
+}
+
+select[aria-label*="Language"]:focus {
+  border-color: #f26a0f !important;
+  box-shadow: 0 0 0 3px rgba(242, 106, 15, 0.15) !important;
+  outline: none;
+}
+
+select[aria-label*="Language"] option {
+  padding: 8px 12px;
+  font-weight: 500;
+}
+
 /* Dark theme surface & input consistency */
 .dark .bg-slate-50 {
   background-color: #0b0f19 !important;

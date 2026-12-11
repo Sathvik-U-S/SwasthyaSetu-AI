@@ -229,7 +229,7 @@ export default function IvrReminderModal({
       aria-modal="true"
       aria-labelledby="ivr-modal-title"
     >
-      <div className="bg-white rounded-t-2xl sm:rounded-2xl border border-slate-200 max-w-lg w-full max-h-[92vh] overflow-y-auto p-5 shadow-2xl space-y-4">
+      <div className="bg-white rounded-t-2xl sm:rounded-xl border border-slate-200 max-w-lg w-full max-h-[92vh] overflow-y-auto p-5 shadow-2xl space-y-4">
         {/* Header */}
         <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
           <div>

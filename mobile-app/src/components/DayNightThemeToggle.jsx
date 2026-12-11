@@ -1,6 +1,6 @@
 import React, { useId } from 'react';
 
-export default function DayNightThemeToggle({ isDark, onToggle, className = 'w-20 h-9' }) {
+export default function DayNightThemeToggle({ isDark, onToggle, className = 'w-12 h-6' }) {
   const uid = useId().replace(/:/g, '');
   const stars = [
     { left: '48%', top: '18%', size: 4, delay: '0.1s' },
@@ -62,7 +62,7 @@ export default function DayNightThemeToggle({ isDark, onToggle, className = 'w-2
 
       {/* Rising/Setting Golden Sun (Left) */}
       <div
-        className="absolute left-2.5 w-5 h-5 rounded-full pointer-events-none transition-all duration-700 ease-out"
+        className="absolute left-1.5 w-4 h-4 rounded-full pointer-events-none transition-all duration-700 ease-out"
         style={{
           background: 'radial-gradient(circle, #FBB03B 25%, #DD6017 100%)',
           boxShadow: '0 0 12px rgba(251, 176, 59, 0.85)',
@@ -74,7 +74,7 @@ export default function DayNightThemeToggle({ isDark, onToggle, className = 'w-2
 
       {/* Rising/Setting Crescent Moon (Right) */}
       <div
-        className="absolute right-2.5 w-5 h-5 pointer-events-none transition-all duration-700 ease-out"
+        className="absolute right-1.5 w-4 h-4 pointer-events-none transition-all duration-700 ease-out"
         style={{
           top: isDark ? '50%' : '80%',
           opacity: isDark ? 1 : 0,
@@ -168,9 +168,9 @@ export default function DayNightThemeToggle({ isDark, onToggle, className = 'w-2
 
       {/* Sliding Solid White Thumb */}
       <span
-        className="absolute top-1 bottom-1 aspect-square rounded-full bg-white shadow-md transition-all duration-700 ease-out z-10"
+        className="absolute top-0.5 bottom-0.5 aspect-square rounded-full bg-white shadow-md transition-all duration-700 ease-out z-10"
         style={{
-          left: isDark ? '4px' : 'calc(100% - 4px)',
+          left: isDark ? '2px' : 'calc(100% - 2px)',
           transform: isDark ? 'translateX(0%)' : 'translateX(-100%)',
           boxShadow: '0 2px 8px rgba(0, 0, 0, 0.28)',
         }}

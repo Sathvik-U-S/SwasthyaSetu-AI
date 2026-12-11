@@ -15,6 +15,8 @@ import {
   Mic,
   MicOff,
   Camera,
+  Check,
+  ChevronDown,
   RefreshCw,
   Upload,
   X,
@@ -60,6 +62,96 @@ const RANDOM_NAMES = [
   { name: 'Shanthamma R', gender: 'F', age: 59 },
   { name: 'Prakash Naik', gender: 'M', age: 42 },
 ];
+
+function CustomSelect({ value, onChange, options, ariaLabel }) {
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef(null);
+
+  useEffect(() => {
+    const handleOutside = (e) => {
+      if (containerRef.current && !containerRef.current.contains(e.target)) {
+        setOpen(false);
+      }
+    };
+    const handleEsc = (e) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleEsc);
+    };
+  }, []);
+
+  const selected = options.find((o) => o.value === value) || options[0];
+
+  return (
+    <div ref={containerRef} className="relative">
+      <button
+        type="button"
+        aria-label={ariaLabel}
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+        className={`h-11 w-full rounded-xl border px-3.5 text-sm flex items-center justify-between gap-2 transition-all cursor-pointer ${
+          open
+            ? 'border-[#FF6B00] ring-4 ring-[#FF6B00]/10 bg-white'
+            : 'border-slate-200 hover:border-[#FF6B00]/60 bg-white'
+        }`}
+      >
+        <span className="flex items-center gap-2 min-w-0 truncate text-slate-900 font-medium">
+          {selected?.dotClass && (
+            <span className={`w-2 h-2 rounded-full shrink-0 ${selected.dotClass}`} />
+          )}
+          <span className="truncate">{selected?.label}</span>
+        </span>
+        <ChevronDown
+          className={`w-4 h-4 text-slate-500 shrink-0 transition-transform duration-150 ${
+            open ? 'rotate-180' : ''
+          }`}
+        />
+      </button>
+
+      {open && (
+        <div className="absolute left-0 right-0 rounded-xl bg-white border border-slate-200 shadow-xl shadow-slate-900/10 p-1.5 mt-1.5 z-50 space-y-0.5">
+          {options.map((opt) => {
+            const isSelected = opt.value === value;
+            return (
+              <button
+                key={String(opt.value)}
+                type="button"
+                onClick={() => {
+                  onChange(opt.value);
+                  setOpen(false);
+                }}
+                className={`w-full px-3 py-2 rounded-xl text-left text-xs sm:text-sm flex items-center justify-between gap-2 transition cursor-pointer ${
+                  isSelected
+                    ? 'bg-[#FFF7ED] text-[#C2410C] font-semibold'
+                    : opt.hoverClass || 'text-slate-700 hover:bg-[#FFF7ED]/70'
+                }`}
+              >
+                <span className="flex items-center gap-2 min-w-0 truncate">
+                  {opt.dotClass && (
+                    <span className={`w-2 h-2 rounded-full shrink-0 ${opt.dotClass}`} />
+                  )}
+                  <span className="truncate">{opt.label}</span>
+                </span>
+                <span className="flex items-center gap-1.5 shrink-0">
+                  {opt.badge && (
+                    <span className="px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-bold">
+                      {opt.badge}
+                    </span>
+                  )}
+                  {isSelected && <Check className="w-4 h-4 text-[#FF6B00]" />}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
   const t = TRANSLATIONS[lang] || TRANSLATIONS.en;
@@ -487,7 +579,7 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
 
   return (
     <div className="space-y-6">
-      <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+      <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
             <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
@@ -621,7 +713,7 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
         )}
 
         {scannerOpen && (
-          <div className="mb-4 rounded-2xl border border-slate-800 bg-slate-950 text-white overflow-hidden shadow-lg">
+          <div className="mb-4 rounded-xl border border-slate-800 bg-slate-950 text-white overflow-hidden shadow-lg">
             <div className="flex items-center justify-between px-4 py-2.5 bg-slate-900 border-b border-slate-800">
               <div className="flex items-center gap-2 text-xs font-semibold text-teal-300">
                 <Camera className="w-4 h-4" />
@@ -858,14 +950,15 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
             <label className="block text-xs font-semibold text-slate-600 mb-1">
               {t.genderLabel}
             </label>
-            <select
+            <CustomSelect
+              ariaLabel={t.genderLabel}
               value={patient.gender}
-              onChange={(e) => setPatient({ ...patient, gender: e.target.value })}
-              className="w-full rounded-xl border border-slate-300 px-3 py-2"
-            >
-              <option value="M">{t.male}</option>
-              <option value="F">{t.female}</option>
-            </select>
+              onChange={(val) => setPatient({ ...patient, gender: val })}
+              options={[
+                { value: 'M', label: t.male, dotClass: 'bg-slate-400' },
+                { value: 'F', label: t.female, dotClass: 'bg-[#FF6B00]' },
+              ]}
+            />
           </div>
           <div>
             <label className="block text-xs font-semibold text-slate-600 mb-1">
@@ -905,7 +998,7 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
 
       <form
         onSubmit={handleSubmit}
-        className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4"
+        className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4"
       >
         <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
           <Activity className="w-5 h-5 text-teal-600" />
@@ -996,18 +1089,40 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
             <label className="block text-xs font-semibold text-slate-600 mb-1">
               {t.symptomSeverityLabel}
             </label>
-            <select
-              value={vitals.symptom_severity_score}
-              onChange={(e) =>
-                setVitals({ ...vitals, symptom_severity_score: Number(e.target.value) })
+            <CustomSelect
+              ariaLabel={t.symptomSeverityLabel}
+              value={Number(vitals.symptom_severity_score)}
+              onChange={(val) =>
+                setVitals({ ...vitals, symptom_severity_score: Number(val) })
               }
-              className="w-full rounded-xl border border-slate-300 px-3 py-2"
-            >
-              <option value={0}>{t.sev0}</option>
-              <option value={1}>{t.sev1}</option>
-              <option value={2}>{t.sev2}</option>
-              <option value={3}>{t.sev3}</option>
-            </select>
+              options={[
+                {
+                  value: 0,
+                  label: t.sev0,
+                  dotClass: 'bg-slate-400',
+                  hoverClass: 'text-slate-700 hover:bg-[#FFF7ED]',
+                },
+                {
+                  value: 1,
+                  label: t.sev1,
+                  dotClass: 'bg-amber-400',
+                  hoverClass: 'text-slate-700 hover:bg-amber-50/70',
+                },
+                {
+                  value: 2,
+                  label: t.sev2,
+                  dotClass: 'bg-[#FF6B00]',
+                  hoverClass: 'text-slate-700 hover:bg-[#FFF7ED]',
+                },
+                {
+                  value: 3,
+                  label: t.sev3,
+                  dotClass: 'bg-rose-500',
+                  hoverClass: 'text-slate-700 hover:bg-rose-50/70',
+                  badge: 'Urgent',
+                },
+              ]}
+            />
           </div>
         </div>
 
@@ -1042,7 +1157,7 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full h-12 rounded-[10px] bg-[#F26A0F] hover:bg-[#D95B08] disabled:opacity-70 text-white font-semibold text-sm shadow-lg shadow-[#F26A0F]/25 transition flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full h-12 rounded-lg bg-[#F26A0F] hover:bg-[#D95B08] disabled:opacity-70 text-white font-semibold text-sm shadow-lg shadow-[#F26A0F]/25 transition flex items-center justify-center gap-2 cursor-pointer"
           >
             {isSubmitting ? t.submittingBtn : t.submitBtn}
           </button>
@@ -1051,7 +1166,7 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
 
       {lastTriageResult && (
         <div
-          className={`rounded-2xl border p-5 shadow-sm ${
+          className={`rounded-xl border p-5 shadow-sm ${
             lastTriageResult.risk_level === 'HIGH'
               ? 'bg-rose-50 border-rose-200'
               : lastTriageResult.risk_level === 'MODERATE'
