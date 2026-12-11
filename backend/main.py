@@ -327,4 +327,48 @@ def submit_asha_checkin(task_id: str, checkin: AshaCheckInRequest):
         "updated_status": new_status,
         "updated_at": now_iso,
     }
+@app.get("/api/analytics/village-clusters")
+def get_village_clusters():
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute("SELECT raw_json FROM synced_visits")
+    rows = cur.fetchall()
+    conn.close()
+
+    clusters = {}
+    for r in rows:
+        d = json.loads(r["raw_json"])
+        village = d.get("village") or "Unknown"
+        if village not in clusters:
+            clusters[village] = {
+                "village": village,
+                "total_visits": 0,
+                "high_risk_count": 0,
+                "moderate_risk_count": 0,
+                "risk_sum": 0.0,
+            }
+        c = clusters[village]
+        c["total_visits"] += 1
+        c["risk_sum"] += float(d.get("risk_score") or 0.0)
+        lvl = d.get("risk_level")
+        if lvl == "HIGH":
+            c["high_risk_count"] += 1
+        elif lvl == "MODERATE":
+            c["moderate_risk_count"] += 1
+
+    result = []
+    for c in clusters.values():
+        elevated = c["high_risk_count"] + c["moderate_risk_count"]
+        result.append({
+            "village": c["village"],
+            "total_visits": c["total_visits"],
+            "high_risk_count": c["high_risk_count"],
+            "moderate_risk_count": c["moderate_risk_count"],
+            "avg_risk_score": round(c["risk_sum"] / c["total_visits"], 3) if c["total_visits"] else 0.0,
+            "cluster_alert": elevated >= 2,
+        })
+    result.sort(key=lambda x: (x["high_risk_count"], x["avg_risk_score"]), reverse=True)
+    return result
+
+
 app.include_router(ocr_bhashini_router)
