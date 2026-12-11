@@ -894,7 +894,7 @@ export default function AshaDashboard({ apiBase, airplaneMode, visits = [], lang
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
           {/* Left: Compact Patient Queue List */}
-          <div className={`lg:col-span-4 space-y-2.5 ${selectedPatientId ? 'hidden lg:block' : 'block'}`}>
+          <div className={`lg:col-span-4 space-y-2.5 lg:max-h-[72vh] lg:overflow-y-auto lg:pr-1 ${selectedPatientId ? 'hidden lg:block' : 'block'}`}>
             {filteredPatients.map((p) => {
               const activeKey = selectedPatientId || filteredPatients[0]?.key;
               const isSelected = p.key === activeKey;
@@ -914,9 +914,6 @@ export default function AshaDashboard({ apiBase, airplaneMode, visits = [], lang
                     : 'bg-white border-slate-200 hover:border-[#FF6B00]'
                     }`}
                 >
-                  <span className="w-10 h-10 rounded-md bg-[#FFF7ED] border border-[#FED7AA] text-[#C2410C] font-bold text-xs flex items-center justify-center shrink-0">
-                    {initials}
-                  </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5">
                       <p className="text-sm font-bold text-slate-900 truncate">{p.patient_name}</p>
@@ -1044,9 +1041,6 @@ export default function AshaDashboard({ apiBase, airplaneMode, visits = [], lang
                       <p className="text-sm font-extrabold text-slate-900 mt-0.5">
                         {item.latest_bp} <span className="text-[11px] font-semibold text-slate-500">mmHg</span>
                       </p>
-                      {item.followup_bp && item.followup_bp !== item.camp_bp && (
-
-                      )}
                     </div>
 
                     <div className="rounded-xl bg-slate-50 border border-slate-200 p-2.5">
@@ -1055,9 +1049,6 @@ export default function AshaDashboard({ apiBase, airplaneMode, visits = [], lang
                         {item.latest_glucose}{' '}
                         <span className="text-[11px] font-semibold text-slate-500">mg/dL</span>
                       </p>
-                      {item.followup_glucose && item.followup_glucose !== item.camp_glucose && (
-
-                      )}
                     </div>
 
                     <div className="rounded-xl bg-slate-50 border border-slate-200 p-2.5">

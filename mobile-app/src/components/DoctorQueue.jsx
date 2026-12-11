@@ -240,7 +240,8 @@ export default function DoctorQueue({ visits, onVisitsUpdated, lang = 'en' }) {
 
   const filteredVisits = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return visits
+    return [...visits]
+      .sort((a, b) => (Number(b.risk_score) || 0) - (Number(a.risk_score) || 0))
       .map((v, idx) => ({ visit: v, rank: idx + 1 }))
       .filter(({ visit: v }) => {
         const risk = (v.risk_level || v.riskTier || '').toUpperCase();
@@ -519,7 +520,7 @@ export default function DoctorQueue({ visits, onVisitsUpdated, lang = 'en' }) {
       </div>
 
       {/* Collapsible Village High-Risk Cluster Alert */}
-      {highRiskVillageClusters.length > 0 && (
+      {false && highRiskVillageClusters.length > 0 && (
         <div className="bg-[#FFF7ED] border border-[#FF6B00]/30 rounded-xl p-3.5 space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <button
@@ -529,7 +530,7 @@ export default function DoctorQueue({ visits, onVisitsUpdated, lang = 'en' }) {
             >
               <MapPin className="w-4 h-4 text-[#FF6B00] shrink-0" />
               <span className="text-xs font-bold uppercase tracking-wide text-[#FF6B00]">
-                Village High-Risk Cluster Alert ({highRiskVillageClusters.length} Flagged)
+                Village Alert ({highRiskVillageClusters.length})
               </span>
               {showClusters ? (
                 <ChevronUp className="w-4 h-4 text-[#FF6B00]" />
@@ -874,7 +875,7 @@ export default function DoctorQueue({ visits, onVisitsUpdated, lang = 'en' }) {
               {openGuidelineId === v.visit_uuid && (
                 <div className="bg-[#FFF7ED] border border-[#FF6B00]/30 rounded-xl p-3.5 space-y-2 text-xs">
                   <p className="font-bold text-[#FF6B00]">
-                    Offline ICMR / MoHFW Clinical Reference:
+                    Clinical Suggestions (Doctor&apos;s Decision):
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {guidelines.map((g, i) => (

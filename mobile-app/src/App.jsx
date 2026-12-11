@@ -22,12 +22,15 @@ import LanguageDropdown from './components/LanguageDropdown';
 
 const AUTH_SESSION_KEY = 'ss_auth_session_v1';
 
-const API_BASE =
-  import.meta.env.VITE_API_BASE ||
-  localStorage.getItem('ss_api_base') ||
-  (window.Capacitor?.isNativePlatform?.()
-    ? 'http://10.91.97.97:8000'
-    : `http://${window.location.hostname}:8000`);
+function getApiBase() {
+  return (
+    import.meta.env.VITE_API_BASE ||
+    localStorage.getItem('ss_api_base') ||
+    (window.Capacitor?.isNativePlatform?.()
+      ? 'http://10.91.97.97:8000'
+      : `http://${window.location.hostname}:8000`)
+  );
+}
 
 export default function App() {
   const [lang, setLang] = useState('en');
@@ -52,6 +55,25 @@ export default function App() {
   useEffect(() => {
     setVisits(getAllVisits());
   }, []);
+
+  // Hydrate DoctorQueue with cloud-synced visits from Neon DB when online
+  useEffect(() => {
+    if (airplaneMode || !authSession) return;
+    fetch(`${getApiBase()}/api/privacy-inspector`)
+      .then((r) => (r.ok ? r.json() : []))
+      .then((records) => {
+        if (!Array.isArray(records) || records.length === 0) return;
+        setVisits((prev) => {
+          const seen = new Set(prev.map((v) => v.visit_uuid));
+          const cloudVisits = records
+            .map((rec) => rec.raw_payload)
+            .filter((v) => v && v.visit_uuid && !seen.has(v.visit_uuid))
+            .map((v) => ({ ...v, synced: true }));
+          return cloudVisits.length > 0 ? [...cloudVisits, ...prev] : prev;
+        });
+      })
+      .catch(() => {});
+  }, [airplaneMode, authSession?.role]);
 
   useEffect(() => {
     const goOnline = () => setAirplaneMode(false);
@@ -110,7 +132,7 @@ export default function App() {
 
     setIsSyncing(true);
     try {
-      const res = await fetch(`${API_BASE}/api/sync`, {
+      const res = await fetch(`${getApiBase()}/api/sync`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -260,14 +282,14 @@ export default function App() {
         )}
         {activeTab === 'asha' && (
           <AshaDashboard
-            apiBase={API_BASE}
+            apiBase={getApiBase()}
             airplaneMode={airplaneMode}
             visits={visits}
             lang={lang}
           />
         )}
         {activeTab === 'privacy' && (
-          <PrivacyInspector apiBase={API_BASE} airplaneMode={airplaneMode} />
+          <PrivacyInspector apiBase={getApiBase()} airplaneMode={airplaneMode} />
         )}
       </main>
     </div>

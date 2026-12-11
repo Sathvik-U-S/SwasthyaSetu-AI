@@ -270,7 +270,7 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
         scannerRef.current = qr;
 
         await qr.start(
-          preferred,
+          activeCameraId ? preferred : { facingMode: 'environment' },
           { fps: 12, qrbox: { width: 220, height: 220 }, aspectRatio: 1.0 },
           (decodedText) => {
             stopScanner();
