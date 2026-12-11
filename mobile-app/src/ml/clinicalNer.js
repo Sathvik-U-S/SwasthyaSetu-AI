@@ -5,9 +5,13 @@ const DRUG_LEXICON = [
   { pattern: /\b(enalapril)\b/i, canonical: 'Tab Enalapril', class: 'Antihypertensive (ACEi)' },
   { pattern: /\b(metformin)\b/i, canonical: 'Tab Metformin', class: 'Antidiabetic (Biguanide)' },
   { pattern: /\b(glimepiride)\b/i, canonical: 'Tab Glimepiride', class: 'Antidiabetic (Sulfonylurea)' },
+  { pattern: /\b(gliclazide|glipizide|glibenclamide)\b/i, canonical: 'Tab Sulfonylurea', class: 'Antidiabetic (Sulfonylurea)' },
+  { pattern: /\b(insulin|glargine|novorapid|mixtard|actrapid)\b/i, canonical: 'Inj Insulin', class: 'Antidiabetic (Insulin)' },
   { pattern: /\b(atorvastatin)\b/i, canonical: 'Tab Atorvastatin', class: 'Lipid-Lowering Statin' },
   { pattern: /\b(aspirin|ecosprin)\b/i, canonical: 'Tab Aspirin', class: 'Antiplatelet' },
   { pattern: /\b(paracetamol)\b/i, canonical: 'Tab Paracetamol', class: 'Analgesic / Antipyretic' },
+  { pattern: /\b(ibuprofen|diclofenac|naproxen|aceclofenac|ketorolac|nimesulide)\b/i, canonical: 'NSAID Analgesic', class: 'Analgesic (NSAID)' },
+  { pattern: /\b(atenolol|metoprolol|propranolol|bisoprolol|carvedilol)\b/i, canonical: 'Beta-Blocker', class: 'Antihypertensive (Beta-Blocker)' },
 ];
 
 export function extractClinicalEntities(transcript) {
@@ -130,4 +134,98 @@ export function getIcmrGuidelineAdvice(visit) {
   }
 
   return tips;
+}
+
+function hasRenalRiskFlag(visit) {
+  if (!visit) return false;
+  if (visit.renal_risk || visit.has_renal_risk) return true;
+
+  const renalRegex = /\b(renal|kidney|ckd|creatinine|nephro(?:pathy)?)\b/i;
+  const shapMatch =
+    Array.isArray(visit.shap_drivers) &&
+    visit.shap_drivers.some((d) => renalRegex.test(d?.label || ''));
+  if (shapMatch) return true;
+
+  const historyMatch =
+    Array.isArray(visit.history) &&
+    visit.history.some((h) =>
+      renalRegex.test(`${h?.diagnosis || ''} ${h?.notes || ''} ${h?.prescription || ''}`)
+    );
+  return historyMatch;
+}
+
+/**
+ * Offline client-side clinical drug guardrail (zero network calls).
+ * Parses prescription text against the patient's recorded vitals & history
+ * and returns contraindication/caution alerts before HITL sign-off.
+ */
+export function checkPrescriptionGuardrails(rxText, visit) {
+  if (!rxText || !rxText.trim() || !visit) return [];
+
+  const alerts = [];
+  const sbp = Number(visit.systolic_bp);
+  const dbp = Number(visit.diastolic_bp);
+  const glucose = Number(visit.random_glucose ?? visit.random_blood_glucose);
+  const spo2 = Number(visit.spo2);
+  const renalRisk = hasRenalRiskFlag(visit);
+
+  const nsaidMatch = rxText.match(
+    /\b(ibuprofen|diclofenac|naproxen|aceclofenac|ketorolac|piroxicam|indomethacin|mefenamic|nimesulide|etoricoxib|nsaid)s?\b/i
+  );
+  if (nsaidMatch && (sbp >= 140 || dbp >= 90 || renalRisk)) {
+    const drugName = nsaidMatch[1].charAt(0).toUpperCase() + nsaidMatch[1].slice(1).toLowerCase();
+    const reasons = [];
+    if (sbp >= 140 || dbp >= 90) reasons.push(`elevated BP (${sbp}/${dbp} mmHg)`);
+    if (renalRisk) reasons.push('renal risk flagged');
+    alerts.push({
+      id: 'nsaid-htn-renal',
+      severity: 'CRITICAL',
+      drug: drugName,
+      title: `Contraindicated: ${drugName} (NSAID)`,
+      message: `Avoid ${drugName} with ${reasons.join(' & ')}. NSAIDs worsen hypertension and risk acute kidney injury — prefer Paracetamol.`,
+    });
+  }
+
+  const hypoAgentMatch = rxText.match(
+    /\b(glimepiride|gliclazide|glipizide|glibenclamide|glyburide|sulfonylurea|insulin|glargine|novorapid|mixtard|actrapid)s?\b/i
+  );
+  if (hypoAgentMatch && !Number.isNaN(glucose) && glucose > 0 && glucose < 90) {
+    const drugName =
+      hypoAgentMatch[1].charAt(0).toUpperCase() + hypoAgentMatch[1].slice(1).toLowerCase();
+    alerts.push({
+      id: 'hypoglycemia-risk',
+      severity: 'CRITICAL',
+      drug: drugName,
+      title: `Hypoglycemia Alert: ${drugName}`,
+      message: `Recorded random glucose is ${glucose} mg/dL (< 90 mg/dL). Hold/reduce ${drugName} to prevent severe hypoglycemia.`,
+    });
+  }
+
+  if (/\b(metformin)\b/i.test(rxText) && renalRisk) {
+    alerts.push({
+      id: 'metformin-renal',
+      severity: 'WARNING',
+      drug: 'Metformin',
+      title: 'Renal Caution: Metformin',
+      message:
+        'Renal risk flagged in patient history/drivers. Verify eGFR/serum creatinine before continuing Metformin.',
+    });
+  }
+
+  const betaBlockerMatch = rxText.match(
+    /\b(propranolol|atenolol|metoprolol|bisoprolol|carvedilol|nebivolol)\b/i
+  );
+  if (betaBlockerMatch && !Number.isNaN(spo2) && spo2 > 0 && spo2 < 92) {
+    const drugName =
+      betaBlockerMatch[1].charAt(0).toUpperCase() + betaBlockerMatch[1].slice(1).toLowerCase();
+    alerts.push({
+      id: 'betablocker-spo2',
+      severity: 'WARNING',
+      drug: drugName,
+      title: `Respiratory Caution: ${drugName}`,
+      message: `SpO2 is ${spo2}% (< 92%). Use ${drugName} cautiously due to bronchospasm risk.`,
+    });
+  }
+
+  return alerts;
 }

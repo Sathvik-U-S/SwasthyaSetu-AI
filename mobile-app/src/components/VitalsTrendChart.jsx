@@ -1,11 +1,11 @@
-﻿import React from 'react';
+import React from 'react';
 import { TrendingUp, Flag } from 'lucide-react';
 
 export default function VitalsTrendChart({ history = [], currentVisit }) {
   const priorPoints = (Array.isArray(history) ? history : []).map((h) => ({
     date: h.visit_date || 'Prior',
     bp: Number(h.systolic_bp) || 120,
-    sugar: Number(h.random_glucose) || 110,
+    sugar: Number(h.random_glucose ?? h.random_blood_glucose) || 110,
   }));
 
   const isFirstVisit = priorPoints.length === 0;
@@ -17,14 +17,14 @@ export default function VitalsTrendChart({ history = [], currentVisit }) {
           {
             date: isFirstVisit ? 'Today (Visit 1 Baseline)' : 'Today',
             bp: Number(currentVisit.systolic_bp) || 120,
-            sugar: Number(currentVisit.random_glucose) || 110,
+            sugar: Number(currentVisit.random_glucose ?? currentVisit.random_blood_glucose) || 110,
           },
         ]
       : []),
   ];
 
   // First-time diagnosis: show Initial Baseline card with no false progression slope
-  if (isFirstVisit && points.length === 1) {
+  if (points.length === 1) {
     const p = points[0];
     return (
       <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5 my-2">

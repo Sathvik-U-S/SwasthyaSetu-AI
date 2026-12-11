@@ -1,5 +1,17 @@
-﻿import React, { useEffect, useState } from 'react';
-import { Home, RefreshCw, CheckCircle2, AlertTriangle, Clock, PhoneCall } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import {
+  Home,
+  RefreshCw,
+  CheckCircle2,
+  AlertTriangle,
+  Clock,
+  PhoneCall,
+  Activity,
+  Droplets,
+  FileText,
+  MapPin,
+  ShieldAlert,
+} from 'lucide-react';
 import IvrReminderModal from './IvrReminderModal';
 
 export default function AshaDashboard({ apiBase, airplaneMode }) {
@@ -88,29 +100,61 @@ export default function AshaDashboard({ apiBase, airplaneMode }) {
     }));
   }
 
+  const totalTasks = tasks.length;
+  const urgentCount = tasks.filter((t) => t.status === 'Urgent PHC Referral').length;
+  const stabilizingCount = tasks.filter((t) => t.status === 'Stabilizing').length;
+  const pendingCount = totalTasks - urgentCount - stabilizingCount;
+
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-            <Home className="w-5 h-5 text-teal-600" />
-            Kavitha&apos;s ASHA 3-Day Home Recovery Dashboard
-          </h2>
-          <p className="text-xs text-slate-500">
-            Closed-loop post-camp home follow-ups, Exotel IVR reminders &amp; automated PHC escalation
-          </p>
+    <div className="space-y-5">
+      {/* Header */}
+      <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-teal-50 border border-teal-200 flex items-center justify-center text-teal-700 shrink-0">
+            <Home className="w-5 h-5" />
+          </div>
+          <div>
+            <h2 className="text-lg font-bold text-slate-900">
+              Kavitha&apos;s ASHA 3-Day Home Recovery Dashboard
+            </h2>
+            <p className="text-xs text-slate-500">
+              Closed-loop post-camp home follow-ups, Exotel IVR reminders &amp; automated PHC escalation
+            </p>
+          </div>
         </div>
 
         <button
           type="button"
           onClick={fetchTasks}
           disabled={loading}
-          className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5"
+          className="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white text-xs font-bold flex items-center gap-2 transition shadow-xs"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           Refresh ASHA Queue
         </button>
       </div>
+
+      {/* KPI Summary Strip */}
+      {totalTasks > 0 && (
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div className="bg-white rounded-xl border border-slate-200 px-4 py-3 shadow-xs">
+            <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Total Assigned</p>
+            <p className="text-2xl font-bold text-slate-900 mt-0.5">{totalTasks}</p>
+          </div>
+          <div className="bg-amber-50/70 rounded-xl border border-amber-200 px-4 py-3">
+            <p className="text-[11px] font-semibold text-amber-700 uppercase tracking-wide">Pending Visit</p>
+            <p className="text-2xl font-bold text-amber-900 mt-0.5">{pendingCount}</p>
+          </div>
+          <div className="bg-emerald-50/70 rounded-xl border border-emerald-200 px-4 py-3">
+            <p className="text-[11px] font-semibold text-emerald-700 uppercase tracking-wide">Stabilizing</p>
+            <p className="text-2xl font-bold text-emerald-900 mt-0.5">{stabilizingCount}</p>
+          </div>
+          <div className="bg-rose-50/70 rounded-xl border border-rose-200 px-4 py-3">
+            <p className="text-[11px] font-semibold text-rose-700 uppercase tracking-wide">Urgent PHC Referral</p>
+            <p className="text-2xl font-bold text-rose-900 mt-0.5">{urgentCount}</p>
+          </div>
+        </div>
+      )}
 
       {errorMsg && (
         <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-medium">
@@ -138,21 +182,28 @@ export default function AshaDashboard({ apiBase, airplaneMode }) {
             ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
             : 'bg-amber-100 text-amber-800 border-amber-300';
 
+          const cardAccent = isUrgent
+            ? 'border-l-rose-500'
+            : isStable
+            ? 'border-l-emerald-500'
+            : 'border-l-amber-500';
+
           return (
             <div
               key={task.task_id}
-              className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4"
+              className={`bg-white rounded-2xl border border-slate-200 border-l-4 ${cardAccent} p-5 shadow-xs space-y-4`}
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <div className="flex items-center gap-2">
+                <div className="space-y-2 flex-1 min-w-[240px]">
+                  <div className="flex flex-wrap items-center gap-2">
                     <h3 className="text-base font-bold text-slate-900">
                       {task.patient_name} ({task.age}y)
                     </h3>
-                    <span className="text-xs text-slate-500">• {task.village}</span>
-                  </div>
-                  <div className="text-xs text-slate-600 mt-1 flex flex-wrap items-center gap-2">
-                    <span className="flex items-center gap-1">
+                    <span className="inline-flex items-center gap-1 text-xs text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">
+                      <MapPin className="w-3 h-3 text-slate-400" />
+                      {task.village}
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-xs text-slate-600">
                       <PhoneCall className="w-3 h-3 text-teal-600" />
                       {task.mobile}
                     </span>
@@ -170,20 +221,33 @@ export default function AshaDashboard({ apiBase, airplaneMode }) {
                       <PhoneCall className="w-3 h-3" />
                       Test Exotel IVR Call
                     </button>
-                    <span>
-                      • Camp BP: <strong>{task.camp_bp}</strong> • Sugar:{' '}
-                      <strong>{task.camp_glucose} mg/dL</strong>
+                  </div>
+
+                  {/* Camp Baseline & Clinical Flag Strip */}
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-700">
+                      <Activity className="w-3.5 h-3.5 text-rose-500" />
+                      Camp BP: <strong>{task.camp_bp}</strong>
+                    </span>
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-700">
+                      <Droplets className="w-3.5 h-3.5 text-amber-500" />
+                      Sugar: <strong>{task.camp_glucose} mg/dL</strong>
+                    </span>
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-800">
+                      <ShieldAlert className="w-3.5 h-3.5 text-indigo-600" />
+                      {task.top_driver} ({(task.risk_score * 100).toFixed(0)}% risk)
                     </span>
                   </div>
-                  <p className="text-xs text-indigo-800 mt-1">
-                    <strong>AI Flag:</strong> {task.top_driver} ({(task.risk_score * 100).toFixed(0)}% risk)
-                  </p>
-                  <p className="text-xs text-slate-700 mt-0.5">
-                    <strong>Doctor Rx:</strong> {task.prescription_text}
+
+                  <p className="text-xs text-slate-700 flex items-start gap-1.5 bg-slate-50/70 rounded-lg px-2.5 py-1.5 border border-slate-100">
+                    <FileText className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
+                    <span>
+                      <strong>Doctor Rx:</strong> {task.prescription_text}
+                    </span>
                   </p>
                 </div>
 
-                <span className={`px-3 py-1 rounded-full border text-xs font-bold ${statusBadge}`}>
+                <span className={`px-3 py-1 rounded-full border text-xs font-bold shrink-0 ${statusBadge}`}>
                   {task.status}
                 </span>
               </div>
