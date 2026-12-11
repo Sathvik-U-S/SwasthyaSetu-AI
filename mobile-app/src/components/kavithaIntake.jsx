@@ -26,7 +26,7 @@ import {
   saveVisitOffline,
   getAllPatients,
 } from '../db/localStore';
-import { runOfflineTriage } from '../ml/triageEngine';
+import { runOfflineTriage, validateVitals } from '../ml/triageEngine';
 import { INDIC_LANGUAGES, TRANSLATIONS } from '../i18n/translations';
 import PrescriptionOcrModal from './PrescriptionOcrModal';
 
@@ -82,6 +82,8 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
   const [isListening, setIsListening] = useState(false);
   const [isTranscribing, setIsTranscribing] = useState(false);
   const [voiceError, setVoiceError] = useState('');
+  const [voiceMeta, setVoiceMeta] = useState(null);
+  const [intakeError, setIntakeError] = useState('');
   const mediaRecorderRef = useRef(null);
   const audioChunksRef = useRef([]);
   const [registryCount, setRegistryCount] = useState(() => getAllPatients().length);
@@ -348,15 +350,20 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
         const blob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
         const fd = new FormData();
         fd.append('audio', blob, 'asha_note.webm');
+        fd.append('language_hint', lang === 'en' ? 'auto' : lang);
         try {
-          const res = await fetch(`${API_BASE}/api/voice/upload-test`, { method: 'POST', body: fd });
+          const res = await fetch(`${API_BASE}/api/voice/indic-transcribe`, { method: 'POST', body: fd });
           const data = await res.json();
-          const transcript = (data.transcript || '').trim();
-          if (transcript) {
-            const enriched = await translateWithBhashiniIfNeeded(transcript, lang);
+          const finalNote = (data.bilingual_text || data.english_translation || '').trim();
+          if (finalNote) {
+            setVoiceMeta({
+              lang: data.detected_language || 'en',
+              regional: data.regional_transcript || '',
+              english: data.english_translation || finalNote,
+            });
             setVitals((prev) => ({
               ...prev,
-              symptoms_text: prev.symptoms_text ? `${prev.symptoms_text}; ${enriched}` : enriched,
+              symptoms_text: prev.symptoms_text ? `${prev.symptoms_text}; ${finalNote}` : finalNote,
             }));
           } else {
             setVoiceError(data.error || 'No speech detected. Try speaking closer to the mic.');
@@ -426,6 +433,23 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
         ? { history: [...(storedPatient?.history || []), ocrHistoryEntry] }
         : {}),
     };
+
+    setIntakeError('');
+    const vitalErrors = validateVitals({
+      age: Number(patient.age),
+      systolic_bp: Number(vitals.systolic_bp),
+      diastolic_bp: Number(vitals.diastolic_bp),
+      random_glucose: Number(vitals.random_glucose),
+      spo2: Number(vitals.spo2),
+      symptom_severity_score: Number(vitals.symptom_severity_score),
+      missed_doses_7d: Number(vitals.missed_doses_7d),
+      days_overdue_refill: Number(vitals.days_overdue_refill),
+    });
+    if (vitalErrors.length > 0) {
+      setIntakeError(vitalErrors.join(' '));
+      setIsSubmitting(false);
+      return;
+    }
 
     const savedPatient = upsertPatient(normalizedPatient);
     const patientWithOcr = ocrHistoryEntry
@@ -1019,16 +1043,35 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
             <button
               type="button"
               onClick={startIndicVoiceNote}
+              disabled={isTranscribing}
               className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold flex items-center gap-1 border transition ${
                 isListening
                   ? 'bg-rose-50 text-rose-700 border-rose-300'
+                  : isTranscribing
+                  ? 'bg-amber-50 text-amber-700 border-amber-300 cursor-wait'
                   : 'h-8 px-3 rounded-lg border border-[#FF6B00]/30 bg-orange-50/70 text-[#FF6B00] hover:bg-orange-100/70 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer'
               }`}
             >
-              {isListening ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
-              {isListening ? t.listeningBtn : `${t.voiceNoteBtn} (${activeLangObj.nativeLabel})`}
+              {isListening ? (
+                <>
+                  <MicOff className="w-3.5 h-3.5" /> Recording... Click to Stop
+                </>
+              ) : isTranscribing ? (
+                <>
+                  <Mic className="w-3.5 h-3.5 animate-pulse" /> Transcribing (Whisper Medium)...
+                </>
+              ) : (
+                <>
+                  <Mic className="w-3.5 h-3.5" /> Voice Input (Auto Indic + EN)
+                </>
+              )}
             </button>
           </div>
+          {voiceError && (
+            <p className="mb-1.5 text-xs text-rose-700 bg-rose-50 px-3 py-1.5 rounded-lg border border-rose-200">
+              {voiceError}
+            </p>
+          )}
           <input
             type="text"
             value={vitals.symptoms_text}
@@ -1036,7 +1079,31 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
             placeholder="Describe or dictate patient complaints..."
             className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#FF6B00] focus:ring-4 focus:ring-[#FF6B00]/10 outline-none"
           />
+          {voiceMeta && (
+            <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+              {voiceMeta.regional && (
+                <div className="p-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-950">
+                  <span className="font-bold uppercase text-[10px] text-amber-700 block">
+                    Detected ({voiceMeta.lang.toUpperCase()})
+                  </span>
+                  {voiceMeta.regional}
+                </div>
+              )}
+              <div className="p-2 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-950">
+                <span className="font-bold uppercase text-[10px] text-emerald-700 block">
+                  English Translation
+                </span>
+                {voiceMeta.english}
+              </div>
+            </div>
+          )}
         </div>
+
+        {intakeError && (
+          <div className="p-3 rounded-xl bg-rose-50 border border-rose-300 text-rose-800 text-xs font-semibold">
+            {intakeError}
+          </div>
+        )}
 
         <div className="sticky bottom-3 z-20 pt-2">
           <button

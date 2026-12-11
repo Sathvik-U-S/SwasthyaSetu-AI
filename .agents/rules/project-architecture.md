@@ -31,5 +31,5 @@ description: Core architectural and safety rules for SwasthyaSetu AI
    - **Done (Backend & Core)**: FastAPI (`main.py`) with Neon PostgreSQL (`DATABASE_URL`) + SQLite WAL fallback, `BackgroundTasks` async sync, Microsoft Presidio PII masking + HL7 FHIR R4 (`privacy_fhir.py`), OCR/Bhashini router (`ocr_bhashini.py`), 13-feature XGBoost ONNX (`triage_model.onnx`), `RoleLoginGate.jsx` (ASHA / Doctor / Auditor), and Capacitor Android APK (`mobile-app/android/`).
    - **Next (Frontend Team)**: Build high-impact UI features in `mobile-app/src/components/` (see `HACKKSHETRA_VAULT/09 - Hackathon Evaluation & High-Impact Features.md`): Bilingual Take-Home Slip, Village Cluster Radar, 1-Tap WhatsApp ASHA Alert, Offline Drug Interaction Guard, and 1-Tap 108 Referral Card.
 
-7. **Git Push Policy**:
-   - Never run `git push` automatically. The user always runs `git push` themselves.
+7. **Git Commit & Push Policy**:
+   - Never run `git commit` or `git push` automatically. Only commit and push when the user explicitly asks.

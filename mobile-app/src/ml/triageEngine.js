@@ -1,4 +1,4 @@
-﻿import * as ort from 'onnxruntime-web';
+import * as ort from 'onnxruntime-web';
 
 ort.env.wasm.numThreads = 1;
 
@@ -47,24 +47,52 @@ function extractProb(results, session) {
   throw new Error('Unexpected ONNX output tensor shape');
 }
 
+export function validateVitals(features) {
+  const errors = [];
+  const age = Number(features.age);
+  const sys = Number(features.systolic_bp);
+  const dia = Number(features.diastolic_bp);
+  const glu = Number(features.random_glucose);
+  const spo2 = Number(features.spo2);
+  const symp = Number(features.symptom_severity_score ?? 0);
+  const missed = Number(features.missed_doses_7d ?? 0);
+  const overdue = Number(features.days_overdue_refill ?? 0);
+
+  if (!Number.isFinite(age) || age < 1 || age > 120) errors.push('Age must be between 1 and 120 years.');
+  if (!Number.isFinite(sys) || sys < 40 || sys > 300) errors.push('Systolic BP must be between 40 and 300 mmHg.');
+  if (!Number.isFinite(dia) || dia < 20 || dia > 200) errors.push('Diastolic BP must be between 20 and 200 mmHg.');
+  if (Number.isFinite(sys) && Number.isFinite(dia) && dia >= sys) errors.push('Diastolic BP must be strictly lower than Systolic BP.');
+  if (!Number.isFinite(glu) || glu < 20 || glu > 1000) errors.push('Random Glucose must be between 20 and 1000 mg/dL.');
+  if (!Number.isFinite(spo2) || spo2 < 40 || spo2 > 100) errors.push('SpO2 must be between 40% and 100%.');
+  if (!Number.isFinite(symp) || symp < 0 || symp > 3) errors.push('Symptom severity must be 0 to 3.');
+  if (!Number.isFinite(missed) || missed < 0 || missed > 7) errors.push('Missed doses (7d) must be between 0 and 7.');
+  if (!Number.isFinite(overdue) || overdue < 0 || overdue > 365) errors.push('Days overdue refill must be between 0 and 365.');
+  return errors;
+}
+
 export async function runOfflineTriage(features) {
-  const missed = Number(features.missed_doses_7d) || 0;
-  const overdue = Number(features.days_overdue_refill) || 0;
+  const validationErrors = validateVitals(features);
+  if (validationErrors.length > 0) {
+    throw new Error(`Invalid clinical input: ${validationErrors.join(' ')}`);
+  }
+
+  const missed = Number(features.missed_doses_7d ?? 0);
+  const overdue = Number(features.days_overdue_refill ?? 0);
   const adherenceRatio = Number(
     Math.max(0, Math.min(1, 1.0 - missed / 7.0 - overdue / 45.0)).toFixed(2)
   );
 
   const f = {
-    age: Number(features.age) || 45,
+    age: Number(features.age ?? 45),
     gender_code: features.gender === 'F' ? 0 : 1,
-    systolic_bp: Number(features.systolic_bp) || 120,
-    diastolic_bp: Number(features.diastolic_bp) || 80,
-    random_glucose: Number(features.random_glucose) || 110,
-    spo2: Number(features.spo2) || 98,
-    symptom_severity_score: Number(features.symptom_severity_score) || 0,
-    bp_sys_delta: Number(features.bp_sys_delta) || 0,
-    glucose_delta: Number(features.glucose_delta) || 0,
-    days_since_last_visit: Number(features.days_since_last_visit) || 0,
+    systolic_bp: Number(features.systolic_bp ?? 120),
+    diastolic_bp: Number(features.diastolic_bp ?? 80),
+    random_glucose: Number(features.random_glucose ?? 110),
+    spo2: Number(features.spo2 ?? 98),
+    symptom_severity_score: Number(features.symptom_severity_score ?? 0),
+    bp_sys_delta: Number(features.bp_sys_delta ?? 0),
+    glucose_delta: Number(features.glucose_delta ?? 0),
+    days_since_last_visit: Number(features.days_since_last_visit ?? 0),
     missed_doses_7d: missed,
     days_overdue_refill: overdue,
     adherence_ratio: adherenceRatio,
@@ -120,14 +148,39 @@ export async function runOfflineTriage(features) {
     .sort((a, b) => b.impact - a.impact)
     .slice(0, 4);
 
+  // 3. Deterministic Clinical Safety Guardrails (never allow life-threatening lows/extremes to score low)
+  const safetyAlerts = [];
+  let safeProb = pFull;
+  if (f.random_glucose < 70) {
+    safeProb = Math.max(safeProb, 0.90);
+    safetyAlerts.push({ feature: 'random_glucose', label: `Critical hypoglycemia (${f.random_glucose} mg/dL < 70)`, impact: 0.45 });
+  }
+  if (f.systolic_bp < 90) {
+    safeProb = Math.max(safeProb, 0.88);
+    safetyAlerts.push({ feature: 'systolic_bp', label: `Acute hypotension / shock (${f.systolic_bp} mmHg < 90)`, impact: 0.42 });
+  }
+  if (f.spo2 <= 90) {
+    safeProb = Math.max(safeProb, 0.92);
+    safetyAlerts.push({ feature: 'spo2', label: `Critical hypoxia (SpO2 ${f.spo2}% <= 90%)`, impact: 0.48 });
+  }
+  if (f.random_glucose >= 400) {
+    safeProb = Math.max(safeProb, 0.90);
+    safetyAlerts.push({ feature: 'random_glucose', label: `Hyperglycemic crisis (${f.random_glucose} mg/dL >= 400)`, impact: 0.45 });
+  }
+  if (f.systolic_bp >= 180 || f.diastolic_bp >= 120) {
+    safeProb = Math.max(safeProb, 0.85);
+    safetyAlerts.push({ feature: 'systolic_bp', label: `Hypertensive crisis (${f.systolic_bp}/${f.diastolic_bp} mmHg)`, impact: 0.40 });
+  }
+
+  const mergedDrivers = [...safetyAlerts, ...shapDrivers].slice(0, 4);
   const riskLevel =
-    pFull >= 0.65 ? 'HIGH' : pFull >= 0.35 ? 'MODERATE' : 'ROUTINE';
+    safeProb >= 0.65 ? 'HIGH' : safeProb >= 0.35 ? 'MODERATE' : 'ROUTINE';
 
   return {
-    risk_score: Number(pFull.toFixed(3)),
+    risk_score: Number(safeProb.toFixed(3)),
     baseline_score: Number(pBase.toFixed(3)),
     risk_level: riskLevel,
-    shap_drivers: shapDrivers,
-    engine_used: 'ONNX Runtime Web (13-Feature XGBoost + Exact Feature Ablation)',
+    shap_drivers: mergedDrivers,
+    engine_used: 'ONNX Runtime Web (13-Feature U-Shaped XGBoost + Clinical Safety Guardrails)',
   };
 }

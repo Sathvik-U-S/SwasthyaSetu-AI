@@ -16,6 +16,7 @@
 - [[08 - Feature Testing Checklist]] — Step-by-step manual QA checklist for all 4 tabs & sync
 - [[09 - Hackathon Evaluation & High-Impact Features]] — Benchmark vs. top teams + practical Indian rural features to add
 - [[10 - Architecture Bottlenecks & Stack Alternatives]] — Deep bottleneck analysis & better tech-stack alternatives
+- [[11 - Triage Engine Stress Test & Safety Guardrails]] — XGBoost extreme-input stress test, U-shaped retraining, and physiological bounds
 
 ## Target Users & Closed-Loop Workflow
 

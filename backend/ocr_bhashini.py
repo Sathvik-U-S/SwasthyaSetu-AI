@@ -4,7 +4,7 @@ import re
 import tempfile
 from typing import Optional
 import requests
-from fastapi import APIRouter, File, HTTPException, UploadFile
+from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from pydantic import BaseModel
 
 router = APIRouter(prefix="/api", tags=["PaddleOCR & Bhashini"])
@@ -153,6 +153,7 @@ class VoiceCheckRequest(BaseModel):
 
 
 _whisper_model = None
+_whisper_indic_model = None
 MEDICAL_PROMPT = (
     "Patient vitals, BP, blood sugar, dizziness, chest pain, "
     "Tablet Metformin 500 mg, Amlodipine 5 mg, Telmisartan 40 mg, "
@@ -166,6 +167,119 @@ def get_whisper_model():
         from faster_whisper import WhisperModel
         _whisper_model = WhisperModel("small", device="cpu", compute_type="int8")
     return _whisper_model
+
+
+def get_whisper_indic_model():
+    global _whisper_indic_model
+    if _whisper_indic_model is None:
+        from faster_whisper import WhisperModel
+        _whisper_indic_model = WhisperModel("medium", device="cpu", compute_type="int8")
+    return _whisper_indic_model
+
+
+def _decode_audio_16k(tmp_path: str):
+    import av
+    import numpy as np
+
+    container = av.open(tmp_path)
+    resampler = av.audio.resampler.AudioResampler(format="fltp", layout="mono", rate=16000)
+    chunks = []
+    for frame in container.decode(audio=0):
+        for resampled in resampler.resample(frame):
+            chunks.append(resampled.to_ndarray().flatten())
+    container.close()
+    return np.concatenate(chunks).astype(np.float32) if chunks else np.zeros(0, dtype=np.float32)
+
+
+@router.post("/voice/indic-transcribe")
+async def voice_indic_transcribe(
+    audio: UploadFile = File(...),
+    language_hint: Optional[str] = Form(None),
+):
+    """
+    Dedicated high-accuracy bilingual ASR endpoint using Whisper medium (INT8) + VAD.
+    Auto-detects regional Indic languages (kn, hi, ta, te, mr, bn) without English prompt bias,
+    and ALWAYS returns both the regional transcript and English translation.
+    """
+    data = await audio.read()
+    if not data:
+        raise HTTPException(status_code=400, detail="Empty audio file")
+
+    tmp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(delete=False, suffix=".webm") as tmp:
+            tmp.write(data)
+            tmp_path = tmp.name
+
+        audio_np = _decode_audio_16k(tmp_path)
+        model = get_whisper_indic_model()
+        hint = language_hint.strip().lower() if language_hint and language_hint.strip().lower() != "auto" else None
+
+        # Step 1: Transcribe in spoken language (NO English initial_prompt so Indic detection isn't biased)
+        segments, info = model.transcribe(
+            audio_np,
+            language=hint,
+            beam_size=5,
+            vad_filter=True,
+        )
+        regional_transcript = " ".join(seg.text.strip() for seg in segments).strip()
+        detected_lang = hint or info.language or "en"
+        lang_prob = round(float(getattr(info, "language_probability", 1.0)), 3)
+
+        # Step 2: Always produce an English version
+        if detected_lang == "en":
+            en_segments, _ = model.transcribe(
+                audio_np,
+                language="en",
+                beam_size=5,
+                vad_filter=True,
+                initial_prompt=MEDICAL_PROMPT,
+            )
+            english_translation = " ".join(seg.text.strip() for seg in en_segments).strip() or regional_transcript
+            regional_out = ""
+        else:
+            en_segments, _ = model.transcribe(
+                audio_np,
+                language=detected_lang,
+                task="translate",
+                beam_size=5,
+                vad_filter=True,
+            )
+            english_translation = " ".join(seg.text.strip() for seg in en_segments).strip() or regional_transcript
+            regional_out = regional_transcript
+
+        bilingual_text = (
+            f"[{detected_lang.upper()}] {regional_out} | [EN] {english_translation}"
+            if regional_out
+            else english_translation
+        )
+
+        return {
+            "audio_captured": True,
+            "size_bytes": len(data),
+            "model": "faster-whisper-medium-int8",
+            "detected_language": detected_lang,
+            "language_probability": lang_prob,
+            "regional_transcript": regional_out,
+            "english_translation": english_translation,
+            "bilingual_text": bilingual_text,
+        }
+    except Exception as exc:
+        return {
+            "audio_captured": True,
+            "size_bytes": len(data),
+            "detected_language": "unknown",
+            "regional_transcript": "",
+            "english_translation": "",
+            "bilingual_text": "",
+            "error": str(exc),
+        }
+    finally:
+        if tmp_path and os.path.exists(tmp_path):
+            try:
+                os.remove(tmp_path)
+            except OSError:
+                pass
 
 
 @router.post("/voice/upload-test")
@@ -197,11 +311,28 @@ async def voice_upload_test(audio: UploadFile = File(...)):
         model = get_whisper_model()
         segments, info = model.transcribe(audio_np, beam_size=3, initial_prompt=MEDICAL_PROMPT)
         transcript = " ".join(seg.text.strip() for seg in segments).strip()
+        detected_lang = info.language or "en"
+
+        english_translation = transcript
+        if detected_lang != "en" and transcript:
+            en_segments, _ = model.transcribe(
+                audio_np, task="translate", beam_size=3, initial_prompt=MEDICAL_PROMPT
+            )
+            english_translation = " ".join(seg.text.strip() for seg in en_segments).strip() or transcript
+
+        bilingual_text = (
+            f"[{detected_lang.upper()}] {transcript} | [EN] {english_translation}"
+            if detected_lang != "en" and english_translation != transcript
+            else transcript
+        )
+
         return {
             "audio_captured": True,
             "size_bytes": len(data),
-            "language": info.language,
+            "language": detected_lang,
             "transcript": transcript,
+            "english_translation": english_translation,
+            "bilingual_text": bilingual_text,
         }
     except Exception as exc:
         return {

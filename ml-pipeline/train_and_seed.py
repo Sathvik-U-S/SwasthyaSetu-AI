@@ -1,4 +1,4 @@
-﻿import os
+import os
 import shutil
 import json
 import numpy as np
@@ -57,14 +57,23 @@ def build_dataset(n_samples: int = 4000, seed: int = 42) -> pd.DataFrame:
         gender_code = (raw["gender"] == "Male").astype(int).to_numpy()
         random_glucose = raw["blood_glucose_level"].clip(80, 340).to_numpy()
     else:
-        age = rng.normal(54, 13, n_samples).clip(25, 85).round(0)
+        age = rng.normal(54, 13, n_samples).clip(18, 95).round(0)
         gender_code = rng.integers(0, 2, n_samples)
-        random_glucose = rng.normal(152, 48, n_samples).clip(80, 340).round(0)
+        random_glucose = rng.normal(152, 48, n_samples).clip(40, 550).round(0)
 
     n = len(age)
-    systolic_bp = (112 + 0.38 * age + rng.normal(0, 18, n)).clip(95, 210).round(0)
-    diastolic_bp = (0.62 * systolic_bp + rng.normal(0, 6, n)).clip(60, 125).round(0)
-    spo2 = rng.choice([99, 98, 97, 96, 95, 93, 91], size=n, p=[0.25, 0.30, 0.20, 0.12, 0.07, 0.04, 0.02])
+    # Include 6% acute low/extreme vital emergencies so tree splits learn U-shaped risk
+    systolic_bp = (112 + 0.38 * age + rng.normal(0, 18, n)).clip(65, 230).round(0)
+    low_bp_mask = rng.random(n) < 0.04
+    systolic_bp = np.where(low_bp_mask, rng.integers(65, 89, n), systolic_bp)
+    diastolic_bp = (0.62 * systolic_bp + rng.normal(0, 6, n)).clip(40, 135).round(0)
+
+    low_glu_mask = rng.random(n) < 0.04
+    high_glu_mask = rng.random(n) < 0.04
+    random_glucose = np.where(low_glu_mask, rng.integers(35, 69, n), random_glucose)
+    random_glucose = np.where(high_glu_mask, rng.integers(340, 550, n), random_glucose)
+
+    spo2 = rng.choice([99, 98, 97, 96, 95, 93, 91, 86, 80], size=n, p=[0.23, 0.28, 0.19, 0.12, 0.07, 0.04, 0.03, 0.02, 0.02])
     symptom_severity_score = rng.choice([0, 1, 2, 3], size=n, p=[0.42, 0.28, 0.20, 0.10])
 
     # 30% of cohort are 1st-time camp walk-ins (no prior visit -> deltas = 0, days_since = 0)
@@ -82,18 +91,20 @@ def build_dataset(n_samples: int = 4000, seed: int = 42) -> pd.DataFrame:
     )
     adherence_ratio = np.clip(1.0 - (missed_doses_7d / 7.0) - (days_overdue_refill / 45.0), 0.0, 1.0).round(2)
 
-    # Calibrated clinical risk logit capturing both 1st-visit acute thresholds and repeat-visit drift
+    # Calibrated U-shaped clinical risk logit capturing upward surges AND low-side emergencies
     risk_logit = (
         -4.2
         + 0.055 * np.maximum(systolic_bp - 132, 0)
+        + 0.160 * np.maximum(90 - systolic_bp, 0)
         + 0.030 * np.maximum(diastolic_bp - 86, 0)
         + 0.024 * np.maximum(random_glucose - 145, 0)
+        + 0.150 * np.maximum(70 - random_glucose, 0)
         + 0.045 * np.maximum(bp_sys_delta - 8, 0)
         + 0.025 * np.maximum(glucose_delta - 15, 0)
         + 0.32 * missed_doses_7d
         + 0.12 * days_overdue_refill
         + 0.85 * symptom_severity_score
-        + 0.45 * np.maximum(95 - spo2, 0)
+        + 0.55 * np.maximum(95 - spo2, 0)
         + 0.022 * np.maximum(age - 50, 0)
         + rng.normal(0, 0.30, n)
     )
