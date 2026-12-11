@@ -123,7 +123,7 @@ export default function App() {
       const updated = markVisitsSynced(unsyncedVisits.map((v) => v.visit_uuid));
       setVisits(updated);
       setSyncMessage(
-        `Synced ${data.merged} visit(s) via CRDT • Presidio PII masked • ${data.new_asha_tasks} ASHA follow-up task(s) created!`
+        `Synced ${data.merged} visit(s) to cloud!`
       );
     } catch (err) {
       setSyncMessage(`Sync deferred (server unreachable): ${err.message}`);

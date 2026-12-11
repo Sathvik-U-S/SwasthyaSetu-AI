@@ -151,6 +151,18 @@ export default function VitalsTrendChart({ history = [], currentVisit }) {
           );
         })}
       </svg>
+      {currentVisit?.risk_score !== undefined && (
+        <div className="mt-2 pt-2 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-600">
+          <span>
+            BP Trend: <strong>{points[0].bp}</strong> → <strong>{points[points.length - 1].bp}</strong> mmHg
+            {' • '}
+            Sugar: <strong>{points[0].sugar}</strong> → <strong>{points[points.length - 1].sugar}</strong> mg/dL
+          </span>
+          <span className="font-bold text-[#F26A0F]">
+            Risk: {Math.round(Number(currentVisit.risk_score) * 100)}%
+          </span>
+        </div>
+      )}
     </div>
   );
 }

@@ -673,7 +673,7 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-2.5 mb-4">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 mb-4">
           <button
             type="button"
             onClick={async () => {
