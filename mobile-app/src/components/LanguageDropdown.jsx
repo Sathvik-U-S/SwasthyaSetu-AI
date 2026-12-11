@@ -30,7 +30,7 @@ export default function LanguageDropdown({ value, onChange, ariaLabel = 'Languag
         aria-label={ariaLabel}
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className={`h-9 min-w-[112px] px-3 rounded-md border text-xs font-semibold flex items-center justify-between gap-2 transition-all cursor-pointer ${
+        className={`h-8 min-w-[78px] px-2 rounded-md border text-[11px] font-semibold flex items-center justify-between gap-1.5 transition-all cursor-pointer ${
           open
             ? 'border-[#FF6B00] ring-2 ring-[#FF6B00]/15 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100'
             : 'border-slate-200 dark:border-slate-700 hover:border-[#FF6B00] bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100'

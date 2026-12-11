@@ -142,17 +142,12 @@ export default function App() {
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 pb-16 transition-colors duration-200">
       {/* Clean Sticky Header */}
       <header className="sticky top-0 z-30 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4">
-        <div className="max-w-5xl mx-auto h-16 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <span className="w-9 h-9 rounded-xl bg-[#F26A0F] flex items-center justify-center text-white shadow-xs shrink-0">
-              <Activity className="w-5 h-5" />
-            </span>
-            <h1 className="text-sm sm:text-base font-bold tracking-tight truncate">
-              SwasthyaSetu AI
-            </h1>
-          </div>
+        <div className="max-w-5xl mx-auto h-16 flex items-center justify-between gap-2">
+          <h1 className="text-sm sm:text-base font-bold tracking-tight truncate">
+            SwasthyaSetu AI
+          </h1>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
             <LanguageDropdown
               value={lang}
               onChange={setLang}
@@ -163,18 +158,9 @@ export default function App() {
 
             <button
               type="button"
-              onClick={handleReset}
-              title="Reset Demo Data"
-              className="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 flex items-center justify-center cursor-pointer"
-            >
-              <RotateCcw className="w-4 h-4" />
-            </button>
-
-            <button
-              type="button"
               onClick={handleLogout}
               title={`Signed in as ${authSession.userName} — Switch Role`}
-              className="h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 inline-flex items-center gap-1.5 cursor-pointer"
+              className="h-8 px-2.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 inline-flex items-center gap-1.5 cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5 text-[#F26A0F]" />
               <span className="hidden sm:inline">{authSession.userName}</span>

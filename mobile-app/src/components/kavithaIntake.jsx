@@ -606,35 +606,35 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
       <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
-            <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-              <QrCode className="w-5 h-5 text-[#FF6B00]" />
-              {t.step1Title}
+            <h2 className="text-lg font-bold text-slate-900 flex items-start sm:items-center gap-2">
+              <QrCode className="w-5 h-5 text-[#FF6B00] shrink-0 mt-0.5 sm:mt-0" />
+              <span>{t.step1Title}</span>
             </h2>
-            <p className="text-xs text-slate-500">{t.step1Sub}</p>
+            <p className="text-xs text-slate-500 mt-0.5">{t.step1Sub}</p>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="h-9 px-3 rounded-lg bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5">
-              <Database className="w-3.5 h-3.5 text-[#FF6B00]" />
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="h-9 px-3 rounded-lg bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5 whitespace-nowrap">
+              <Database className="w-3.5 h-3.5 text-[#FF6B00] shrink-0" />
               {t.registryBadge}: {registryCount} {t.patientsUnit}
             </span>
 
             <button
               type="button"
               onClick={() => setShowPresets((v) => !v)}
-              className="h-9 px-3 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-50 inline-flex items-center gap-1.5 cursor-pointer"
+              className="h-9 px-3 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-50 inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
             >
-              <SlidersHorizontal className="w-3.5 h-3.5 text-[#FF6B00]" />
+              <SlidersHorizontal className="w-3.5 h-3.5 text-[#FF6B00] shrink-0" />
               {t.testScenarios}
             </button>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 mb-4">
+        <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2.5 mb-4">
           <button
             type="button"
             onClick={() => setScannerOpen((v) => !v)}
-            className="h-11 px-4 rounded-xl bg-[#FF6B00] hover:bg-[#E66000] text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-2 shadow-sm transition cursor-pointer"
+            className="w-full sm:w-auto h-11 px-4 rounded-xl bg-[#FF6B00] hover:bg-[#E66000] text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 shadow-sm transition cursor-pointer"
           >
             <QrCode className="w-4 h-4 shrink-0" />
             {scannerOpen ? t.closeQrBtn : t.scanQrBtn}
@@ -643,7 +643,7 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
           <button
             type="button"
             onClick={() => setOcrOpen(true)}
-            className="h-11 px-4 rounded-xl bg-white hover:bg-orange-50/60 text-slate-800 border border-slate-200 hover:border-[#FF6B00]/50 text-xs font-medium inline-flex items-center gap-2 transition cursor-pointer"
+            className="w-full sm:w-auto h-11 px-4 rounded-xl bg-white hover:bg-orange-50/60 text-slate-800 border border-slate-200 hover:border-[#FF6B00]/50 text-xs font-medium inline-flex items-center justify-center gap-2 transition cursor-pointer"
           >
             <FileText className="w-4 h-4 text-[#FF6B00] shrink-0" />
             {t.scanSlipBtn}
@@ -652,7 +652,7 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
           <button
             type="button"
             onClick={startWalkInRegistration}
-            className="h-11 px-4 rounded-xl bg-white hover:bg-orange-50/60 text-slate-800 border border-slate-200 hover:border-[#FF6B00]/50 text-xs font-medium inline-flex items-center gap-2 transition cursor-pointer"
+            className="w-full sm:w-auto h-11 px-4 rounded-xl bg-white hover:bg-orange-50/60 text-slate-800 border border-slate-200 hover:border-[#FF6B00]/50 text-xs font-medium inline-flex items-center justify-center gap-2 transition cursor-pointer"
           >
             <UserPlus className="w-4 h-4 text-[#FF6B00] shrink-0" />
             {t.walkInBtn}
@@ -661,7 +661,7 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
           <button
             type="button"
             onClick={simulateNewRandomAbha}
-            className="h-11 px-4 rounded-xl bg-white hover:bg-orange-50/60 text-slate-800 border border-slate-200 hover:border-[#FF6B00]/50 text-xs font-medium inline-flex items-center gap-2 transition cursor-pointer"
+            className="w-full sm:w-auto h-11 px-4 rounded-xl bg-white hover:bg-orange-50/60 text-slate-800 border border-slate-200 hover:border-[#FF6B00]/50 text-xs font-medium inline-flex items-center justify-center gap-2 transition cursor-pointer"
           >
             <Shuffle className="w-4 h-4 text-[#FF6B00] shrink-0" />
             {t.randomAbhaBtn}
