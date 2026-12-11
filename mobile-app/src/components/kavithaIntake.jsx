@@ -66,6 +66,7 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
   const activeLangObj = INDIC_LANGUAGES.find((l) => l.code === lang) || INDIC_LANGUAGES[0];
 
   const [scannerOpen, setScannerOpen] = useState(false);
+  const [scanStage, setScanStage] = useState('scanning');
   const [cameras, setCameras] = useState([]);
   const [activeCameraId, setActiveCameraId] = useState('');
   const [cameraError, setCameraError] = useState('');
@@ -108,8 +109,21 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
     scannerRef.current = null;
   };
 
+  function triggerVerificationSequence(decodedText) {
+    setScanStage('verifying');
+    setTimeout(() => {
+      setScanStage('verified');
+      setTimeout(() => {
+        handleDecodedQr(decodedText);
+        setScannerOpen(false);
+        setScanStage('scanning');
+      }, 700);
+    }, 450);
+  }
+
   useEffect(() => {
     if (!scannerOpen) {
+      setScanStage('scanning');
       stopScanner();
       setCameraError('');
       return;
@@ -147,9 +161,8 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
           preferred,
           { fps: 12, qrbox: { width: 220, height: 220 }, aspectRatio: 1.0 },
           (decodedText) => {
-            handleDecodedQr(decodedText);
             stopScanner();
-            setScannerOpen(false);
+            triggerVerificationSequence(decodedText);
           },
           () => {}
         );
@@ -184,8 +197,7 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
       const qr = new Html5Qrcode('abha-qr-reader');
       const decodedText = await qr.scanFile(file, false);
       qr.clear();
-      handleDecodedQr(decodedText);
-      setScannerOpen(false);
+      triggerVerificationSequence(decodedText);
     } catch {
       setCameraError('Could not read a valid ABHA QR code from that image. Please try another.');
     } finally {
@@ -452,67 +464,67 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
 
   return (
     <div className="space-y-6">
-      <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+      <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
             <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-              <QrCode className="w-5 h-5 text-teal-600" />
+              <QrCode className="w-5 h-5 text-[#FF6B00]" />
               {t.step1Title}
             </h2>
             <p className="text-xs text-slate-500">{t.step1Sub}</p>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-700 flex items-center gap-1">
-              <Database className="w-3 h-3 text-teal-600" />
+            <span className="h-9 px-3 rounded-lg bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5">
+              <Database className="w-3.5 h-3.5 text-[#FF6B00]" />
               {t.registryBadge}: {registryCount} {t.patientsUnit}
             </span>
 
             <button
               type="button"
               onClick={() => setShowPresets((v) => !v)}
-              className="px-2.5 py-1 rounded-full border border-slate-200 text-[11px] font-semibold text-slate-500 hover:text-slate-800 hover:bg-slate-50 flex items-center gap-1"
+              className="h-9 px-3 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-50 inline-flex items-center gap-1.5 cursor-pointer"
             >
-              <SlidersHorizontal className="w-3 h-3" />
+              <SlidersHorizontal className="w-3.5 h-3.5 text-[#FF6B00]" />
               {t.testScenarios}
             </button>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 mb-4">
+        <div className="flex flex-wrap items-center gap-2.5 mb-4">
           <button
             type="button"
             onClick={() => setScannerOpen((v) => !v)}
-            className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition"
+            className="h-11 px-4 rounded-xl bg-[#FF6B00] hover:bg-[#E66000] text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-2 shadow-sm transition cursor-pointer"
           >
-            <QrCode className="w-4 h-4" />
+            <QrCode className="w-4 h-4 shrink-0" />
             {scannerOpen ? t.closeQrBtn : t.scanQrBtn}
           </button>
 
           <button
             type="button"
             onClick={() => setOcrOpen(true)}
-            className="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-semibold flex items-center gap-1.5 transition"
+            className="h-11 px-4 rounded-xl bg-white hover:bg-orange-50/60 text-slate-800 border border-slate-200 hover:border-[#FF6B00]/50 text-xs font-medium inline-flex items-center gap-2 transition cursor-pointer"
           >
-            <FileText className="w-3.5 h-3.5 text-amber-700" />
+            <FileText className="w-4 h-4 text-[#FF6B00] shrink-0" />
             {t.scanSlipBtn}
           </button>
 
           <button
             type="button"
             onClick={startWalkInRegistration}
-            className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-semibold flex items-center gap-1.5 transition"
+            className="h-11 px-4 rounded-xl bg-white hover:bg-orange-50/60 text-slate-800 border border-slate-200 hover:border-[#FF6B00]/50 text-xs font-medium inline-flex items-center gap-2 transition cursor-pointer"
           >
-            <UserPlus className="w-3.5 h-3.5 text-slate-600" />
+            <UserPlus className="w-4 h-4 text-[#FF6B00] shrink-0" />
             {t.walkInBtn}
           </button>
 
           <button
             type="button"
             onClick={simulateNewRandomAbha}
-            className="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-semibold flex items-center gap-1.5 transition"
+            className="h-11 px-4 rounded-xl bg-white hover:bg-orange-50/60 text-slate-800 border border-slate-200 hover:border-[#FF6B00]/50 text-xs font-medium inline-flex items-center gap-2 transition cursor-pointer"
           >
-            <Shuffle className="w-3.5 h-3.5 text-indigo-600" />
+            <Shuffle className="w-4 h-4 text-[#FF6B00] shrink-0" />
             {t.randomAbhaBtn}
           </button>
         </div>
@@ -617,8 +629,97 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
               </div>
             </div>
 
+            <style>{`
+              @keyframes qrScanSweep {
+                0% { transform: translateY(0px); }
+                100% { transform: translateY(196px); }
+              }
+              @keyframes qrRingDraw {
+                0% { stroke-dashoffset: 251; }
+                100% { stroke-dashoffset: 0; }
+              }
+              @keyframes qrCheckDraw {
+                0% { stroke-dashoffset: 48; }
+                100% { stroke-dashoffset: 0; }
+              }
+              .qr-sweep-bar {
+                animation: qrScanSweep 1.8s ease-in-out infinite alternate;
+              }
+              .qr-ring-anim {
+                stroke-dasharray: 251;
+                animation: qrRingDraw 0.45s ease-out forwards;
+              }
+              .qr-check-anim {
+                stroke-dasharray: 48;
+                animation: qrCheckDraw 0.45s ease-out forwards;
+              }
+            `}</style>
+
             <div className="relative p-4 flex flex-col items-center justify-center min-h-[260px]">
-              <div id="abha-qr-reader" className="w-full max-w-[300px] rounded-xl overflow-hidden bg-black" />
+              {scanStage !== 'scanning' ? (
+                <div className="py-6 flex flex-col items-center justify-center gap-3">
+                  {scanStage === 'verifying' ? (
+                    <>
+                      <svg className="w-24 h-24 -rotate-90" viewBox="0 0 96 96">
+                        <circle cx="48" cy="48" r="40" fill="none" stroke="#1E293B" strokeWidth="6" />
+                        <circle
+                          cx="48"
+                          cy="48"
+                          r="40"
+                          fill="none"
+                          stroke="#10B981"
+                          strokeWidth="6"
+                          strokeLinecap="round"
+                          className="qr-ring-anim"
+                        />
+                      </svg>
+                      <p className="text-xs font-bold text-emerald-400">
+                        Decoding ABHA Health ID...
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <div className="w-24 h-24 flex items-center justify-center scale-100 transition-transform duration-300">
+                        <svg className="w-24 h-24" viewBox="0 0 68 68">
+                          <circle
+                            cx="34"
+                            cy="34"
+                            r="30"
+                            fill="#064E3B"
+                            stroke="#10B981"
+                            strokeWidth="4"
+                          />
+                          <path
+                            d="M20 34 L30 44 L48 24"
+                            fill="none"
+                            stroke="#10B981"
+                            strokeWidth="5"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            className="qr-check-anim"
+                          />
+                        </svg>
+                      </div>
+                      <p className="text-xs font-bold text-emerald-400">
+                        ABHA Verified · Auto-Filling Patient Details
+                      </p>
+                    </>
+                  )}
+                </div>
+              ) : (
+                <div className="relative w-full max-w-[300px]">
+                  <div id="abha-qr-reader" className="w-full rounded-xl overflow-hidden bg-black" />
+                  <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                    <div className="relative w-56 h-56">
+                      <span className="absolute top-0 left-0 w-7 h-7 border-t-4 border-l-4 border-[#FF6B00] rounded-tl-2xl" />
+                      <span className="absolute top-0 right-0 w-7 h-7 border-t-4 border-r-4 border-[#FF6B00] rounded-tr-2xl" />
+                      <span className="absolute bottom-0 left-0 w-7 h-7 border-b-4 border-l-4 border-[#FF6B00] rounded-bl-2xl" />
+                      <span className="absolute bottom-0 right-0 w-7 h-7 border-b-4 border-r-4 border-[#FF6B00] rounded-br-2xl" />
+                      <div className="qr-sweep-bar h-6 w-full bg-gradient-to-b from-[#FF6B00]/10 via-[#FF6B00]/45 to-[#FF6B00]/10 border-b-2 border-[#FF6B00]" />
+                    </div>
+                  </div>
+                </div>
+              )}
 
               {cameraStarting && !cameraError && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/80 text-xs text-slate-300 gap-2">
@@ -887,10 +988,10 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
               className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold flex items-center gap-1 border transition ${
                 isListening
                   ? 'bg-rose-50 text-rose-700 border-rose-300'
-                  : 'bg-teal-50 text-teal-800 border-teal-200 hover:bg-teal-100'
+                  : 'h-8 px-3 rounded-lg border border-[#FF6B00]/30 bg-orange-50/70 text-[#FF6B00] hover:bg-orange-100/70 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer'
               }`}
             >
-              {isListening ? <MicOff className="w-3 h-3" /> : <Mic className="w-3 h-3" />}
+              {isListening ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
               {isListening ? t.listeningBtn : `${t.voiceNoteBtn} (${activeLangObj.nativeLabel})`}
             </button>
           </div>
@@ -899,17 +1000,19 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
             value={vitals.symptoms_text}
             onChange={(e) => setVitals({ ...vitals, symptoms_text: e.target.value })}
             placeholder="Describe or dictate patient complaints..."
-            className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+            className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#FF6B00] focus:ring-4 focus:ring-[#FF6B00]/10 outline-none"
           />
         </div>
 
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition"
-        >
-          {isSubmitting ? t.submittingBtn : t.submitBtn}
-        </button>
+        <div className="sticky bottom-3 z-20 pt-2">
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="w-full h-12 rounded-[10px] bg-[#F26A0F] hover:bg-[#D95B08] disabled:opacity-70 text-white font-semibold text-sm shadow-lg shadow-[#F26A0F]/25 transition flex items-center justify-center gap-2 cursor-pointer"
+          >
+            {isSubmitting ? t.submittingBtn : t.submitBtn}
+          </button>
+        </div>
       </form>
 
       {lastTriageResult && (

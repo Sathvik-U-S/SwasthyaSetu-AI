@@ -1,9 +1,8 @@
 import { INDIC_LANGUAGES, TRANSLATIONS } from './i18n/translations';
 import React, { useEffect, useState } from 'react';
 import {
-  Wifi,
-  WifiOff,
-  RefreshCw,
+  Activity,
+  Globe,
   RotateCcw,
   ClipboardPlus,
   Stethoscope,
@@ -41,7 +40,9 @@ export default function App() {
     }
   });
   const [activeTab, setActiveTab] = useState(() => authSession?.defaultTab || 'intake');
-  const [airplaneMode, setAirplaneMode] = useState(true);
+  const [airplaneMode, setAirplaneMode] = useState(() =>
+    typeof navigator !== 'undefined' ? !navigator.onLine : false
+  );
   const [visits, setVisits] = useState([]);
   const [syncMessage, setSyncMessage] = useState('');
   const [isSyncing, setIsSyncing] = useState(false);
@@ -49,6 +50,23 @@ export default function App() {
   useEffect(() => {
     setVisits(getAllVisits());
   }, []);
+
+  useEffect(() => {
+    const goOnline = () => setAirplaneMode(false);
+    const goOffline = () => setAirplaneMode(true);
+    window.addEventListener('online', goOnline);
+    window.addEventListener('offline', goOffline);
+    return () => {
+      window.removeEventListener('online', goOnline);
+      window.removeEventListener('offline', goOffline);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!airplaneMode && visits.some((v) => !v.synced) && !isSyncing) {
+      handleDeltaSync();
+    }
+  }, [airplaneMode, visits]);
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', isDark);
@@ -119,142 +137,136 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-zinc-950 dark:text-zinc-100 pb-12 transition-colors duration-300">
-      {/* Top Status & Airplane Mode Header */}
-      <header className="bg-zinc-950 text-white sticky top-0 z-20 shadow-md border-b border-zinc-800">
-        <div className="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#FF7B1C] to-[#FF6B00] flex items-center justify-center font-extrabold text-sm text-white shadow-sm">
-              S
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 pb-16 transition-colors duration-200">
+      {/* Clean Sticky Header */}
+      <header className="sticky top-0 z-30 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4">
+        <div className="max-w-5xl mx-auto h-16 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="w-9 h-9 rounded-xl bg-[#F26A0F] flex items-center justify-center text-white shadow-xs shrink-0">
+              <Activity className="w-5 h-5" />
             </span>
-            <div>
-              <h1 className="text-base font-extrabold tracking-tight">SwasthyaSetu AI</h1>
-              <p className="text-[11px] text-zinc-400">{t.appSubtitle}</p>
-            </div>
+            <h1 className="text-sm sm:text-base font-bold tracking-tight truncate">
+              SwasthyaSetu AI
+            </h1>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <DayNightThemeToggle isDark={isDark} onToggle={() => setIsDark((p) => !p)} />
-            {/* Airplane Mode Simulator */}
-            <select
-              aria-label="Indic Language Selector"
-              value={lang}
-              onChange={(e) => setLang(e.target.value)}
-              className="h-8 px-2.5 rounded-full border border-zinc-700 bg-zinc-900 text-xs font-bold text-white cursor-pointer"
-            >
-              {INDIC_LANGUAGES.map((l) => (
-                <option key={l.code} value={l.code}>
-                  {l.nativeLabel}
-                </option>
-              ))}
-            </select>
-            <button
-              type="button"
-              onClick={() => setAirplaneMode((prev) => !prev)}
-              className={`h-8 px-3 rounded-full text-xs font-bold flex items-center gap-1.5 transition cursor-pointer ${
-                airplaneMode
-                  ? 'bg-amber-500/20 text-amber-300 border border-amber-400/40'
-                  : 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40'
-              }`}
-            >
-              {airplaneMode ? <WifiOff className="w-3.5 h-3.5" /> : <Wifi className="w-3.5 h-3.5" />}
-              {airplaneMode ? 'Offline' : 'Online'}
-            </button>
+          <div className="flex items-center gap-2 shrink-0">
+            <div className="inline-flex items-center gap-1 h-9 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold">
+              <Globe className="w-3.5 h-3.5 text-[#F26A0F] shrink-0" />
+              <select
+                aria-label="Indic Language Selector"
+                value={lang}
+                onChange={(e) => setLang(e.target.value)}
+                className="bg-transparent focus:outline-none cursor-pointer text-xs font-semibold text-slate-800 dark:text-slate-100"
+              >
+                {INDIC_LANGUAGES.map((l) => (
+                  <option key={l.code} value={l.code} className="bg-white dark:bg-slate-900">
+                    {l.nativeLabel}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-            {/* Delta Sync Trigger */}
-            <button
-              type="button"
-              onClick={handleDeltaSync}
-              disabled={isSyncing}
-              className="h-8 px-3 rounded-full bg-gradient-to-br from-[#FF7B1C] to-[#FF6B00] hover:opacity-95 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition cursor-pointer"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
-              Sync ({unsyncedVisits.length})
-            </button>
+            <DayNightThemeToggle isDark={isDark} onToggle={() => setIsDark((p) => !p)} />
 
             <button
               type="button"
               onClick={handleReset}
-              title="Reset Demo Patients"
-              className="h-8 w-8 rounded-full bg-zinc-800 hover:bg-zinc-700 text-zinc-300 flex items-center justify-center cursor-pointer"
+              title="Reset Demo Data"
+              className="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 flex items-center justify-center cursor-pointer"
             >
-              <RotateCcw className="w-3.5 h-3.5" />
+              <RotateCcw className="w-4 h-4" />
             </button>
 
             <button
               type="button"
               onClick={handleLogout}
-              title={`Signed in as ${authSession.userName} (${authSession.userId}) — Switch Role`}
-              className="h-8 inline-flex items-center gap-1.5 px-3 rounded-full bg-zinc-800 hover:bg-zinc-700 text-xs font-medium text-zinc-200 border border-zinc-700 cursor-pointer"
+              title={`Signed in as ${authSession.userName} — Switch Role`}
+              className="h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 inline-flex items-center gap-1.5 cursor-pointer"
             >
-              <LogOut className="w-3.5 h-3.5 text-amber-400" />
+              <LogOut className="w-3.5 h-3.5 text-[#F26A0F]" />
               <span className="hidden sm:inline">{authSession.userName}</span>
             </button>
           </div>
         </div>
       </header>
 
-      <main className="max-w-5xl mx-auto px-4 pt-5 space-y-5">
+      <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-6">
         {syncMessage && (
-          <div className="px-4 py-2.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-900 text-xs font-medium">
+          <div className="px-4 py-2.5 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 text-blue-900 dark:text-blue-200 text-xs font-medium">
             {syncMessage}
           </div>
         )}
 
-        {/* Role-Filtered Closed-Loop Navigation */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-zinc-200/80 p-1.5 rounded-2xl">
+        {/* Single-Line Scrollable Underline Tabs */}
+        <nav
+          aria-label="Primary sections"
+          className="flex items-center gap-1 border-b border-slate-200 dark:border-slate-800 overflow-x-auto"
+        >
           {authSession.allowedTabs.includes('intake') && (
             <button
               type="button"
+              title={t.tab1}
               onClick={() => setActiveTab('intake')}
-              className={`py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer ${
-                activeTab === 'intake' ? 'bg-white text-zinc-900 shadow-xs ring-1 ring-[#FF6B00]/30' : 'text-zinc-600'
+              className={`h-11 px-4 text-xs sm:text-sm font-semibold inline-flex items-center gap-2 whitespace-nowrap border-b-2 transition cursor-pointer shrink-0 ${
+                activeTab === 'intake'
+                  ? 'border-[#F26A0F] text-[#F26A0F]'
+                  : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
               }`}
             >
-              <ClipboardPlus className="w-4 h-4 text-[#FF6B00]" />
-              {t.tab1}
+              <ClipboardPlus className="w-4 h-4 shrink-0" />
+              <span>1. Check-In &amp; Vitals</span>
             </button>
           )}
 
           {authSession.allowedTabs.includes('doctor') && (
             <button
               type="button"
+              title={t.tab2}
               onClick={() => setActiveTab('doctor')}
-              className={`py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition ${
-                activeTab === 'doctor' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'
+              className={`h-11 px-4 text-xs sm:text-sm font-semibold inline-flex items-center gap-2 whitespace-nowrap border-b-2 transition cursor-pointer shrink-0 ${
+                activeTab === 'doctor'
+                  ? 'border-[#F26A0F] text-[#F26A0F]'
+                  : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
               }`}
             >
-              <Stethoscope className="w-4 h-4 text-indigo-600" />
-              {t.tab2} ({visits.length})
+              <Stethoscope className="w-4 h-4 shrink-0" />
+              <span>{t.tab2} ({visits.length})</span>
             </button>
           )}
 
           {authSession.allowedTabs.includes('asha') && (
             <button
               type="button"
+              title={t.tab3}
               onClick={() => setActiveTab('asha')}
-              className={`py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer ${
-                activeTab === 'asha' ? 'bg-white text-zinc-900 shadow-xs ring-1 ring-[#FF6B00]/30' : 'text-zinc-600'
+              className={`h-11 px-4 text-xs sm:text-sm font-semibold inline-flex items-center gap-2 whitespace-nowrap border-b-2 transition cursor-pointer shrink-0 ${
+                activeTab === 'asha'
+                  ? 'border-[#F26A0F] text-[#F26A0F]'
+                  : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
               }`}
             >
-              <Home className="w-4 h-4 text-[#FF6B00]" />
-              {t.tab3}
+              <Home className="w-4 h-4 shrink-0" />
+              <span>2. ASHA Follow-Up</span>
             </button>
           )}
 
           {authSession.allowedTabs.includes('privacy') && (
             <button
               type="button"
+              title={t.tab4}
               onClick={() => setActiveTab('privacy')}
-              className={`py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition ${
-                activeTab === 'privacy' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'
+              className={`h-11 px-4 text-xs sm:text-sm font-semibold inline-flex items-center gap-2 whitespace-nowrap border-b-2 transition cursor-pointer shrink-0 ${
+                activeTab === 'privacy'
+                  ? 'border-[#F26A0F] text-[#F26A0F]'
+                  : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
               }`}
             >
-              <Shield className="w-4 h-4 text-rose-600" />
-              {t.tab4}
+              <Shield className="w-4 h-4 shrink-0" />
+              <span>{t.tab4}</span>
             </button>
           )}
-        </div>
+        </nav>
 
         {activeTab === 'intake' && (
           <KavithaIntake lang={lang} onVisitSaved={(updated) => setVisits(updated)} />

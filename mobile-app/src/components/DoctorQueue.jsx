@@ -35,31 +35,31 @@ import {
 } from '../ml/clinicalNer';
 
 const ENTITY_COLORS = {
-  DRUG: 'bg-teal-50 text-teal-800 border-teal-200',
-  DOSAGE: 'bg-indigo-50 text-indigo-800 border-indigo-200',
+  DRUG: 'bg-[#FFF7ED] text-[#FF6B00] border-[#FF6B00]/30',
+  DOSAGE: 'bg-[#FFF7ED] text-indigo-800 border-[#FF6B00]/30',
   FREQUENCY: 'bg-purple-50 text-purple-800 border-purple-200',
-  DURATION: 'bg-amber-50 text-amber-800 border-amber-200',
-  FOLLOWUP: 'bg-rose-50 text-rose-800 border-rose-200',
+  DURATION: 'bg-[#FFF7ED] text-[#FF6B00] border-[#FF6B00]/30',
+  FOLLOWUP: 'bg-[#FFF7ED] text-[#FF6B00] border-[#FF6B00]/30',
 };
 
 const RISK_STYLES = {
   HIGH: {
-    badge: 'bg-rose-100 text-rose-800 border-rose-300',
-    accent: 'border-l-rose-500',
-    dot: 'bg-rose-500',
-    softBg: 'bg-rose-50/70',
+    badge: 'bg-[#FFF7ED] text-[#FF6B00] border-[#FF6B00]/30',
+    accent: 'border-l-[#FF6B00]',
+    dot: 'bg-[#FFF7ED]0',
+    softBg: 'bg-[#FFF7ED]',
   },
   MODERATE: {
-    badge: 'bg-amber-100 text-amber-800 border-amber-300',
-    accent: 'border-l-amber-500',
-    dot: 'bg-amber-500',
-    softBg: 'bg-amber-50/70',
+    badge: 'bg-[#FFF7ED] text-[#FF6B00] border-[#FF6B00]/30',
+    accent: 'border-l-[#FF6B00]',
+    dot: 'bg-[#FFF7ED]0',
+    softBg: 'bg-[#FFF7ED]',
   },
   LOW: {
-    badge: 'bg-emerald-100 text-emerald-800 border-emerald-300',
-    accent: 'border-l-emerald-500',
-    dot: 'bg-emerald-500',
-    softBg: 'bg-emerald-50/70',
+    badge: 'bg-[#FFF7ED] text-[#FF6B00] border-[#FF6B00]/30',
+    accent: 'border-l-[#FF6B00]',
+    dot: 'bg-[#FFF7ED]0',
+    softBg: 'bg-[#FFF7ED]',
   },
 };
 
@@ -251,7 +251,7 @@ export default function DoctorQueue({ visits, onVisitsUpdated }) {
   if (visits.length === 0) {
     return (
       <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center shadow-xs">
-        <div className="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-3">
+        <div className="w-12 h-12 rounded-2xl bg-[#FFF7ED] text-[#FF6B00] flex items-center justify-center mx-auto mb-3">
           <Stethoscope className="w-6 h-6" />
         </div>
         <h3 className="text-base font-bold text-slate-900">No Patients in Camp Queue Yet</h3>
@@ -287,7 +287,7 @@ export default function DoctorQueue({ visits, onVisitsUpdated }) {
       <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3.5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-xs shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-[#FF6B00] text-white flex items-center justify-center shadow-xs shrink-0">
               <Stethoscope className="w-5 h-5" />
             </div>
             <div>
@@ -317,7 +317,7 @@ export default function DoctorQueue({ visits, onVisitsUpdated }) {
             }}
             className={`text-left p-3 rounded-xl border transition ${
               riskFilter === 'ALL' && statusFilter === 'ALL'
-                ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
+                ? 'bg-[#FF6B00] text-white border-slate-900 shadow-xs'
                 : 'bg-slate-50 hover:bg-slate-100 text-slate-800 border-slate-200'
             }`}
           >
@@ -339,7 +339,7 @@ export default function DoctorQueue({ visits, onVisitsUpdated }) {
             className={`text-left p-3 rounded-xl border transition ${
               riskFilter === 'HIGH'
                 ? 'bg-rose-600 text-white border-rose-600 shadow-xs'
-                : 'bg-rose-50/70 hover:bg-rose-100/70 text-rose-950 border-rose-200'
+                : 'bg-[#FFF7ED] hover:bg-[#FFF7ED]/70 text-rose-950 border-[#FF6B00]/30'
             }`}
           >
             <div className="flex items-center justify-between">
@@ -360,7 +360,7 @@ export default function DoctorQueue({ visits, onVisitsUpdated }) {
             className={`text-left p-3 rounded-xl border transition ${
               statusFilter === 'PENDING'
                 ? 'bg-amber-600 text-white border-amber-600 shadow-xs'
-                : 'bg-amber-50/70 hover:bg-amber-100/70 text-amber-950 border-amber-200'
+                : 'bg-[#FFF7ED] hover:bg-[#FFF7ED]/70 text-amber-950 border-[#FF6B00]/30'
             }`}
           >
             <div className="flex items-center justify-between">
@@ -380,8 +380,8 @@ export default function DoctorQueue({ visits, onVisitsUpdated }) {
             }}
             className={`text-left p-3 rounded-xl border transition ${
               statusFilter === 'SIGNED'
-                ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
-                : 'bg-emerald-50/70 hover:bg-emerald-100/70 text-emerald-950 border-emerald-200'
+                ? 'bg-[#FF6B00] text-white border-emerald-600 shadow-xs'
+                : 'bg-[#FFF7ED] hover:bg-[#FFF7ED]/70 text-emerald-950 border-[#FF6B00]/30'
             }`}
           >
             <div className="flex items-center justify-between">
@@ -397,21 +397,21 @@ export default function DoctorQueue({ visits, onVisitsUpdated }) {
 
       {/* Collapsible Village High-Risk Cluster Alert */}
       {highRiskVillageClusters.length > 0 && (
-        <div className="bg-rose-50/90 border border-rose-200 rounded-2xl p-3.5 space-y-2.5">
+        <div className="bg-[#FFF7ED] border border-[#FF6B00]/30 rounded-2xl p-3.5 space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <button
               type="button"
               onClick={() => setShowClusters((prev) => !prev)}
               className="flex items-center gap-2 text-left"
             >
-              <MapPin className="w-4 h-4 text-rose-600 shrink-0" />
-              <span className="text-xs font-bold uppercase tracking-wide text-rose-900">
+              <MapPin className="w-4 h-4 text-[#FF6B00] shrink-0" />
+              <span className="text-xs font-bold uppercase tracking-wide text-[#FF6B00]">
                 Village High-Risk Cluster Alert ({highRiskVillageClusters.length} Flagged)
               </span>
               {showClusters ? (
-                <ChevronUp className="w-4 h-4 text-rose-700" />
+                <ChevronUp className="w-4 h-4 text-[#FF6B00]" />
               ) : (
-                <ChevronDown className="w-4 h-4 text-rose-700" />
+                <ChevronDown className="w-4 h-4 text-[#FF6B00]" />
               )}
             </button>
 
@@ -441,7 +441,7 @@ export default function DoctorQueue({ visits, onVisitsUpdated }) {
                     className={`text-left rounded-xl border px-3 py-2 flex items-center justify-between transition ${
                       isSelectedVillage
                         ? 'bg-rose-600 text-white border-rose-700 shadow-xs'
-                        : 'bg-white hover:bg-rose-50 text-slate-900 border-rose-200'
+                        : 'bg-white hover:bg-[#FFF7ED] text-slate-900 border-[#FF6B00]/30'
                     }`}
                   >
                     <div className="min-w-0 pr-2">
@@ -458,7 +458,7 @@ export default function DoctorQueue({ visits, onVisitsUpdated }) {
                       <span
                         className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-bold ${
                           isSelectedVillage
-                            ? 'bg-white text-rose-700'
+                            ? 'bg-white text-[#FF6B00]'
                             : 'bg-rose-600 text-white'
                         }`}
                       >
@@ -492,7 +492,7 @@ export default function DoctorQueue({ visits, onVisitsUpdated }) {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search name, ABHA ID, village..."
-                className="w-full pl-8 pr-8 py-1.5 rounded-xl border border-slate-300 bg-white text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"
+                className="w-full pl-8 pr-8 py-1.5 rounded-xl border border-slate-300 bg-white text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#FF6B00]/30 focus:border-indigo-500"
               />
               {searchQuery && (
                 <button
@@ -514,7 +514,7 @@ export default function DoctorQueue({ visits, onVisitsUpdated }) {
                   onClick={() => setRiskFilter(tier)}
                   className={`px-2 py-0.5 rounded-lg text-[11px] font-bold transition ${
                     riskFilter === tier
-                      ? 'bg-slate-900 text-white'
+                      ? 'bg-[#FF6B00] text-white'
                       : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
                   }`}
                 >
@@ -542,14 +542,14 @@ export default function DoctorQueue({ visits, onVisitsUpdated }) {
                       style.accent
                     } ${
                       isSelected
-                        ? 'bg-indigo-50/70 ring-1 ring-inset ring-indigo-200'
+                        ? 'bg-[#FFF7ED]/70 ring-1 ring-inset ring-indigo-200'
                         : 'bg-white hover:bg-slate-50'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
-                          <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-slate-900 text-white shrink-0">
+                          <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-[#FF6B00] text-white shrink-0">
                             #{rank}
                           </span>
                           <span className="text-xs font-bold text-slate-900 truncate">
@@ -574,11 +574,11 @@ export default function DoctorQueue({ visits, onVisitsUpdated }) {
                         <strong>{item.random_glucose}</strong>
                       </span>
                       {item.doctor_signed_off ? (
-                        <span className="inline-flex items-center gap-1 text-emerald-700 font-semibold shrink-0">
+                        <span className="inline-flex items-center gap-1 text-[#FF6B00] font-semibold shrink-0">
                           <ShieldCheck className="w-3.5 h-3.5" /> Signed
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-amber-700 font-semibold shrink-0">
+                        <span className="inline-flex items-center gap-1 text-[#FF6B00] font-semibold shrink-0">
                           <Clock className="w-3 h-3" /> Pending
                         </span>
                       )}
@@ -602,7 +602,7 @@ export default function DoctorQueue({ visits, onVisitsUpdated }) {
               <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-100">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-bold px-2 py-0.5 rounded-md bg-slate-900 text-white">
+                    <span className="text-xs font-bold px-2 py-0.5 rounded-md bg-[#FF6B00] text-white">
                       Rank #{vRank}
                     </span>
                     <h3 className="text-lg font-bold text-slate-900">
@@ -635,7 +635,7 @@ export default function DoctorQueue({ visits, onVisitsUpdated }) {
                     }
                     className={`px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition ${
                       openGuidelineId === v.visit_uuid
-                        ? 'bg-teal-600 text-white border-teal-600'
+                        ? 'bg-[#FF6B00] text-white border-teal-600'
                         : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
                     }`}
                   >
@@ -706,17 +706,17 @@ export default function DoctorQueue({ visits, onVisitsUpdated }) {
                 <div
                   className={`p-3 rounded-xl border ${
                     v.spo2 < 94
-                      ? 'bg-rose-50 border-rose-200'
+                      ? 'bg-[#FFF7ED] border-[#FF6B00]/30'
                       : 'bg-slate-50 border-slate-200'
                   }`}
                 >
                   <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500">
                     <span>SpO2</span>
-                    <Activity className="w-3.5 h-3.5 text-teal-600" />
+                    <Activity className="w-3.5 h-3.5 text-[#FF6B00]" />
                   </div>
                   <p
                     className={`text-base font-bold mt-1 ${
-                      v.spo2 < 94 ? 'text-rose-700' : 'text-slate-900'
+                      v.spo2 < 94 ? 'text-[#FF6B00]' : 'text-slate-900'
                     }`}
                   >
                     {v.spo2}%
@@ -729,13 +729,13 @@ export default function DoctorQueue({ visits, onVisitsUpdated }) {
                 <div
                   className={`p-3 rounded-xl border ${
                     v.days_overdue_refill >= 7
-                      ? 'bg-amber-50 border-amber-200'
+                      ? 'bg-[#FFF7ED] border-[#FF6B00]/30'
                       : 'bg-slate-50 border-slate-200'
                   }`}
                 >
                   <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500">
                     <span>Refill Overdue</span>
-                    <CalendarClock className="w-3.5 h-3.5 text-amber-600" />
+                    <CalendarClock className="w-3.5 h-3.5 text-[#FF6B00]" />
                   </div>
                   <p className="text-base font-bold text-slate-900 mt-1">
                     {v.days_overdue_refill}{' '}
@@ -749,14 +749,14 @@ export default function DoctorQueue({ visits, onVisitsUpdated }) {
 
               {/* Offline ICMR Guideline Drawer */}
               {openGuidelineId === v.visit_uuid && (
-                <div className="bg-teal-50/70 border border-teal-200 rounded-xl p-3.5 space-y-2 text-xs">
-                  <p className="font-bold text-teal-900">
+                <div className="bg-[#FFF7ED] border border-[#FF6B00]/30 rounded-xl p-3.5 space-y-2 text-xs">
+                  <p className="font-bold text-[#FF6B00]">
                     Offline ICMR / MoHFW Clinical Reference:
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {guidelines.map((g, i) => (
                       <div key={i} className="bg-white/95 p-2.5 rounded-lg border border-teal-100">
-                        <span className="font-bold text-teal-800">{g.tag}: </span>
+                        <span className="font-bold text-[#FF6B00]">{g.tag}: </span>
                         <span className="text-slate-700">{g.guidance}</span>
                       </div>
                     ))}
@@ -768,7 +768,7 @@ export default function DoctorQueue({ visits, onVisitsUpdated }) {
               <div className="grid grid-cols-1 gap-4">
                 <div className="bg-slate-50 rounded-xl p-4 border border-slate-200">
                   <p className="text-xs font-bold text-slate-800 mb-2.5 flex items-center gap-1.5">
-                    <BarChart2 className="w-3.5 h-3.5 text-indigo-600" />
+                    <BarChart2 className="w-3.5 h-3.5 text-[#FF6B00]" />
                     Clinical Risk Drivers (Model Attribution)
                   </p>
                   {v.shap_drivers && v.shap_drivers.length > 0 ? (
@@ -777,13 +777,13 @@ export default function DoctorQueue({ visits, onVisitsUpdated }) {
                         <div key={i} className="text-xs">
                           <div className="flex justify-between mb-1">
                             <span className="text-slate-800 font-medium">{driver.label}</span>
-                            <span className="font-mono font-bold text-indigo-700">
+                            <span className="font-mono font-bold text-[#FF6B00]">
                               +{(driver.impact * 100).toFixed(0)}%
                             </span>
                           </div>
                           <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
                             <div
-                              className="h-full bg-indigo-600 rounded-full"
+                              className="h-full bg-[#FF6B00] rounded-full"
                               style={{ width: `${Math.min(100, driver.impact * 160)}%` }}
                             />
                           </div>
@@ -801,10 +801,10 @@ export default function DoctorQueue({ visits, onVisitsUpdated }) {
               </div>
 
               {/* Offline Voice-to-Prescription & Clinical NER */}
-              <div className="bg-indigo-50/50 rounded-xl p-4 border border-indigo-100 space-y-3">
+              <div className="bg-[#FFF7ED] rounded-xl p-4 border border-[#FF6B00]/20 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-indigo-950 flex items-center gap-1.5">
-                    <FileText className="w-4 h-4 text-indigo-600" />
+                  <span className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                    <FileText className="w-4 h-4 text-[#FF6B00]" />
                     Voice Dictation &amp; Structured Rx Parser
                   </span>
 
@@ -815,7 +815,7 @@ export default function DoctorQueue({ visits, onVisitsUpdated }) {
                       className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition ${
                         recordingId === v.visit_uuid
                           ? 'bg-rose-600 text-white animate-pulse'
-                          : 'bg-slate-900 text-white hover:bg-slate-800'
+                          : 'bg-[#FF6B00] text-white hover:bg-[#E66000]'
                       }`}
                     >
                       {recordingId === v.visit_uuid ? (
@@ -837,7 +837,7 @@ export default function DoctorQueue({ visits, onVisitsUpdated }) {
                           'Start Tablet Amlodipine 5 mg once daily and Tablet Metformin 500 mg twice daily for 30 days, ASHA home BP check in 3 days'
                         )
                       }
-                      className="px-3 py-1.5 rounded-xl bg-white border border-indigo-200 text-indigo-800 text-xs font-semibold hover:bg-indigo-100"
+                      className="px-3 py-1.5 rounded-xl bg-white border border-[#FF6B00]/30 text-indigo-800 text-xs font-semibold hover:bg-orange-100"
                     >
                       Demo Voice Clip
                     </button>
@@ -876,13 +876,13 @@ export default function DoctorQueue({ visits, onVisitsUpdated }) {
                           role="alert"
                           className={`rounded-xl border px-3 py-2.5 text-xs flex items-start gap-2 ${
                             isCritical
-                              ? 'bg-rose-50 border-rose-300 text-rose-900'
-                              : 'bg-amber-50 border-amber-300 text-amber-900'
+                              ? 'bg-[#FFF7ED] border-[#FF6B00]/30 text-[#FF6B00]'
+                              : 'bg-[#FFF7ED] border-[#FF6B00]/30 text-[#FF6B00]'
                           }`}
                         >
                           <ShieldAlert
                             className={`w-4 h-4 shrink-0 mt-0.5 ${
-                              isCritical ? 'text-rose-600' : 'text-amber-600'
+                              isCritical ? 'text-[#FF6B00]' : 'text-[#FF6B00]'
                             }`}
                           />
                           <div>
@@ -906,8 +906,8 @@ export default function DoctorQueue({ visits, onVisitsUpdated }) {
 
                 {/* Offline Drug Interaction Guard */}
                 {(v.systolic_bp || 0) > 140 && /ibuprofen|diclofenac/i.test(currentRx) && (
-                  <div className="flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">
-                    <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                  <div className="flex items-start gap-2 rounded-xl border border-[#FF6B00]/30 bg-[#FFF7ED] px-3 py-2 text-xs text-[#FF6B00]">
+                    <AlertTriangle className="w-4 h-4 text-[#FF6B00] shrink-0 mt-0.5" />
                     <span>
                       <strong>NSAID Caution:</strong> May elevate BP &amp; blunt Amlodipine efficacy
                     </span>
@@ -922,8 +922,8 @@ export default function DoctorQueue({ visits, onVisitsUpdated }) {
                     onChange={(e) => setRxDrafts({ ...rxDrafts, [v.visit_uuid]: e.target.value })}
                     className={`flex-1 rounded-xl border bg-white px-3.5 py-2.5 text-xs font-medium ${
                       hasCriticalGuardrail
-                        ? 'border-rose-400 ring-1 ring-rose-300'
-                        : 'border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500'
+                        ? 'border-[#FF6B00]/30 ring-1 ring-rose-300'
+                        : 'border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#FF6B00]/30 focus:border-indigo-500'
                     }`}
                   />
                   <button
@@ -931,8 +931,8 @@ export default function DoctorQueue({ visits, onVisitsUpdated }) {
                     onClick={() => handleSignOff(v, true)}
                     className={`px-4 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition shrink-0 ${
                       v.doctor_signed_off
-                        ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
-                        : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs'
+                        ? 'bg-[#FF6B00] hover:bg-[#E66000] text-white'
+                        : 'bg-[#FF6B00] hover:bg-[#E66000] text-white shadow-xs'
                     }`}
                   >
                     {v.doctor_signed_off ? (

@@ -1,6 +1,6 @@
 import React, { useId } from 'react';
 
-export default function DayNightThemeToggle({ isDark, onToggle, className = 'w-20 h-8' }) {
+export default function DayNightThemeToggle({ isDark, onToggle, className = 'w-20 h-9' }) {
   const uid = useId().replace(/:/g, '');
   const stars = [
     { left: '48%', top: '18%', size: 4, delay: '0.1s' },
@@ -19,11 +19,11 @@ export default function DayNightThemeToggle({ isDark, onToggle, className = 'w-2
       aria-checked={isDark}
       aria-label={isDark ? 'Switch to Day Mode' : 'Switch to Night Mode'}
       onClick={onToggle}
-      className={`relative rounded-full overflow-hidden cursor-pointer select-none border border-black/10 dark:border-white/15 shadow-inner focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B00] transition-shadow duration-500 shrink-0 ${className}`}
+      className={`relative rounded-full overflow-hidden cursor-pointer select-none border border-black/10 dark:border-white/15 shadow-inner focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F26A0F] transition-shadow duration-500 shrink-0 ${className}`}
     >
       {/* Day Sky Gradient */}
       <div
-        className="absolute inset-0 transition-opacity duration-1000 ease-out"
+        className="absolute inset-0 transition-opacity duration-700 ease-out"
         style={{
           background: 'linear-gradient(135deg, #D05218 0%, #FF8C24 100%)',
           opacity: isDark ? 0 : 1,
@@ -32,7 +32,7 @@ export default function DayNightThemeToggle({ isDark, onToggle, className = 'w-2
 
       {/* Night Sky Gradient */}
       <div
-        className="absolute inset-0 transition-opacity duration-1000 ease-out"
+        className="absolute inset-0 transition-opacity duration-700 ease-out"
         style={{
           background: 'linear-gradient(135deg, #19138D 0%, #324CEF 100%)',
           opacity: isDark ? 1 : 0,
@@ -41,7 +41,7 @@ export default function DayNightThemeToggle({ isDark, onToggle, className = 'w-2
 
       {/* Twinkling Night Stars */}
       <div
-        className="absolute inset-0 pointer-events-none transition-opacity duration-1000 ease-out"
+        className="absolute inset-0 pointer-events-none transition-opacity duration-700 ease-out"
         style={{ opacity: isDark ? 1 : 0 }}
       >
         {stars.map((s, idx) => (
@@ -96,7 +96,7 @@ export default function DayNightThemeToggle({ isDark, onToggle, className = 'w-2
       <svg
         viewBox="0 0 180 64"
         preserveAspectRatio="none"
-        className="absolute inset-0 w-full h-full pointer-events-none transition-opacity duration-1000 ease-out"
+        className="absolute inset-0 w-full h-full pointer-events-none transition-opacity duration-700 ease-out"
         style={{ opacity: isDark ? 0 : 1 }}
       >
         <defs>
@@ -133,7 +133,7 @@ export default function DayNightThemeToggle({ isDark, onToggle, className = 'w-2
       <svg
         viewBox="0 0 180 64"
         preserveAspectRatio="none"
-        className="absolute inset-0 w-full h-full pointer-events-none transition-opacity duration-1000 ease-out"
+        className="absolute inset-0 w-full h-full pointer-events-none transition-opacity duration-700 ease-out"
         style={{ opacity: isDark ? 1 : 0 }}
       >
         <defs>

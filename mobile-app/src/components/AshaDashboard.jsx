@@ -30,10 +30,10 @@ const DEFAULT_PHC = {
 };
 
 const FILTER_TABS = [
-  { id: 'all', label: 'All High-Risk' },
-  { id: 'pending', label: 'Pending Day-3 Visit' },
+  { id: 'all', label: 'All' },
+  { id: 'pending', label: 'Due Today' },
   { id: 'stabilizing', label: 'Stabilizing' },
-  { id: 'urgent', label: 'Urgent PHC Referral' },
+  { id: 'urgent', label: 'PHC Urgent' },
 ];
 
 const ASHA_I18N = {
@@ -701,15 +701,12 @@ export default function AshaDashboard({ apiBase, airplaneMode, visits = [], lang
                 <span className="p-1.5 rounded-xl bg-gradient-to-br from-[#FF7B1C] to-[#FF6B00] text-white shadow-sm">
                   <Home className="w-4 h-4 shrink-0" />
                 </span>
-                {ashaT.title}
+                ASHA Follow-Up
               </h2>
-              <span className="px-2.5 py-0.5 rounded-full bg-[#FF6B00]/10 border border-[#FF6B00]/30 text-[#CC5500] text-xs font-bold tabular-nums">
-                {counts.all} High-Risk Follow-Up{counts.all === 1 ? '' : 's'}
+              <span className="px-2.5 py-0.5 rounded-full bg-[#FF6B00]/10 border border-[#FF6B00]/30 text-[#CC5500] text-xs font-bold tabular-nums whitespace-nowrap">
+                {counts.all} High-Risk · {airplaneMode ? 'Offline Ready' : backendReachable ? 'Cloud Synced' : 'Offline Ready'}
               </span>
             </div>
-            <p className="text-xs text-slate-600 mt-1">
-              {ashaT.sub}
-            </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -766,7 +763,7 @@ export default function AshaDashboard({ apiBase, airplaneMode, visits = [], lang
                     : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
                 }`}
               >
-                <span>{ashaT[tab.id] || tab.label}</span>
+                <span>{tab.label}</span>
                 <span
                   className={`px-1.5 py-0.2 rounded-full text-[11px] ${
                     active ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-800'
@@ -824,7 +821,7 @@ export default function AshaDashboard({ apiBase, airplaneMode, visits = [], lang
       </div>
 
       {bannerMsg && (
-        <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-xs font-semibold">
+        <div className="px-3.5 py-2.5 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 text-blue-900 dark:text-blue-200 text-xs font-medium">
           {bannerMsg}
         </div>
       )}
@@ -1011,17 +1008,17 @@ export default function AshaDashboard({ apiBase, airplaneMode, visits = [], lang
                   rel="noopener noreferrer"
                   className="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold inline-flex items-center gap-1.5 transition"
                 >
-                  <MessageCircle className="w-4 h-4" />
-                  {ashaT.whatsapp}
+                  <MessageCircle className="w-4 h-4 shrink-0" />
+                  WhatsApp Alert
                 </a>
 
                 <button
                   type="button"
                   onClick={() => setIvrTarget(item)}
-                  className="px-3.5 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-900 border border-teal-300 text-xs font-bold inline-flex items-center gap-1.5 transition cursor-pointer"
+                  className="h-10 px-3.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-900 border border-teal-300 text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap transition cursor-pointer"
                 >
-                  <PhoneCall className="w-4 h-4 text-teal-700" />
-                  {ashaT.ivr}
+                  <PhoneCall className="w-4 h-4 text-teal-700 shrink-0" />
+                  IVR Call
                 </button>
 
                 {!isHighDanger && (
@@ -1140,20 +1137,20 @@ export default function AshaDashboard({ apiBase, airplaneMode, visits = [], lang
                     type="button"
                     disabled={submittingKey === item.key}
                     onClick={() => handleOutcomeAction(item, 'stabilizing')}
-                    className="min-h-[44px] px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-60 text-white text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer"
+                    className="h-10 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-60 text-white text-xs font-bold flex items-center justify-center gap-2 whitespace-nowrap transition cursor-pointer"
                   >
                     <CheckCircle2 className="w-4 h-4 shrink-0" />
-                    {submittingKey === item.key ? 'Saving...' : ashaT.markStable}
+                    {submittingKey === item.key ? 'Saving...' : 'Stabilizing'}
                   </button>
 
                   <button
                     type="button"
                     disabled={submittingKey === item.key}
                     onClick={() => handleOutcomeAction(item, 'urgent')}
-                    className="min-h-[44px] px-4 py-2.5 rounded-xl bg-rose-700 hover:bg-rose-800 disabled:opacity-60 text-white text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer"
+                    className="h-10 px-4 rounded-xl bg-rose-700 hover:bg-rose-800 disabled:opacity-60 text-white text-xs font-bold flex items-center justify-center gap-2 whitespace-nowrap transition cursor-pointer"
                   >
                     <AlertTriangle className="w-4 h-4 shrink-0" />
-                    {submittingKey === item.key ? 'Escalating...' : ashaT.markUrgent}
+                    {submittingKey === item.key ? 'Escalating...' : 'PHC Urgent'}
                   </button>
                 </div>
               </div>
@@ -1176,16 +1173,14 @@ export default function AshaDashboard({ apiBase, airplaneMode, visits = [], lang
                       />
                       <div>
                         <h4 className="text-sm font-extrabold tracking-tight">
-                          108 / PHC Emergency Referral Card
+                          Emergency Escalation
                         </h4>
                         <p
                           className={`text-[11px] ${
                             isUrgent ? 'text-rose-200' : 'text-rose-800'
                           }`}
                         >
-                          {isUrgent
-                            ? 'ESCALATED: Immediate ambulance / PHC handoff required'
-                            : 'High-risk rapid escalation ready for danger signs'}
+                          Danger signs detected · Immediate referral
                         </p>
                       </div>
                     </div>
@@ -1226,28 +1221,28 @@ export default function AshaDashboard({ apiBase, airplaneMode, visits = [], lang
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     <a
                       href="tel:108"
-                      className="min-h-[44px] px-3 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold flex items-center justify-center gap-2 transition"
+                      className="h-10 px-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold flex items-center justify-center gap-2 whitespace-nowrap transition"
                     >
                       <Ambulance className="w-4 h-4 shrink-0" />
-                      Call 108 Ambulance
+                      Call 108
                     </a>
 
                     <a
                       href={`tel:${activePhc.phone}`}
-                      className={`min-h-[44px] px-3 py-2.5 rounded-xl text-xs font-extrabold flex items-center justify-center gap-2 border transition ${
+                      className={`h-10 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-2 border whitespace-nowrap transition ${
                         isUrgent
                           ? 'bg-white text-rose-950 border-white hover:bg-rose-100'
                           : 'bg-slate-900 text-white border-slate-900 hover:bg-slate-800'
                       }`}
                     >
                       <Building2 className="w-4 h-4 shrink-0" />
-                      Call Nearest PHC
+                      Call PHC
                     </a>
 
                     <button
                       type="button"
                       onClick={() => handleCopyOrShareReferral(item, 'share')}
-                      className={`min-h-[44px] px-3 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 border transition cursor-pointer ${
+                      className={`h-10 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 border whitespace-nowrap transition cursor-pointer ${
                         isUrgent
                           ? 'bg-rose-900 hover:bg-rose-800 text-white border-rose-400'
                           : 'bg-white hover:bg-rose-100 text-rose-950 border-rose-300'
@@ -1256,7 +1251,7 @@ export default function AshaDashboard({ apiBase, airplaneMode, visits = [], lang
                       {copiedId === item.key ? (
                         <>
                           <Check className="w-4 h-4 shrink-0" />
-                          Copied Summary
+                          Copied
                         </>
                       ) : (
                         <>
@@ -1265,7 +1260,7 @@ export default function AshaDashboard({ apiBase, airplaneMode, visits = [], lang
                           ) : (
                             <Copy className="w-4 h-4 shrink-0" />
                           )}
-                          Copy / Share PHC Summary
+                          Copy Summary
                         </>
                       )}
                     </button>

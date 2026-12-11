@@ -237,11 +237,8 @@ export default function IvrReminderModal({
               <span className="p-1.5 rounded-xl bg-gradient-to-br from-[#FF7B1C] to-[#FF6B00] text-white shadow-sm">
                 <PhoneCall className="w-4 h-4 shrink-0" />
               </span>
-              Exotel Regional IVR &amp; SMS Reminder
+              Voice &amp; SMS Reminder
             </h3>
-            <p className="text-xs text-zinc-500 mt-0.5">
-              Medicine adherence &amp; Day-3 ASHA home check-in dispatch
-            </p>
           </div>
           <button
             type="button"
@@ -270,7 +267,7 @@ export default function IvrReminderModal({
           <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-200/80">
             <label htmlFor="ivr-lang-select" className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
               <Globe className="w-3.5 h-3.5 text-teal-600" />
-              Regional Language:
+              Language:
             </label>
             <select
               id="ivr-lang-select"
@@ -328,7 +325,7 @@ export default function IvrReminderModal({
           <div className="font-bold flex items-center justify-between gap-2 text-indigo-900">
             <span className="flex items-center gap-1.5">
               <MessageSquare className="w-3.5 h-3.5" />
-              Localized SMS Script ({activeLangObj.nativeLabel})
+              Message Preview ({activeLangObj.nativeLabel})
             </span>
             <span className="text-[11px] font-mono text-indigo-700">160+ chars Unicode</span>
           </div>
@@ -370,19 +367,24 @@ export default function IvrReminderModal({
 
         {/* Dispatch CTA */}
         <div className="pt-1 space-y-2.5">
-          <button
-            type="button"
-            onClick={handleDispatchReminder}
-            disabled={isDispatching}
-            className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-br from-[#FF7B1C] to-[#FF6B00] hover:opacity-95 active:scale-[0.98] disabled:opacity-60 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-md transition cursor-pointer"
-          >
-            {airplaneMode ? <WifiOff className="w-4 h-4" /> : <Send className="w-4 h-4" />}
-            {isDispatching
-              ? 'Dispatching Reminder...'
-              : airplaneMode
-              ? 'Queue Offline SMS + IVR Reminder'
-              : 'Send SMS + IVR Call Now'}
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleDispatchReminder}
+              disabled={isDispatching}
+              className="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-br from-[#FF7B1C] to-[#FF6B00] hover:opacity-95 active:scale-[0.98] disabled:opacity-60 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-md transition whitespace-nowrap cursor-pointer"
+            >
+              {airplaneMode ? <WifiOff className="w-4 h-4" /> : <Send className="w-4 h-4" />}
+              {isDispatching ? 'Sending...' : 'Send Reminder'}
+            </button>
+            <button
+              type="button"
+              onClick={handleClose}
+              className="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold whitespace-nowrap cursor-pointer"
+            >
+              Cancel
+            </button>
+          </div>
 
           {deliveryStatus && (
             <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-950 text-xs space-y-1">

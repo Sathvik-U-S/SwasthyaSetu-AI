@@ -1,37 +1,65 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+:root {
+  --ss-brand: #f26a0f;
+  --ss-brand-hover: #d95b08;
+  --ss-brand-soft: #fff4ec;
+  --ss-surface: #ffffff;
+  --ss-bg: #f8fafc;
+  --ss-border: #e2e8f0;
+  --ss-text: #0f172a;
+  --ss-text-muted: #475569;
+
+  --ss-risk-high: #dc2626;
+  --ss-risk-mod: #d97706;
+  --ss-risk-low: #16a34a;
+  --ss-info: #2563eb;
+}
+
+.dark {
+  --ss-brand: #f26a0f;
+  --ss-brand-hover: #ff7c24;
+  --ss-brand-soft: rgba(242, 106, 15, 0.14);
+  --ss-surface: #111827;
+  --ss-bg: #0b0f19;
+  --ss-border: #1e293b;
+  --ss-text: #f8fafc;
+  --ss-text-muted: #94a3b8;
+}
+
 body {
-  background-color: #f8fafc;
-  color: #0f172a;
-  font-family: system-ui, -apple-system, sans-serif;
+  background-color: var(--ss-bg);
+  color: var(--ss-text);
+  font-family: 'Inter', 'Noto Sans Kannada', 'Noto Sans Devanagari', 'Noto Sans Tamil', 'Noto Sans Telugu', 'Noto Sans Bengali', system-ui, -apple-system, sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
 
-.dark body {
-  background-color: #0b0f26;
-  color: #f8fafc;
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
-/* Global Midnight-Navy Dark Theme Surface & Input Overrides */
+/* Dark theme surface & input consistency */
 .dark .bg-slate-50 {
-  background-color: #0b0f26 !important;
+  background-color: #0b0f19 !important;
 }
 
 .dark .bg-white {
-  background-color: #141937 !important;
+  background-color: #111827 !important;
 }
 
 .dark .bg-slate-100,
 .dark .bg-slate-200,
 .dark .bg-slate-200\/80,
 .dark .bg-zinc-200\/80 {
-  background-color: #101530 !important;
+  background-color: #1e293b !important;
 }
 
 .dark .border-slate-100,
 .dark .border-slate-200,
 .dark .border-slate-300 {
-  border-color: #252c52 !important;
+  border-color: #1e293b !important;
 }
 
 .dark .text-slate-900,
@@ -53,9 +81,9 @@ body {
 .dark input,
 .dark select,
 .dark textarea {
-  background-color: #0b0f26 !important;
+  background-color: #0b0f19 !important;
   color: #f8fafc !important;
-  border-color: #252c52 !important;
+  border-color: #334155 !important;
 }
 
 .dark input::placeholder,
@@ -63,11 +91,10 @@ body {
   color: #64748b !important;
 }
 
-@keyframes starPulse {
-  0%, 100% { opacity: 0.45; transform: scale(0.85); }
-  50% { opacity: 1; transform: scale(1.2); }
-}
-
-.night-star-twinkle {
-  animation: starPulse 2.4s ease-in-out infinite;
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
