@@ -79,6 +79,7 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
   const [lastTriageResult, setLastTriageResult] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isListening, setIsListening] = useState(false);
+  const [voiceError, setVoiceError] = useState('');
   const [registryCount, setRegistryCount] = useState(() => getAllPatients().length);
   const scannerRef = useRef(null);
 
@@ -325,9 +326,13 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
     const recognition = new SpeechRecognition();
     recognition.lang = activeLangObj.speechLocale;
     recognition.interimResults = false;
+    setVoiceError('');
     recognition.onstart = () => setIsListening(true);
     recognition.onend = () => setIsListening(false);
-    recognition.onerror = () => setIsListening(false);
+    recognition.onerror = (event) => {
+      setIsListening(false);
+      setVoiceError(`Voice input failed (${event.error || 'unknown'}). Type symptoms below.`);
+    };
     recognition.onresult = async (event) => {
       const transcript = event.results?.[0]?.[0]?.transcript || '';
       if (transcript) {
