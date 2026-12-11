@@ -651,8 +651,19 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
                 </div>
               )}
 
-              <div className="mt-3 flex items-center justify-between w-full max-w-[300px] text-[11px] text-slate-400">
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 w-full max-w-[300px] text-[11px] text-slate-400">
                 <span>Align ABHA QR inside frame</span>
+                <label className="px-2.5 py-1 rounded-lg bg-teal-600 hover:bg-teal-500 text-white font-semibold inline-flex items-center gap-1 cursor-pointer transition">
+                  <Camera className="w-3.5 h-3.5" />
+                  Snap QR Photo
+                  <input
+                    type="file"
+                    accept="image/*"
+                    capture="environment"
+                    onChange={handleQrFileUpload}
+                    className="hidden"
+                  />
+                </label>
                 <label className="cursor-pointer text-teal-300 hover:text-teal-200 font-semibold flex items-center gap-1">
                   <Upload className="w-3.5 h-3.5" />
                   <span>Upload QR Image</span>
