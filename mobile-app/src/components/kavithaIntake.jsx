@@ -1002,13 +1002,25 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
             <label className="block text-xs font-semibold text-slate-600 mb-1">
               {t.mobileLabel}
             </label>
-            <input
-              type="text"
-              placeholder="10-digit mobile"
-              value={patient.mobile}
-              onChange={(e) => setPatient({ ...patient, mobile: e.target.value })}
-              className="w-full rounded-xl border border-slate-300 px-3 py-2"
-            />
+            <div className="flex items-center rounded-xl border border-slate-300 overflow-hidden focus-within:border-teal-600">
+              <span className="px-3 py-2 bg-slate-100 text-slate-700 font-semibold text-xs border-r border-slate-300 select-none">
+                +91
+              </span>
+              <input
+                type="tel"
+                inputMode="numeric"
+                maxLength={10}
+                placeholder="10-digit mobile"
+                value={String(patient.mobile || '').replace(/^\+?91/, '').replace(/\D/g, '').slice(0, 10)}
+                onChange={(e) =>
+                  setPatient({
+                    ...patient,
+                    mobile: e.target.value.replace(/\D/g, '').slice(0, 10),
+                  })
+                }
+                className="w-full px-3 py-2 focus:outline-none"
+              />
+            </div>
           </div>
           <div>
             <label className="block text-xs font-semibold text-slate-600 mb-1">{t.ageLabel}</label>
