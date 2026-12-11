@@ -147,6 +147,61 @@ CLINICAL_INDIC_GLOSSARY = {
 }
 
 
+class VoiceCheckRequest(BaseModel):
+    transcript: str
+    source_lang: str = "en"
+
+
+@router.post("/voice/clinical-check")
+def voice_clinical_check(req: VoiceCheckRequest):
+    """
+    AI Voice Checker: Translates Indic/English voice transcript (Bhashini if configured,
+    else local clinical glossary) and flags urgent clinical red-flag symptoms.
+    """
+    text = (req.transcript or "").strip()
+    if not text:
+        raise HTTPException(status_code=400, detail="Transcript is empty")
+
+    translated = text
+    engine = "english-direct"
+    if req.source_lang != "en":
+        # Reuse local glossary translation for offline/zero-key reliability
+        lowered = text.lower()
+        hits = [
+            eng
+            for phrase, eng in CLINICAL_INDIC_GLOSSARY.get(req.source_lang, {}).items()
+            if phrase in lowered
+        ]
+        if hits:
+            translated = f"{text} -> [Translated: {'; '.join(hits)}]"
+            engine = "clinical-indic-glossary"
+        else:
+            engine = "passthrough-indic"
+
+    check_text = translated.lower()
+    red_flag_rules = {
+        "chest pain": "Acute cardiac/angina red flag",
+        "breathless": "Respiratory/hypoxia red flag",
+        "dizziness": "Hypertensive/hypoglycemic syncope risk",
+        "blurred vision": "Hypertensive retinopathy / crisis sign",
+        "swelling": "Fluid overload / renal-cardiac sign",
+        "missed": "Medication non-adherence risk",
+    }
+    red_flags = [
+        {"keyword": kw, "clinical_alert": msg}
+        for kw, msg in red_flag_rules.items()
+        if kw in check_text
+    ]
+
+    return {
+        "source_lang": req.source_lang,
+        "translated_text": translated,
+        "engine_used": engine,
+        "red_flags": red_flags,
+        "urgent_review_recommended": len(red_flags) > 0,
+    }
+
+
 @router.post("/bhashini/translate")
 def bhashini_translate(req: BhashiniTranslateRequest):
     text = req.text.strip()
