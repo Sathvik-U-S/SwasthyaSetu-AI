@@ -80,6 +80,8 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [voiceError, setVoiceError] = useState('');
+  const mediaRecorderRef = useRef(null);
+  const audioChunksRef = useRef([]);
   const [registryCount, setRegistryCount] = useState(() => getAllPatients().length);
   const scannerRef = useRef(null);
 
@@ -307,43 +309,55 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
     return `${rawNote} [Queued for Bhashini ${sourceLang}->en NMT]`;
   }
 
-  function startIndicVoiceNote() {
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRecognition) {
-      const sampleIndic =
-        lang === 'kn'
-          ? 'ತಲೆಸುತ್ತು ಮತ್ತು ಆಯಾಸ'
-          : lang === 'hi'
-          ? 'चक्कर और कमजोरी'
-          : 'Dizziness when standing, mild fatigue';
-      setVitals((prev) => ({
-        ...prev,
-        symptoms_text: prev.symptoms_text ? `${prev.symptoms_text}; ${sampleIndic}` : sampleIndic,
-      }));
+  async function startIndicVoiceNote() {
+    if (isListening && mediaRecorderRef.current) {
+      mediaRecorderRef.current.stop();
+      setIsListening(false);
       return;
     }
 
-    const recognition = new SpeechRecognition();
-    recognition.lang = activeLangObj.speechLocale;
-    recognition.interimResults = false;
-    setVoiceError('');
-    recognition.onstart = () => setIsListening(true);
-    recognition.onend = () => setIsListening(false);
-    recognition.onerror = (event) => {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setVoiceError('Microphone not supported in this browser.');
+      return;
+    }
+
+    try {
+      setVoiceError('');
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const recorder = new MediaRecorder(stream);
+      audioChunksRef.current = [];
+      recorder.ondataavailable = (e) => {
+        if (e.data.size > 0) audioChunksRef.current.push(e.data);
+      };
+      recorder.onstop = async () => {
+        stream.getTracks().forEach((t) => t.stop());
+        const blob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
+        const fd = new FormData();
+        fd.append('audio', blob, 'asha_note.webm');
+        try {
+          const res = await fetch(`${API_BASE}/api/voice/upload-test`, { method: 'POST', body: fd });
+          const data = await res.json();
+          const transcript = (data.transcript || '').trim();
+          if (transcript) {
+            const enriched = await translateWithBhashiniIfNeeded(transcript, lang);
+            setVitals((prev) => ({
+              ...prev,
+              symptoms_text: prev.symptoms_text ? `${prev.symptoms_text}; ${enriched}` : enriched,
+            }));
+          } else {
+            setVoiceError(data.error || 'No speech detected. Try speaking closer to the mic.');
+          }
+        } catch (err) {
+          setVoiceError('Could not reach backend Whisper ASR. Ensure backend is running.');
+        }
+      };
+      mediaRecorderRef.current = recorder;
+      recorder.start();
+      setIsListening(true);
+    } catch (err) {
       setIsListening(false);
-      setVoiceError(`Voice input failed (${event.error || 'unknown'}). Type symptoms below.`);
-    };
-    recognition.onresult = async (event) => {
-      const transcript = event.results?.[0]?.[0]?.transcript || '';
-      if (transcript) {
-        const enriched = await translateWithBhashiniIfNeeded(transcript, lang);
-        setVitals((prev) => ({
-          ...prev,
-          symptoms_text: prev.symptoms_text ? `${prev.symptoms_text}; ${enriched}` : enriched,
-        }));
-      }
-    };
-    recognition.start();
+      setVoiceError('Microphone permission denied.');
+    }
   }
 
   function loadLongitudinalScenario(seedPatient, presetVitals) {
