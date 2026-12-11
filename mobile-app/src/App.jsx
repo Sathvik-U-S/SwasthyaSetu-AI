@@ -177,6 +177,7 @@ export default function App() {
         )}
 
         {/* Single-Line Scrollable Underline Tabs */}
+        {authSession.allowedTabs.length > 1 && (
         <nav
           aria-label="Primary sections"
           className="flex items-center gap-1 border-b border-slate-200 dark:border-slate-800 overflow-x-auto"
@@ -245,6 +246,7 @@ export default function App() {
             </button>
           )}
         </nav>
+        )}
 
         {activeTab === 'intake' && (
           <KavithaIntake lang={lang} onVisitSaved={(updated) => setVisits(updated)} />

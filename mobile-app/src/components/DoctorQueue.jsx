@@ -77,7 +77,7 @@ const DOC_I18N = {
     allTiers: 'All Tiers',
     bp: 'Blood Pressure',
     sugar: 'Random Sugar',
-    refillOverdue: 'Refill Overdue',
+    refillOverdue: 'Refill Due',
     signedOff: 'Signed Off (HITL Verified)',
     searchPh: 'Search name, ABHA ID, village...',
     rank: 'Rank',
@@ -311,16 +311,17 @@ export default function DoctorQueue({ visits, onVisitsUpdated, lang = 'en' }) {
         const blob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
         const fd = new FormData();
         fd.append('audio', blob, 'doctor_rx.webm');
+        fd.append('language_hint', 'auto');
         const apiBase =
           import.meta.env.VITE_API_BASE ||
           localStorage.getItem('ss_api_base') ||
           (window.Capacitor?.isNativePlatform?.()
-            ? 'http://192.168.176.1:8000'
+            ? 'http://10.91.97.97:8000'
             : `http://${window.location.hostname}:8000`);
         try {
-          const res = await fetch(`${apiBase}/api/voice/upload-test`, { method: 'POST', body: fd });
+          const res = await fetch(`${apiBase}/api/voice/indic-transcribe`, { method: 'POST', body: fd });
           const data = await res.json();
-          const text = (data.transcript || '').trim();
+          const text = (data.english_translation || data.bilingual_text || '').trim();
           if (text) {
             applyDictationText(visit.visit_uuid, text);
           } else {
@@ -417,11 +418,8 @@ export default function DoctorQueue({ visits, onVisitsUpdated, lang = 'en' }) {
             </div>
             <div>
               <h2 className="text-base sm:text-lg font-bold text-slate-900 leading-tight">
-                Dr. Ravi Triage
+                Dr. Ravi — Patient Queue
               </h2>
-              <p className="text-xs text-slate-500">
-                AI Risk Queue &amp; Voice Rx
-              </p>
             </div>
           </div>
 
@@ -463,7 +461,7 @@ export default function DoctorQueue({ visits, onVisitsUpdated, lang = 'en' }) {
             }}
             className={`text-left p-3 rounded-xl border transition ${
               riskFilter === 'HIGH'
-                ? 'bg-rose-600 text-white border-rose-600 shadow-xs'
+                ? 'bg-[#F26A0F] text-white border-[#F26A0F] shadow-xs'
                 : 'bg-[#FFF7ED] hover:bg-[#FFF7ED]/70 text-rose-950 border-[#FF6B00]/30'
             }`}
           >
@@ -894,7 +892,7 @@ export default function DoctorQueue({ visits, onVisitsUpdated, lang = 'en' }) {
                 <div className="bg-slate-50 rounded-xl p-4 border border-slate-200">
                   <p className="text-xs font-bold text-slate-800 mb-2.5 flex items-center gap-1.5">
                     <BarChart2 className="w-3.5 h-3.5 text-[#FF6B00]" />
-                    Clinical Risk Drivers (Model Attribution)
+                    Top Risk Factors
                   </p>
                   {v.shap_drivers && v.shap_drivers.length > 0 ? (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-2.5">

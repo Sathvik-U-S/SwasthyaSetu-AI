@@ -99,9 +99,9 @@ export function getIcmrGuidelineAdvice(visit) {
   const tips = [];
   if (visit.systolic_bp >= 160 || visit.diastolic_bp >= 100) {
     tips.push({
-      tag: 'ICMR Hypertension Stage-2',
+      tag: 'High BP (Stage 2)',
       guidance:
-        'Start/titrate dual-drug therapy (CCB + ARB/ACEi), restrict dietary sodium (<5g/day), and schedule mandatory ASHA home BP re-check within 72 hours.',
+        'Use 2-drug BP therapy (e.g., Amlodipine + Telmisartan), cut salt (<5g/day), and schedule a 3-day ASHA home BP check.',
     });
   } else if (visit.systolic_bp >= 140 || visit.diastolic_bp >= 90) {
     tips.push({
@@ -113,9 +113,9 @@ export function getIcmrGuidelineAdvice(visit) {
 
   if (visit.random_glucose >= 200) {
     tips.push({
-      tag: 'ICMR T2DM Uncontrolled',
+      tag: 'Uncontrolled Sugar',
       guidance:
-        'Titrate Metformin / add Sulfonylurea if symptomatic; check for ketonuria or foot ulcers and ensure 30-day tablet supply before camp departure.',
+        'Increase Metformin (or add Glimepiride if symptomatic), check feet, and give a 30-day tablet supply.',
     });
   } else if (visit.random_glucose >= 140) {
     tips.push({

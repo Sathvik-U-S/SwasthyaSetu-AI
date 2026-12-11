@@ -8,14 +8,14 @@ Related: [[00 - Index]] | [[02 - Mobile App (Edge PWA)]] | [[03 - Backend (FastA
 
 ## 0. Environment Startup & Role Gate Parity
 
-| ID | Check | Command / Action | Expected Result | Web `:5176` | Android APK |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| ENV-01 | FastAPI Cloud Backend | `cd backend; uvicorn main:app --host 0.0.0.0 --port 8000` | `GET /api/health` returns `{"status":"online"}` and `/docs` loads Swagger UI | `[PASS]` | `[PASS]` |
-| ENV-02 | Vite Edge PWA Server | `cd mobile-app; npm run dev` | App serves on `http://localhost:5176` with zero console/WASM errors | `[PASS]` | N/A |
-| ENV-03 | Android APK Build | `mobile-app/android/app/build/outputs/apk/debug/app-debug.apk` | Launches Capacitor WebView; `API_BASE` points to `VITE_API_BASE` / `ss_api_base` / `192.168.176.1:8000` | N/A | `[PASS]` |
-| ROLE-01 | ASHA Worker Login | Select **ASHA Worker** -> **Demo Fill** (`ASHA-KA-104` / `1234`) -> **Sign In** | Shows `1. Kavitha Intake` & `3. ASHA Recovery` tabs with `Kavitha (ASHA)` header | `[PASS]` | `[PASS]` |
-| ROLE-02 | PHC Doctor Login | **Switch Role** -> **PHC / Camp Doctor** (`HPR-KA-88421` / `ravi2026`) | Shows `2. Dr. Ravi` tab only | `[PASS]` | `[PASS]` |
-| ROLE-03 | ABDM Auditor Login | **Switch Role** -> **ABDM / Privacy Auditor** (`ABDM-COMP-01` / `ABDM-AUDIT-2026`) | Shows `4. Privacy & FHIR` tab only | `[PASS]` | `[PASS]` |
+| ID      | Check                 | Command / Action                                                                   | Expected Result                                                                                         | Web `:5176` | Android APK |
+| :------ | :-------------------- | :--------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------ | :---------- | :---------- |
+| ENV-01  | FastAPI Cloud Backend | `cd backend; uvicorn main:app --host 0.0.0.0 --port 8000`                          | `GET /api/health` returns `{"status":"online"}` and `/docs` loads Swagger UI                            | `[PASS]`    | `[PASS]`    |
+| ENV-02  | Vite Edge PWA Server  | `cd mobile-app; npm run dev`                                                       | App serves on `http://localhost:5176` with zero console/WASM errors                                     | `[PASS]`    | N/A         |
+| ENV-03  | Android APK Build     | `mobile-app/android/app/build/outputs/apk/debug/app-debug.apk`                     | Launches Capacitor WebView; `API_BASE` points to `VITE_API_BASE` / `ss_api_base` / `192.168.176.1:8000` | N/A         | `[PASS]`    |
+| ROLE-01 | ASHA Worker Login     | Select **ASHA Worker** -> **Demo Fill** (`ASHA-KA-104` / `1234`) -> **Sign In**    | Shows `1. Kavitha Intake` & `3. ASHA Recovery` tabs with `Kavitha (ASHA)` header                        | `[PASS]`    | `[PASS]`    |
+| ROLE-02 | PHC Doctor Login      | **Switch Role** -> **PHC / Camp Doctor** (`HPR-KA-88421` / `ravi2026`)             | Shows `2. Dr. Ravi` tab only                                                                            | `[PASS]`    | `[PASS]`    |
+| ROLE-03 | ABDM Auditor Login    | **Switch Role** -> **ABDM / Privacy Auditor** (`ABDM-COMP-01` / `ABDM-AUDIT-2026`) | Shows `4. Privacy & FHIR` tab only                                                                      | `[PASS]`    | `[PASS]`    |
 
 ---
 

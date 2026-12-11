@@ -41,9 +41,9 @@ Related: [[00 - Index]] | [[06 - V2 Roadmap]]
 
 ## 3. Native Offline Android Upgrades (Features to Add)
 
-| Technology | What It Does | App Feature Responsible For |
-| :--- | :--- | :--- |
-| **Capacitor SQLite + SQLCipher (AES-256)** | Stores unlimited patient & visit records in an encrypted on-device SQLite DB (`localstore.js` replacement). | **Offline Patient Registry, Visit History & Sync Queue** (`1. Kavitha Intake`, `2. Dr. Ravi`) |
-| **Google ML Kit Text Recognition** | Runs on-device Android vision OCR in ~100–300 ms on tilted/low-light paper slips (`tesseract.js` replacement). | **Paper Prescription OCR** (`PrescriptionOcrModal.jsx`) |
-| **Native ONNX Runtime Mobile (NNAPI)** | Runs `triage_model.onnx` natively on Android NPU/GPU/CPU without the 29.5 MB WASM bundle (`onnxruntime-web` replacement). | **On-Device 30-Day Risk Triage & SHAP Drivers** (`triageEngine.js`) |
-| **Offline Whisper-Tiny (`whisper.cpp`)** | Transcribes recorded mic audio 100% locally via `ggml-tiny.bin` (`SpeechRecognition` replacement). | **Offline Indic Voice Notes & Voice-to-Rx Dictation** (`kavithaIntake.jsx`, `DoctorQueue.jsx`) |
+| Technology                                 | What It Does                                                                                                              | App Feature Responsible For                                                                    |
+| :----------------------------------------- | :------------------------------------------------------------------------------------------------------------------------ | :--------------------------------------------------------------------------------------------- |
+| **Capacitor SQLite + SQLCipher (AES-256)** | Stores unlimited patient & visit records in an encrypted on-device SQLite DB (`localstore.js` replacement).               | **Offline Patient Registry, Visit History & Sync Queue** (`1. Kavitha Intake`, `2. Dr. Ravi`)  |
+| **Google ML Kit Text Recognition**         | Runs on-device Android vision OCR in ~100–300 ms on tilted/low-light paper slips (`tesseract.js` replacement).            | **Paper Prescription OCR** (`PrescriptionOcrModal.jsx`)                                        |
+| **Native ONNX Runtime Mobile (NNAPI)**     | Runs `triage_model.onnx` natively on Android NPU/GPU/CPU without the 29.5 MB WASM bundle (`onnxruntime-web` replacement). | **On-Device 30-Day Risk Triage & SHAP Drivers** (`triageEngine.js`)                            |
+| **Offline Whisper-Tiny (`whisper.cpp`)**   | Transcribes recorded mic audio 100% locally via `ggml-tiny.bin` (`SpeechRecognition` replacement).                        | **Offline Indic Voice Notes & Voice-to-Rx Dictation** (`kavithaIntake.jsx`, `DoctorQueue.jsx`) |

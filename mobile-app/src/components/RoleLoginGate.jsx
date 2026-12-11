@@ -163,6 +163,8 @@ export default function RoleLoginGate({ onLogin, isDark = false, onToggleTheme }
   const [isUnlocking, setIsUnlocking] = useState(false);
   const [demoFilled, setDemoFilled] = useState(false);
   const [error, setError] = useState('');
+  const [serverUrl, setServerUrl] = useState(() => localStorage.getItem('ss_api_base') || '');
+  const [serverStatus, setServerStatus] = useState('');
 
   const cfg = ROLE_CONFIGS[selectedRole];
   const copy = LOGIN_I18N[lang] || LOGIN_I18N.en;
@@ -382,6 +384,49 @@ export default function RoleLoginGate({ onLogin, isDark = false, onToggleTheme }
                 </>
               )}
             </button>
+          </div>
+
+          <div className="mt-3 pt-3 border-t border-slate-200 dark:border-slate-800 sm:hidden">
+            <label className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
+              Backend Server URL (Cloudflare / LAN)
+            </label>
+            <div className="flex items-center gap-2">
+              <input
+                type="url"
+                value={serverUrl}
+                onChange={(e) => {
+                  const v = e.target.value.trim().replace(/\/+$/, '');
+                  setServerUrl(e.target.value);
+                  setServerStatus('');
+                  if (v) localStorage.setItem('ss_api_base', v);
+                  else localStorage.removeItem('ss_api_base');
+                }}
+                placeholder="https://your-tunnel.trycloudflare.com"
+                className="flex-1 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-[#F26A0F]"
+              />
+              <button
+                type="button"
+                onClick={async () => {
+                  const u = serverUrl.trim().replace(/\/+$/, '');
+                  if (!u) return setServerStatus('Enter URL first');
+                  setServerStatus('Testing...');
+                  try {
+                    const r = await fetch(`${u}/api/health`);
+                    setServerStatus(r.ok ? 'Connected' : `Error ${r.status}`);
+                  } catch {
+                    setServerStatus('Unreachable');
+                  }
+                }}
+                className="px-2.5 py-1.5 rounded-lg bg-[#F26A0F] text-white text-xs font-semibold shrink-0"
+              >
+                Test
+              </button>
+            </div>
+            {serverStatus && (
+              <p className={`mt-1 text-[11px] font-semibold ${serverStatus === 'Connected' ? 'text-emerald-600' : 'text-rose-600'}`}>
+                {serverStatus}
+              </p>
+            )}
           </div>
         </div>
       </div>

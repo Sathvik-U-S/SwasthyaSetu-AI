@@ -195,16 +195,30 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
 
   const stopScanner = async () => {
     const qr = scannerRef.current;
-    if (!qr) return;
-    try {
-      if (qr.isScanning) {
+    if (qr) {
+      try {
         await qr.stop();
+      } catch {
+        // Ignore if not scanning
       }
-      qr.clear();
-    } catch {
-      // Ignore cleanup errors
+      try {
+        qr.clear();
+      } catch {
+        // Ignore clear errors
+      }
+      scannerRef.current = null;
     }
-    scannerRef.current = null;
+    // Force-release any active video MediaStreamTracks so camera never stays locked
+    try {
+      document.querySelectorAll('video').forEach((vid) => {
+        if (vid.srcObject && typeof vid.srcObject.getTracks === 'function') {
+          vid.srcObject.getTracks().forEach((t) => t.stop());
+          vid.srcObject = null;
+        }
+      });
+    } catch {
+      // Ignore DOM cleanup errors
+    }
   };
 
   function triggerVerificationSequence(decodedText) {
@@ -662,7 +676,14 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
         <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2.5 mb-4">
           <button
             type="button"
-            onClick={() => setScannerOpen((v) => !v)}
+            onClick={async () => {
+              if (scannerOpen) {
+                await stopScanner();
+                setScannerOpen(false);
+              } else {
+                setScannerOpen(true);
+              }
+            }}
             className="w-full sm:w-auto h-11 px-4 rounded-xl bg-[#FF6B00] hover:bg-[#E66000] text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 shadow-sm transition cursor-pointer"
           >
             <QrCode className="w-4 h-4 shrink-0" />
@@ -788,7 +809,10 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
                 )}
                 <button
                   type="button"
-                  onClick={() => setScannerOpen(false)}
+                  onClick={async () => {
+                    await stopScanner();
+                    setScannerOpen(false);
+                  }}
                   className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition"
                   aria-label="Close scanner"
                 >
