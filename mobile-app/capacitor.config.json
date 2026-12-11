@@ -1,5 +1,8 @@
 {
   "appId": "com.swasthyasetu.app",
   "appName": "SwasthyaSetu AI",
-  "webDir": "dist"
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "http"
+  }
 }

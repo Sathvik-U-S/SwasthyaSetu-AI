@@ -26,7 +26,7 @@ const API_BASE =
   import.meta.env.VITE_API_BASE ||
   localStorage.getItem('ss_api_base') ||
   (window.Capacitor?.isNativePlatform?.()
-    ? 'http://192.168.176.1:8000'
+    ? 'http://10.91.97.97:8000'
     : `http://${window.location.hostname}:8000`);
 
 export default function App() {
