@@ -327,6 +327,21 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
       };
 
       setPatient(resolved);
+      const lastVisit =
+        existing?.history && existing.history.length > 0
+          ? existing.history[existing.history.length - 1]
+          : null;
+      const deltas = existing ? computePatientDeltas(existing) : null;
+      if (lastVisit || data.systolic_bp != null || data.random_glucose != null || data.spo2 != null) {
+        setVitals((prev) => ({
+          ...prev,
+          systolic_bp: data.systolic_bp ?? lastVisit?.systolic_bp ?? prev.systolic_bp,
+          diastolic_bp: data.diastolic_bp ?? lastVisit?.diastolic_bp ?? prev.diastolic_bp,
+          random_glucose: data.random_glucose ?? lastVisit?.random_glucose ?? prev.random_glucose,
+          spo2: data.spo2 ?? lastVisit?.spo2 ?? prev.spo2,
+          days_overdue_refill: deltas?.days_overdue_refill ?? prev.days_overdue_refill,
+        }));
+      }
       setScanBanner(
         existing
           ? `ABHA QR Verified: Matched ${resolved.name} with ${existing.history?.length || 0} prior local visit(s)`
@@ -343,6 +358,21 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
         gender: existing?.gender || prev.gender,
         mobile: existing?.mobile || prev.mobile,
       }));
+      const lastVisit =
+        existing?.history && existing.history.length > 0
+          ? existing.history[existing.history.length - 1]
+          : null;
+      const deltas = existing ? computePatientDeltas(existing) : null;
+      if (lastVisit) {
+        setVitals((prev) => ({
+          ...prev,
+          systolic_bp: lastVisit.systolic_bp ?? prev.systolic_bp,
+          diastolic_bp: lastVisit.diastolic_bp ?? prev.diastolic_bp,
+          random_glucose: lastVisit.random_glucose ?? prev.random_glucose,
+          spo2: lastVisit.spo2 ?? prev.spo2,
+          days_overdue_refill: deltas?.days_overdue_refill ?? prev.days_overdue_refill,
+        }));
+      }
       setScanBanner(`Scanned ABHA / Health ID: ${cleanId}`);
     }
   }
