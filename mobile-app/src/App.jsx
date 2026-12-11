@@ -193,7 +193,7 @@ export default function App() {
               }`}
             >
               <ClipboardPlus className="w-4 h-4 shrink-0" />
-              <span>1. Check-In &amp; Vitals</span>
+              <span>Check-In &amp; Vitals</span>
             </button>
           )}
 
@@ -225,7 +225,7 @@ export default function App() {
               }`}
             >
               <Home className="w-4 h-4 shrink-0" />
-              <span>2. ASHA Follow-Up</span>
+              <span>ASHA Follow-Up</span>
             </button>
           )}
 

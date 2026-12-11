@@ -640,13 +640,12 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
               <QrCode className="w-5 h-5 text-[#FF6B00] shrink-0 mt-0.5 sm:mt-0" />
               <span>{t.step1Title}</span>
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">{t.step1Sub}</p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             <span className="h-9 px-3 rounded-lg bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5 whitespace-nowrap">
               <Database className="w-3.5 h-3.5 text-[#FF6B00] shrink-0" />
-              {t.registryBadge}: {registryCount} {t.patientsUnit}
+              {registryCount} {t.patientsUnit}
             </span>
 
             <button

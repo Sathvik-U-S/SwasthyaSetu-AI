@@ -228,23 +228,16 @@ export default function RoleLoginGate({ onLogin, isDark = false, onToggleTheme }
         <div className="h-1 w-full bg-[#FF6B00]" />
 
         <div className="p-6 sm:p-7 space-y-5">
-          {/* Top Row: Portal Badge + Language + Day/Night Toggle */}
-          <div className="flex items-center justify-between gap-2">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#FFF7ED] dark:bg-[#FF6B00]/15 border border-[#FF6B00]/35 text-[#FF6B00] text-[11px] font-semibold whitespace-nowrap">
-              <Lock className="w-3 h-3 shrink-0" />
-              {copy.portal}
-            </div>
-
-            <div className="flex items-center gap-1.5 shrink-0">
-              <LanguageDropdown
-                value={lang}
-                onChange={setLang}
-                ariaLabel="Login Language Selector"
-              />
-              {onToggleTheme && (
-                <DayNightThemeToggle isDark={isDark} onToggle={onToggleTheme} className="w-12 h-6" />
-              )}
-            </div>
+          {/* Top Row: Language + Day/Night Toggle */}
+          <div className="flex items-center justify-end gap-1.5">
+            <LanguageDropdown
+              value={lang}
+              onChange={setLang}
+              ariaLabel="Login Language Selector"
+            />
+            {onToggleTheme && (
+              <DayNightThemeToggle isDark={isDark} onToggle={onToggleTheme} className="w-12 h-6" />
+            )}
           </div>
 
           {/* Brand Header */}
@@ -252,7 +245,6 @@ export default function RoleLoginGate({ onLogin, isDark = false, onToggleTheme }
             <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
               Swasthya<span className="text-[#FF6B00]">Setu</span> AI
             </h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{copy.tagline}</p>
           </div>
 
           {/* Role Selection Cards */}
@@ -283,9 +275,6 @@ export default function RoleLoginGate({ onLogin, isDark = false, onToggleTheme }
                   />
                   <div className="text-sm font-semibold text-slate-900 dark:text-white">
                     {role.id === 'asha' ? copy.ashaTitle : copy.docTitle}
-                  </div>
-                  <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                    {role.id === 'asha' ? copy.ashaSub : copy.docSub}
                   </div>
                 </button>
               );

@@ -417,10 +417,10 @@ export default function DoctorQueue({ visits, onVisitsUpdated, lang = 'en' }) {
             </div>
             <div>
               <h2 className="text-base sm:text-lg font-bold text-slate-900 leading-tight">
-                Dr. Ravi&apos;s AI-Ranked Triage Console
+                Dr. Ravi Triage
               </h2>
               <p className="text-xs text-slate-500">
-                SHAP explainable triage • Offline Voice-to-Rx NER • ICMR protocols
+                AI Risk Queue &amp; Voice Rx
               </p>
             </div>
           </div>
