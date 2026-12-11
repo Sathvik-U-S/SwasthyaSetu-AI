@@ -1,0 +1,2969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SwasthyaSetu AI — Offline-First Android Field App</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@500;600;700&family=Noto+Sans+Devanagari:wght@500;600;700&family=Noto+Sans+Kannada:wght@500;600;700&family=Noto+Sans+Tamil:wght@500;600;700&family=Noto+Sans+Telugu:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: [
+              'Plus Jakarta Sans',
+              'Inter',
+              'Noto Sans Kannada',
+              'Noto Sans Devanagari',
+              'Noto Sans Tamil',
+              'Noto Sans Telugu',
+              'Noto Sans Bengali',
+              'system-ui',
+              'sans-serif'
+            ],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Plus Jakarta Sans', 'Inter', 'Noto Sans Kannada', 'Noto Sans Devanagari', 'Noto Sans Tamil', 'Noto Sans Telugu', 'Noto Sans Bengali', sans-serif;
+      margin: 0;
+      overflow-x: hidden;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    /* Hide scrollbar inside mobile screen for authentic app feel */
+    .mobile-scroll::-webkit-scrollbar { width: 4px; }
+    .mobile-scroll::-webkit-scrollbar-track { background: transparent; }
+    .mobile-scroll::-webkit-scrollbar-thumb { background: rgba(161, 161, 170, 0.35); border-radius: 9999px; }
+
+    @keyframes appFadeUp {
+      0% { opacity: 0; transform: translateY(10px) scale(0.985); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .app-card-in {
+      opacity: 0;
+      animation: appFadeUp 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .stagger-1 { animation-delay: 0.04s; }
+    .stagger-2 { animation-delay: 0.08s; }
+    .stagger-3 { animation-delay: 0.12s; }
+
+    @keyframes sheetSlideUp {
+      0% { opacity: 0; transform: translateY(100%); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .bottom-sheet-enter {
+      animation: sheetSlideUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(-6px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .popover-animate {
+      animation: popIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes cloudDrift {
+      0%, 100% { transform: translateX(0px) translateY(0px); }
+      50% { transform: translateX(10px) translateY(-3px); }
+    }
+    .float-cloud { animation: cloudDrift 7s ease-in-out infinite; }
+
+    @keyframes sparkleTwinkle {
+      0%, 100% { opacity: 0.35; transform: scale(0.82); }
+      50% { opacity: 1; transform: scale(1.22); }
+    }
+    .sparkle-star { animation: sparkleTwinkle 3.2s ease-in-out infinite; }
+
+    @keyframes starPulse {
+      0%, 100% { opacity: 0.45; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+    .night-star-twinkle { animation: starPulse 2.4s ease-in-out infinite; }
+
+    .btn-tap {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, background-color 0.25s ease;
+    }
+    .btn-tap:active { transform: scale(0.96); }
+
+    .btn-orange-fab {
+      background: linear-gradient(135deg, #FF7B1C 0%, #FF6B00 100%);
+      box-shadow: 0 8px 18px -3px rgba(255, 107, 0, 0.45);
+    }
+
+    @keyframes haloPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 107, 0, 0.35); }
+      50% { box-shadow: 0 0 0 7px rgba(255, 107, 0, 0); }
+    }
+    .risk-halo-high { animation: haloPulse 2.2s infinite; }
+
+    @keyframes eqDance {
+      0%, 100% { height: 22%; }
+      50% { height: 95%; }
+    }
+    .eq-bar {
+      width: 3px;
+      border-radius: 9999px;
+      background-color: #FF6B00;
+      height: 24%;
+      transition: height 0.15s ease;
+    }
+    .is-recording .eq-bar { animation: eqDance 0.55s ease-in-out infinite; }
+
+    @keyframes pillPop {
+      0% { opacity: 0; transform: scale(0.78) translateY(5px); }
+      70% { transform: scale(1.04) translateY(-1px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .ner-pill-pop { animation: pillPop 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    .perspective-1000 { perspective: 1000px; }
+    .preserve-3d { transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+    .backface-hidden { backface-visibility: hidden; }
+    .rotate-y-180 { transform: rotateY(180deg); }
+    .is-flipped { transform: rotateY(180deg); }
+
+    @keyframes laserSweep {
+      0%, 100% { top: 12%; }
+      50% { top: 86%; }
+    }
+    .qr-laser {
+      animation: laserSweep 2.1s ease-in-out infinite;
+      box-shadow: 0 0 12px #FF6B00;
+    }
+
+    @keyframes packetFlow {
+      0% { left: 0%; opacity: 0; transform: scale(0.7); }
+      20% { opacity: 1; transform: scale(1); }
+      80% { opacity: 1; transform: scale(1); }
+      100% { left: 94%; opacity: 0; transform: scale(0.7); }
+    }
+    .crdt-packet { animation: packetFlow 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+
+    .ui-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#FF6B00] selection:text-white bg-[#E4E4E7] dark:bg-[#060918]">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useId, useRef, useCallback } = React;
+
+    /* =======================================================================
+       1. PRECISION INLINE SVG ICON SYSTEM (24x24 VIEWBOX, STROKEWIDTH 2)
+       ======================================================================= */
+    function Icon({ name, className = 'w-4 h-4', strokeWidth = 2 }) {
+      const common = {
+        viewBox: '0 0 24 24',
+        fill: 'none',
+        stroke: 'currentColor',
+        strokeWidth,
+        strokeLinecap: 'round',
+        strokeLinejoin: 'round',
+        className: `ui-icon ${className}`,
+        'aria-hidden': 'true'
+      };
+
+      switch (name) {
+        case 'heart-pulse':
+          return (
+            <svg {...common}>
+              <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+              <path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27" />
+            </svg>
+          );
+        case 'activity':
+          return (
+            <svg {...common}>
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+            </svg>
+          );
+        case 'user-plus':
+          return (
+            <svg {...common}>
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <line x1="19" y1="8" x2="19" y2="14" />
+              <line x1="22" y1="11" x2="16" y2="11" />
+            </svg>
+          );
+        case 'shield-check':
+          return (
+            <svg {...common}>
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+          );
+        case 'qr-code':
+          return (
+            <svg {...common}>
+              <rect width="5" height="5" x="3" y="3" rx="1" />
+              <rect width="5" height="5" x="16" y="3" rx="1" />
+              <rect width="5" height="5" x="3" y="16" rx="1" />
+              <path d="M21 16h-3a2 2 0 0 0-2 2v3" />
+              <path d="M21 21v.01" />
+              <path d="M12 7v3a2 2 0 0 1-2 2H7" />
+              <path d="M3 12h.01" />
+              <path d="M12 3h.01" />
+              <path d="M12 16v.01" />
+              <path d="M16 12h1" />
+              <path d="M21 12v.01" />
+              <path d="M12 21v-1" />
+            </svg>
+          );
+        case 'map-pin':
+          return (
+            <svg {...common}>
+              <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+              <circle cx="12" cy="10" r="3" />
+            </svg>
+          );
+        case 'globe':
+          return (
+            <svg {...common}>
+              <circle cx="12" cy="12" r="10" />
+              <line x1="2" y1="12" x2="22" y2="12" />
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+            </svg>
+          );
+        case 'camera':
+          return (
+            <svg {...common}>
+              <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+              <circle cx="12" cy="13" r="3" />
+            </svg>
+          );
+        case 'camera-off':
+          return (
+            <svg {...common}>
+              <line x1="2" y1="2" x2="22" y2="22" />
+              <path d="M7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16" />
+              <path d="M9.5 4h5L17 7h3a2 2 0 0 1 2 2v7.5" />
+              <path d="M14.121 15.121A3 3 0 1 1 9.88 10.88" />
+            </svg>
+          );
+        case 'check-circle':
+          return (
+            <svg {...common}>
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+              <polyline points="22 4 12 14.01 9 11.01" />
+            </svg>
+          );
+        case 'mic':
+          return (
+            <svg {...common}>
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+              <line x1="12" y1="19" x2="12" y2="22" />
+            </svg>
+          );
+        case 'refresh-cw':
+          return (
+            <svg {...common}>
+              <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+              <path d="M21 3v5h-5" />
+              <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+              <path d="M8 16H3v5" />
+            </svg>
+          );
+        case 'x':
+          return (
+            <svg {...common}>
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          );
+        case 'check':
+          return (
+            <svg {...common}>
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+          );
+        case 'chevron-right':
+          return (
+            <svg {...common}>
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
+          );
+        case 'lock':
+          return (
+            <svg {...common}>
+              <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+          );
+        case 'smartphone':
+          return (
+            <svg {...common}>
+              <rect width="14" height="20" x="5" y="2" rx="2" ry="2" />
+              <line x1="12" y1="18" x2="12.01" y2="18" />
+            </svg>
+          );
+        case 'cpu':
+          return (
+            <svg {...common}>
+              <rect x="4" y="4" width="16" height="16" rx="2" />
+              <rect x="9" y="9" width="6" height="6" />
+              <path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2" />
+            </svg>
+          );
+        default:
+          return null;
+      }
+    }
+
+    /* =======================================================================
+       2. CUSTOM ANIMATED DAY/NIGHT THEME TOGGLE SWITCH
+       Sunset Orange Mountains + Sun (Day) <-> Indigo Mountains + Moon + Stars (Night)
+       ======================================================================= */
+    function DayNightThemeToggle({ isDark, onToggle, className = 'w-24 h-9' }) {
+      const uid = useId().replace(/:/g, '');
+      const stars = [
+        { left: '48%', top: '18%', size: 4, delay: '0.1s' },
+        { left: '62%', top: '14%', size: 2.5, delay: '0.7s' },
+        { left: '74%', top: '26%', size: 4.5, delay: '1.2s' },
+        { left: '40%', top: '34%', size: 2.5, delay: '0.4s' },
+        { left: '56%', top: '40%', size: 3, delay: '1.6s' },
+        { left: '68%', top: '44%', size: 2.5, delay: '0.9s' },
+        { left: '84%', top: '16%', size: 2.5, delay: '1.9s' }
+      ];
+
+      return (
+        <button
+          type="button"
+          role="switch"
+          aria-checked={isDark}
+          aria-label={isDark ? 'Switch to Day Mode' : 'Switch to Night Mode'}
+          onClick={onToggle}
+          className={`relative rounded-full overflow-hidden cursor-pointer select-none border border-black/10 dark:border-white/15 shadow-inner focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B00] transition-shadow duration-500 shrink-0 ${className}`}
+        >
+          {/* Day Sky Gradient */}
+          <div
+            className="absolute inset-0 transition-opacity duration-1000 ease-out"
+            style={{
+              background: 'linear-gradient(135deg, #D05218 0%, #FF8C24 100%)',
+              opacity: isDark ? 0 : 1
+            }}
+          />
+
+          {/* Night Sky Gradient */}
+          <div
+            className="absolute inset-0 transition-opacity duration-1000 ease-out"
+            style={{
+              background: 'linear-gradient(135deg, #19138D 0%, #324CEF 100%)',
+              opacity: isDark ? 1 : 0
+            }}
+          />
+
+          {/* Twinkling Night Stars */}
+          <div
+            className="absolute inset-0 pointer-events-none transition-opacity duration-1000 ease-out"
+            style={{ opacity: isDark ? 1 : 0 }}
+          >
+            {stars.map((s, idx) => (
+              <span
+                key={idx}
+                className="night-star-twinkle absolute rounded-full bg-[#FFCC00]"
+                style={{
+                  left: s.left,
+                  top: s.top,
+                  width: `${s.size}px`,
+                  height: `${s.size}px`,
+                  animationDelay: s.delay,
+                  boxShadow: '0 0 6px #FFCC00'
+                }}
+              />
+            ))}
+          </div>
+
+          {/* Rising/Setting Golden Sun (Left) */}
+          <div
+            className="absolute left-[14%] w-6 h-6 rounded-full pointer-events-none transition-all duration-1000 ease-out"
+            style={{
+              background: 'radial-gradient(circle, #FBB03B 25%, #DD6017 100%)',
+              boxShadow: '0 0 12px rgba(251, 176, 59, 0.85)',
+              top: isDark ? '78%' : '20%',
+              opacity: isDark ? 0 : 1,
+              transform: isDark ? 'scale(0.65)' : 'scale(1)'
+            }}
+          />
+
+          {/* Rising/Setting Crescent Moon (Right) */}
+          <div
+            className="absolute right-[14%] w-6 h-6 pointer-events-none transition-all duration-1000 ease-out"
+            style={{
+              top: isDark ? '18%' : '78%',
+              opacity: isDark ? 1 : 0,
+              transform: isDark ? 'scale(1) rotate(0deg)' : 'scale(0.65) rotate(-35deg)',
+              filter: 'drop-shadow(0 0 6px rgba(255, 204, 0, 0.75))'
+            }}
+          >
+            <svg viewBox="0 0 32 32" className="w-full h-full">
+              <path
+                d="M22.5 18.8A9.5 9.5 0 0 1 13.2 6.2a9.5 9.5 0 1 0 12.6 12.6c-1.05.32-2.16.48-3.3 0z"
+                fill="#FFCC00"
+              />
+            </svg>
+          </div>
+
+          {/* Day Layered SVG Mountain Silhouettes */}
+          <svg
+            viewBox="0 0 180 64"
+            preserveAspectRatio="none"
+            className="absolute inset-0 w-full h-full pointer-events-none transition-opacity duration-1000 ease-out"
+            style={{ opacity: isDark ? 0 : 1 }}
+          >
+            <defs>
+              <linearGradient id={`dayMtnBack-${uid}`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#FBA208" />
+                <stop offset="100%" stopColor="#E1441D" />
+              </linearGradient>
+              <linearGradient id={`dayMtnMid-${uid}`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#DD9418" />
+                <stop offset="100%" stopColor="#D05218" />
+              </linearGradient>
+              <linearGradient id={`dayMtnFront-${uid}`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#E1441D" />
+                <stop offset="100%" stopColor="#9E2A0E" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M0 44 Q 32 22, 68 38 T 135 28 T 180 40 L 180 64 L 0 64 Z"
+              fill={`url(#dayMtnBack-${uid})`}
+              opacity="0.78"
+            />
+            <path
+              d="M0 50 Q 45 30, 88 45 T 155 34 L 180 44 L 180 64 L 0 64 Z"
+              fill={`url(#dayMtnMid-${uid})`}
+              opacity="0.9"
+            />
+            <path
+              d="M0 55 Q 35 42, 75 52 T 145 43 T 180 52 L 180 64 L 0 64 Z"
+              fill={`url(#dayMtnFront-${uid})`}
+            />
+          </svg>
+
+          {/* Night Layered SVG Mountain Silhouettes */}
+          <svg
+            viewBox="0 0 180 64"
+            preserveAspectRatio="none"
+            className="absolute inset-0 w-full h-full pointer-events-none transition-opacity duration-1000 ease-out"
+            style={{ opacity: isDark ? 1 : 0 }}
+          >
+            <defs>
+              <linearGradient id={`nightMtnBack-${uid}`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#936FF6" />
+                <stop offset="100%" stopColor="#000786" />
+              </linearGradient>
+              <linearGradient id={`nightMtnMid-${uid}`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#5B4CE6" />
+                <stop offset="100%" stopColor="#19138D" />
+              </linearGradient>
+              <linearGradient id={`nightMtnFront-${uid}`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#2A23A8" />
+                <stop offset="100%" stopColor="#09064A" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M0 44 Q 32 22, 68 38 T 135 28 T 180 40 L 180 64 L 0 64 Z"
+              fill={`url(#nightMtnBack-${uid})`}
+              opacity="0.78"
+            />
+            <path
+              d="M0 50 Q 45 30, 88 45 T 155 34 L 180 44 L 180 64 L 0 64 Z"
+              fill={`url(#nightMtnMid-${uid})`}
+              opacity="0.9"
+            />
+            <path
+              d="M0 55 Q 35 42, 75 52 T 145 43 T 180 52 L 180 64 L 0 64 Z"
+              fill={`url(#nightMtnFront-${uid})`}
+            />
+          </svg>
+
+          {/* Sliding Solid White Thumb */}
+          <span
+            className="absolute top-1/2 -translate-y-1/2 h-[74%] aspect-square rounded-full bg-white shadow-md transition-all duration-1000 ease-out z-10"
+            style={{
+              left: isDark ? '4px' : 'calc(100% - 4px)',
+              transform: isDark ? 'translate(0%, -50%)' : 'translate(-100%, -50%)',
+              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.28)'
+            }}
+          />
+        </button>
+      );
+    }
+
+    /* =======================================================================
+       3. 7 INDIAN REGIONAL LANGUAGES PACKS (BHASHINI + WHISPER-TINY)
+       ======================================================================= */
+    const REGIONAL_LANGUAGES = [
+      { code: 'en', glyph: 'EN', short: 'EN', native: 'English', english: 'English', packSize: '18 MB' },
+      { code: 'kn', glyph: 'ಕ', short: 'KN', native: 'ಕನ್ನಡ', english: 'Kannada', packSize: '24 MB' },
+      { code: 'hi', glyph: 'हि', short: 'HI', native: 'हिन्दी', english: 'Hindi', packSize: '26 MB' },
+      { code: 'ta', glyph: 'த', short: 'TA', native: 'தமிழ்', english: 'Tamil', packSize: '23 MB' },
+      { code: 'te', glyph: 'తె', short: 'TE', native: 'తెలుగు', english: 'Telugu', packSize: '23 MB' },
+      { code: 'mr', glyph: 'म', short: 'MR', native: 'मराठी', english: 'Marathi', packSize: '22 MB' },
+      { code: 'bn', glyph: 'বা', short: 'BN', native: 'বাংলা', english: 'Bengali', packSize: '25 MB' }
+    ];
+
+    const UI_TRANSLATIONS = {
+      en: {
+        appTagline: 'Flutter · SQLCipher AES-256',
+        frameModePhone: 'Android Frame',
+        frameModeFull: 'Full Mobile',
+        statusOffline: 'OFFLINE EDGE',
+        statusOnline: '5G CRDT SYNC',
+        roleDoctor: 'Dr. Ravi',
+        roleAsha: 'ASHA Kavitha',
+        navTriage: 'Triage',
+        navIntake: 'Check-In',
+        navSync: 'Sync',
+        scanQrFab: 'Scan ABHA',
+        campBadge: 'Rampura Camp · 100% Offline',
+        heroTitle: 'Pocket Clinical Memory',
+        heroSub: 'On-device ONNX INT8 risk triage, SHAP drivers & BHASHINI voice Rx.',
+        kpiQueue: 'Queue',
+        kpiHighRisk: 'High Risk',
+        kpiPending: 'Pending Sync',
+        queueHeader: 'Priority Triage Queue',
+        queueSub: 'XGBoost 30-day risk',
+        tapToConsult: 'Tap card to open consult sheet →',
+        tierUrgent: 'Urgent',
+        tierModerate: 'Moderate',
+        tierStabilizing: 'Stable',
+        signedOffBadge: '✓ Signed Off',
+        riskTitle: '30-Day Risk',
+        vitalBp: 'Blood Pressure',
+        vitalSugar: 'Blood Sugar',
+        vitalRefill: 'Refill Status',
+        shapTitle: 'Top 3 SHAP Risk Drivers',
+        viewGuideline: 'ICMR Guideline',
+        hideGuideline: 'Hide Guide',
+        guidelineHeader: 'ICMR / WHO Offline Protocol',
+        guidelineText: 'Stage-2 HTN (≥160/100) + uncontrolled T2DM: start Telmisartan 40mg OD, continue Metformin 500mg BD, and schedule Day-3 ASHA home BP check.',
+        voiceTitle: 'Voice-to-Prescription',
+        voiceSub: 'Whisper-Tiny + BHASHINI · BioBERT NER',
+        speakBtn: 'Dictate (EN)',
+        recordingBtn: 'Listening...',
+        micReady: 'Whisper-Tiny INT8 ready (English)',
+        micListening: 'Recording offline speech in English...',
+        micDone: 'BioBERT NER extracted 3 entities',
+        regionalTranscriptLabel: 'BHASHINI Voice Transcript',
+        approveBtn: 'Approve & Sign Off',
+        intakeTitle: 'Offline Intake & Vitals',
+        intakeSub: 'Auto-computes deltas against local SQLite visit history.',
+        scanCardBannerTitle: 'Scan Villager ABHA QR Card',
+        scanCardBannerSub: 'Instant offline lookup via Android camera',
+        fieldName: 'Villager Name',
+        fieldAbha: '14-Digit ABHA ID',
+        fieldAgeGender: 'Age & Gender',
+        fieldVillage: 'Village / Hamlet',
+        fieldBp: 'BP (Sys / Dia)',
+        fieldSugar: 'Sugar (mg/dL)',
+        fieldSpo2: 'SpO2 (%)',
+        fieldOverdue: 'Overdue Days',
+        liveRiskLabel: 'Live ONNX INT8 Risk Score',
+        addQueueBtn: 'Save to SQLCipher & Queue',
+        syncTitle: 'Privacy & CRDT Delta Sync',
+        syncSub: 'Presidio PII stripping before TLS 1.3 FHIR R4 sync.',
+        runSyncBtn: 'Run CRDT Delta Sync',
+        syncedSuccessBadge: '✓ Synced to FHIR Cloud',
+        step1Title: '1. Local Edge Vault',
+        step1Desc: 'Flutter + SQLCipher AES-256 encrypted SQLite storage.',
+        step2Title: '2. Presidio PII Strip + SHA-256',
+        step2Desc: 'Strips villager names & phone numbers on-device before upload.',
+        step3Title: '3. HL7 FHIR R4 + TimescaleDB',
+        step3Desc: 'Conflict-free CRDT delta sync feeds Time-Aware LSTM curves.',
+        payloadPreviewLabel: 'FHIR R4 Privacy Payload',
+        scannerTitle: 'ABHA QR Camera Scanner',
+        scannerLiveLabel: 'ANDROID CAMERA · AUTO QR',
+        scannerSimLabel: 'SIMULATOR MODE',
+        scannerFlip: 'Flip',
+        scannerUnavailable: 'Camera permission unavailable in preview. Tap below to simulate scan.',
+        scannerSimulateBtn: 'Simulate ABHA QR Scan',
+        scannerLocked: 'ABHA QR Verified & Loaded',
+        scannerTapFlip: 'Tap card to flip ↻',
+        scannerCachedHeader: 'Cached SQLite ABHA Cards'
+      },
+      kn: {
+        appTagline: 'Flutter · SQLCipher AES-256',
+        frameModePhone: 'ಆಂಡ್ರಾಯ್ಡ್ ಫ್ರೇಮ್',
+        frameModeFull: 'ಪೂರ್ಣ ಪರದೆ',
+        statusOffline: 'ಆಫ್‌ಲೈನ್ ಎಡ್ಜ್',
+        statusOnline: '5G CRDT ಸಿಂಕ್',
+        roleDoctor: 'ಡಾ. ರವಿ',
+        roleAsha: 'ಆಶಾ ಕವಿತಾ',
+        navTriage: 'ಟ್ರಯಾಜ್',
+        navIntake: 'ನೋಂದಣಿ',
+        navSync: 'ಸಿಂಕ್',
+        scanQrFab: 'ABHA ಸ್ಕ್ಯಾನ್',
+        campBadge: 'ರಾಂಪುರ ಶಿಬಿರ · 100% ಆಫ್‌ಲೈನ್',
+        heroTitle: 'ಪಾಕೆಟ್ ಕ್ಲಿನಿಕಲ್ ಮೆಮೊರಿ',
+        heroSub: 'ಆನ್-ಡಿವೈಸ್ ONNX INT8 ಟ್ರಯಾಜ್, SHAP ಕಾರಣಗಳು ಮತ್ತು ಕನ್ನಡ ಧ್ವನಿ ಪ್ರಿಸ್ಕ್ರಿಪ್ಷನ್.',
+        kpiQueue: 'ಸಾಲು',
+        kpiHighRisk: 'ಹೆಚ್ಚು ಅಪಾಯ',
+        kpiPending: 'ಬಾಕಿ ಸಿಂಕ್',
+        queueHeader: 'ಆದ್ಯತೆಯ ಟ್ರಯಾಜ್ ಸಾಲು',
+        queueSub: 'XGBoost 30-ದಿನದ ಅಪಾಯ',
+        tapToConsult: 'ತಪಾಸಣೆಗೆ ಕಾರ್ಡ್ ಒತ್ತಿರಿ →',
+        tierUrgent: 'ತುರ್ತು',
+        tierModerate: 'ಮಧ್ಯಮ',
+        tierStabilizing: 'ಸ್ಥಿರ',
+        signedOffBadge: '✓ ಅನುಮೋದಿಸಲಾಗಿದೆ',
+        riskTitle: '30-ದಿನದ ಅಪಾಯ',
+        vitalBp: 'ರಕ್ತದೊತ್ತಡ (BP)',
+        vitalSugar: 'ರಕ್ತದ ಸಕ್ಕರೆ',
+        vitalRefill: 'ಮಾತ್ರೆ ಬಾಕಿ',
+        shapTitle: 'ಪ್ರಮುಖ 3 SHAP ಅಪಾಯದ ಕಾರಣಗಳು',
+        viewGuideline: 'ICMR ಮಾರ್ಗಸೂಚಿ',
+        hideGuideline: 'ಮರೆಮಾಡಿ',
+        guidelineHeader: 'ICMR / WHO ಆಫ್‌ಲೈನ್ ಶಿಷ್ಟಾಚಾರ',
+        guidelineText: 'ಹಂತ-2 BP (≥160/100) + ಮಧುಮೇಹ: Telmisartan 40mg OD ಮತ್ತು Metformin 500mg BD ನೀಡಿ, 3ನೇ ದಿನ ಮನೆ ಭೇಟಿ ನಿಗದಿಪಡಿಸಿ.',
+        voiceTitle: 'ಧ್ವನಿ-ಮೂಲಕ ಪ್ರಿಸ್ಕ್ರಿಪ್ಷನ್',
+        voiceSub: 'Whisper-Tiny + BHASHINI ಕನ್ನಡ · BioBERT NER',
+        speakBtn: 'ಕನ್ನಡದಲ್ಲಿ ಮಾತನಾಡಿ',
+        recordingBtn: 'ಕೇಳುತ್ತಿದೆ...',
+        micReady: 'Whisper-Tiny INT8 ಸಿದ್ಧ (ಕನ್ನಡ)',
+        micListening: 'ಕನ್ನಡ ಧ್ವನಿ ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿ ದಾಖಲಾಗುತ್ತಿದೆ...',
+        micDone: 'BioBERT NER 3 ಅಂಶಗಳನ್ನು ಗುರುತಿಸಿದೆ',
+        regionalTranscriptLabel: 'BHASHINI ಕನ್ನಡ ಧ್ವನಿ ಲಿಪ್ಯಂತರ',
+        approveBtn: 'ಅನುಮೋದಿಸಿ ಮತ್ತು ಸಹಿ ಮಾಡಿ',
+        intakeTitle: 'ಆಫ್‌ಲೈನ್ ರೋಗಿ ನೋಂದಣಿ',
+        intakeSub: 'ಸ್ಥಳೀಯ SQLite ಇತಿಹಾಸದೊಂದಿಗೆ ವ್ಯತ್ಯಾಸವನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಲೆಕ್ಕಹಾಕುತ್ತದೆ.',
+        scanCardBannerTitle: 'ABHA QR ಕಾರ್ಡ್ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ',
+        scanCardBannerSub: 'ಕ್ಯಾಮೆರಾ ಮೂಲಕ ತಕ್ಷಣ ಆಫ್‌ಲೈನ್ ಹುಡುಕಾಟ',
+        fieldName: 'ಗ್ರಾಮಸ್ಥರ ಹೆಸರು',
+        fieldAbha: '14-ಅಂಕಿಯ ABHA ಐಡಿ',
+        fieldAgeGender: 'ವಯಸ್ಸು ಮತ್ತು ಲಿಂಗ',
+        fieldVillage: 'ಗ್ರಾಮ / ಹಳ್ಳಿ',
+        fieldBp: 'BP (Sys / Dia)',
+        fieldSugar: 'ಸಕ್ಕರೆ (mg/dL)',
+        fieldSpo2: 'SpO2 (%)',
+        fieldOverdue: 'ಬಾಕಿ ದಿನಗಳು',
+        liveRiskLabel: 'ನೇರ ONNX INT8 ಅಪಾಯದ ಸ್ಕೋರ್',
+        addQueueBtn: 'SQLCipher ಗೆ ಉಳಿಸಿ ಮತ್ತು ಸಾಲಿಗೆ ಸೇರಿಸಿ',
+        syncTitle: 'ಗೌಪ್ಯತೆ ಮತ್ತು CRDT ಡೆಲ್ಟಾ ಸಿಂಕ್',
+        syncSub: 'TLS 1.3 FHIR R4 ಸಿಂಕ್ ಮೊದಲು Presidio PII ರಕ್ಷಣೆ.',
+        runSyncBtn: 'CRDT ಡೆಲ್ಟಾ ಸಿಂಕ್ ಚಲಾಯಿಸಿ',
+        syncedSuccessBadge: '✓ FHIR ಕ್ಲೌಡ್‌ಗೆ ಸಿಂಕ್ ಆಗಿದೆ',
+        step1Title: '1. ಸ್ಥಳೀಯ ಎಡ್ಜ್ ವಾಲ್ಟ್',
+        step1Desc: 'Flutter + SQLCipher AES-256 ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಿದ SQLite ಸಂಗ್ರಹ.',
+        step2Title: '2. Presidio PII ರಕ್ಷಣೆ + SHA-256',
+        step2Desc: 'ಅಪ್‌ಲೋಡ್ ಮಾಡುವ ಮೊದಲು ಹೆಸರು ಮತ್ತು ಫೋನ್ ಸಂಖ್ಯೆಗಳನ್ನು ಮರೆಮಾಡುತ್ತದೆ.',
+        step3Title: '3. HL7 FHIR R4 + TimescaleDB',
+        step3Desc: 'CRDT ಡೆಲ್ಟಾ ಸಿಂಕ್ Time-Aware LSTM ವಕ್ರರೇಖೆಗಳನ್ನು ನವೀಕರಿಸುತ್ತದೆ.',
+        payloadPreviewLabel: 'FHIR R4 ಗೌಪ್ಯತೆ ಡೇಟಾ',
+        scannerTitle: 'ABHA QR ಕ್ಯಾಮೆರಾ ಸ್ಕ್ಯಾನರ್',
+        scannerLiveLabel: 'ಆಂಡ್ರಾಯ್ಡ್ ಕ್ಯಾಮೆರಾ · ಸ್ವಯಂ QR',
+        scannerSimLabel: 'ಸಿಮ್ಯುಲೇಟರ್ ಮೋಡ್',
+        scannerFlip: 'ಬದಲಿಸಿ',
+        scannerUnavailable: 'ಕ್ಯಾಮೆರಾ ಅನುಮತಿ ಲಭ್ಯವಿಲ್ಲ. ಸ್ಕ್ಯಾನ್ ಅನುಕರಿಸಲು ಕೆಳಗೆ ಒತ್ತಿರಿ.',
+        scannerSimulateBtn: 'ABHA QR ಸ್ಕ್ಯಾನ್ ಅನುಕರಿಸಿ',
+        scannerLocked: 'ABHA QR ಪರಿಶೀಲಿಸಲಾಗಿದೆ',
+        scannerTapFlip: 'ತಿರುಗಿಸಲು ಒತ್ತಿರಿ ↻',
+        scannerCachedHeader: 'ಸಂಗ್ರಹಿಸಿದ SQLite ABHA ಕಾರ್ಡ್‌ಗಳು'
+      },
+      hi: {
+        appTagline: 'Flutter · SQLCipher AES-256',
+        frameModePhone: 'एंड्रॉइड फ़्रेम',
+        frameModeFull: 'पूर्ण मोबाइल',
+        statusOffline: 'ऑफ़लाइन एज',
+        statusOnline: '5G CRDT सिंक',
+        roleDoctor: 'डॉ. रवि',
+        roleAsha: 'आशा कविता',
+        navTriage: 'ट्रायेज',
+        navIntake: 'जांच',
+        navSync: 'सिंक',
+        scanQrFab: 'ABHA स्कैन',
+        campBadge: 'रामपुरा शिविर · 100% ऑफ़लाइन',
+        heroTitle: 'पॉकेट क्लिनिकल मेमोरी',
+        heroSub: 'ऑन-डिवाइस ONNX INT8 जोखिम ट्रायेज, SHAP कारण और हिंदी वॉयस प्रिस्क्रिप्शन।',
+        kpiQueue: 'कतार',
+        kpiHighRisk: 'उच्च जोखिम',
+        kpiPending: 'सिंक शेष',
+        queueHeader: 'प्राथमिकता ट्रायेज कतार',
+        queueSub: 'XGBoost 30-दिन जोखिम',
+        tapToConsult: 'परामर्श शीट खोलने के लिए टैप करें →',
+        tierUrgent: 'अति आवश्यक',
+        tierModerate: 'मध्यम',
+        tierStabilizing: 'स्थिर',
+        signedOffBadge: '✓ स्वीकृत',
+        riskTitle: '30-दिन जोखिम',
+        vitalBp: 'रक्तचाप (BP)',
+        vitalSugar: 'ब्लड शुगर',
+        vitalRefill: 'दवा स्थिति',
+        shapTitle: 'शीर्ष 3 SHAP जोखिम कारण',
+        viewGuideline: 'ICMR दिशानिर्देश',
+        hideGuideline: 'छिपाएं',
+        guidelineHeader: 'ICMR / WHO ऑफ़लाइन प्रोटोकॉल',
+        guidelineText: 'स्टेज-2 उच्च रक्तचाप (≥160/100) + मधुमेह: Telmisartan 40mg OD और Metformin 500mg BD दें, तीसरे दिन घर पर जांच करें।',
+        voiceTitle: 'वॉयस-टू-प्रिस्क्रिप्शन',
+        voiceSub: 'Whisper-Tiny + BHASHINI हिंदी · BioBERT NER',
+        speakBtn: 'हिंदी में बोलें',
+        recordingBtn: 'सुन रहा है...',
+        micReady: 'Whisper-Tiny INT8 तैयार (हिंदी)',
+        micListening: 'हिंदी में ऑफ़लाइन आवाज़ रिकॉर्ड हो रही है...',
+        micDone: 'BioBERT NER ने 3 तत्व निकाले',
+        regionalTranscriptLabel: 'BHASHINI हिंदी वॉयस ट्रांसक्रिप्ट',
+        approveBtn: 'स्वीकृत करें और हस्ताक्षर करें',
+        intakeTitle: 'ऑफ़लाइन मरीज जांच',
+        intakeSub: 'स्थानीय SQLite इतिहास से अंतर की स्वतः गणना करता है।',
+        scanCardBannerTitle: 'ABHA QR कार्ड स्कैन करें',
+        scanCardBannerSub: 'एंड्रॉइड कैमरे से तुरंत ऑफ़लाइन खोज',
+        fieldName: 'ग्रामीण का नाम',
+        fieldAbha: '14-अंकों की ABHA आईडी',
+        fieldAgeGender: 'आयु और लिंग',
+        fieldVillage: 'गांव / बस्ती',
+        fieldBp: 'BP (Sys / Dia)',
+        fieldSugar: 'शुगर (mg/dL)',
+        fieldSpo2: 'SpO2 (%)',
+        fieldOverdue: 'बकाया दिन',
+        liveRiskLabel: 'लाइव ONNX INT8 जोखिम स्कोर',
+        addQueueBtn: 'SQLCipher में सहेजें और कतार में जोड़ें',
+        syncTitle: 'गोपनीयता और CRDT डेल्टा सिंक',
+        syncSub: 'TLS 1.3 FHIR R4 सिंक से पहले Presidio PII सुरक्षा।',
+        runSyncBtn: 'CRDT डेल्टा सिंक चलाएं',
+        syncedSuccessBadge: '✓ FHIR क्लाउड से सिंक हो गया',
+        step1Title: '1. स्थानीय एज वॉल्ट',
+        step1Desc: 'Flutter + SQLCipher AES-256 एन्क्रिप्टेड SQLite स्टोरेज।',
+        step2Title: '2. Presidio PII सुरक्षा + SHA-256',
+        step2Desc: 'अपलोड से पहले डिवाइस पर नाम और फ़ोन नंबर हटाता है।',
+        step3Title: '3. HL7 FHIR R4 + TimescaleDB',
+        step3Desc: 'CRDT डेल्टा सिंक Time-Aware LSTM वक्रों को अपडेट करता है।',
+        payloadPreviewLabel: 'FHIR R4 गोपनीयता पेलोड',
+        scannerTitle: 'ABHA QR कैमरा स्कैनर',
+        scannerLiveLabel: 'एंड्रॉइड कैमरा · ऑटो QR',
+        scannerSimLabel: 'सिम्युलेटर मोड',
+        scannerFlip: 'बदलें',
+        scannerUnavailable: 'कैमरा उपलब्ध नहीं है। स्कैन अनुकरण करने के लिए नीचे टैप करें।',
+        scannerSimulateBtn: 'ABHA QR स्कैन अनुकरण करें',
+        scannerLocked: 'ABHA QR सत्यापित हो गया',
+        scannerTapFlip: 'पलटने के लिए टैप करें ↻',
+        scannerCachedHeader: 'सहेजे गए SQLite ABHA कार्ड'
+      },
+      ta: {
+        appTagline: 'Flutter · SQLCipher AES-256',
+        frameModePhone: 'ஆண்ட்ராய்டு பிரேம்',
+        frameModeFull: 'முழு திரை',
+        statusOffline: 'ஆஃப்லைன் எட்ஜ்',
+        statusOnline: '5G CRDT ஒத்திசைவு',
+        roleDoctor: 'டாக்டர் ரவி',
+        roleAsha: 'ஆஷா கவிதா',
+        navTriage: 'முன்னுரிமை',
+        navIntake: 'பரிசோதனை',
+        navSync: 'ஒத்திசைவு',
+        scanQrFab: 'ABHA ஸ்கேன்',
+        campBadge: 'ராம்புரா முகாம் · 100% ஆஃப்லைன்',
+        heroTitle: 'பாக்கெட் மருத்துவ நினைவகம்',
+        heroSub: 'ஆன்-டிவைஸ் ONNX INT8 ஆபத்து மதிப்பீடு, SHAP காரணங்கள் & தமிழ் குரல் மருந்துச்சீட்டு.',
+        kpiQueue: 'வரிசை',
+        kpiHighRisk: 'அதிக ஆபத்து',
+        kpiPending: 'நிலுவை',
+        queueHeader: 'முன்னுரிமை வரிசை',
+        queueSub: 'XGBoost 30-நாள் ஆபத்து',
+        tapToConsult: 'ஆலோசனைத் தாளைத் திறக்க தட்டவும் →',
+        tierUrgent: 'அவசரம்',
+        tierModerate: 'மிதமானது',
+        tierStabilizing: 'சீரானது',
+        signedOffBadge: '✓ அங்கீகரிக்கப்பட்டது',
+        riskTitle: '30-நாள் ஆபத்து',
+        vitalBp: 'இரத்த அழுத்தம் (BP)',
+        vitalSugar: 'இரத்த சர்க்கரை',
+        vitalRefill: 'மருந்து நிலை',
+        shapTitle: 'முக்கிய 3 SHAP காரணிகள்',
+        viewGuideline: 'ICMR வழிகாட்டி',
+        hideGuideline: 'மறை',
+        guidelineHeader: 'ICMR / WHO ஆஃப்லைன் நெறிமுறை',
+        guidelineText: 'நிலை-2 உயர் BP (≥160/100) + சர்க்கரை நோய்: Telmisartan 40mg OD மற்றும் Metformin 500mg BD வழங்கி 3-வது நாள் வீட்டு பரிசோதனை செய்யவும்.',
+        voiceTitle: 'குரல்-வழி மருந்துச்சீட்டு',
+        voiceSub: 'Whisper-Tiny + BHASHINI தமிழ் · BioBERT NER',
+        speakBtn: 'தமிழில் பேசவும்',
+        recordingBtn: 'கேட்கிறது...',
+        micReady: 'Whisper-Tiny INT8 தயார் (தமிழ்)',
+        micListening: 'தமிழ் குரல் ஆஃப்லைனில் பதிவு செய்யப்படுகிறது...',
+        micDone: 'BioBERT NER 3 கூறுகளைப் பிரித்தெடுத்தது',
+        regionalTranscriptLabel: 'BHASHINI தமிழ் குரல் உரை',
+        approveBtn: 'அங்கீகரித்து கையொப்பமிடவும்',
+        intakeTitle: 'ஆஃப்லைன் நோயாளி பதிவு',
+        intakeSub: 'உள்ளூர் SQLite வரலாற்றுடன் வேறுபாடுகளை தானாகக் கணக்கிடுகிறது.',
+        scanCardBannerTitle: 'ABHA QR அட்டையை ஸ்கேன் செய்',
+        scanCardBannerSub: 'ஆண்ட்ராய்டு கேமரா மூலம் உடனடி தேடல்',
+        fieldName: 'கிராமவாசி பெயர்',
+        fieldAbha: '14-இலக்க ABHA எண்',
+        fieldAgeGender: 'வயது & பாலினம்',
+        fieldVillage: 'கிராமம்',
+        fieldBp: 'BP (Sys / Dia)',
+        fieldSugar: 'சர்க்கரை (mg/dL)',
+        fieldSpo2: 'SpO2 (%)',
+        fieldOverdue: 'தாமத நாட்கள்',
+        liveRiskLabel: 'நேரடி ONNX INT8 ஆபத்து மதிப்பெண்',
+        addQueueBtn: 'SQLCipher-ல் சேமித்து வரிசையில் சேர்',
+        syncTitle: 'தனியுரிமை & CRDT ஒத்திசைவு',
+        syncSub: 'TLS 1.3 FHIR R4 ஒத்திசைவுக்கு முன் Presidio PII பாதுகாப்பு.',
+        runSyncBtn: 'CRDT ஒத்திசைவை இயக்கு',
+        syncedSuccessBadge: '✓ FHIR கிளவுடுடன் ஒத்திசைக்கப்பட்டது',
+        step1Title: '1. உள்ளூர் எட்ஜ் வால்ட்',
+        step1Desc: 'Flutter + SQLCipher AES-256 மறைகுறியாக்கப்பட்ட SQLite சேமிப்பு.',
+        step2Title: '2. Presidio PII நீக்கம் + SHA-256',
+        step2Desc: 'பதிவேற்றுவதற்கு முன் பெயர் மற்றும் தொலைபேசி எண்களை நீக்குகிறது.',
+        step3Title: '3. HL7 FHIR R4 + TimescaleDB',
+        step3Desc: 'CRDT டெல்டா ஒத்திசைவு Time-Aware LSTM வளைவுகளைப் புதுப்பிக்கிறது.',
+        payloadPreviewLabel: 'FHIR R4 தனியுரிமை தரவு',
+        scannerTitle: 'ABHA QR கேமரா ஸ்கேனர்',
+        scannerLiveLabel: 'ஆண்ட்ராய்டு கேமரா · ஆட்டோ QR',
+        scannerSimLabel: 'சிமுலேட்டர் பயன்முறை',
+        scannerFlip: 'மாற்று',
+        scannerUnavailable: 'கேமரா அனுமதி இல்லை. ஸ்கேன் செய்ய கீழே தட்டவும்.',
+        scannerSimulateBtn: 'ABHA QR ஸ்கேன் செய்',
+        scannerLocked: 'ABHA QR சரிபார்க்கப்பட்டது',
+        scannerTapFlip: 'திருப்ப தட்டவும் ↻',
+        scannerCachedHeader: 'சேமிக்கப்பட்ட SQLite ABHA அட்டைகள்'
+      },
+      te: {
+        appTagline: 'Flutter · SQLCipher AES-256',
+        frameModePhone: 'ఆండ్రాయిడ్ ఫ్రేమ్',
+        frameModeFull: 'పూర్తి మొబైల్',
+        statusOffline: 'ఆఫ్‌లైన్ ఎడ్జ్',
+        statusOnline: '5G CRDT సింక్',
+        roleDoctor: 'డాక్టర్ రవి',
+        roleAsha: 'ఆశా కవిత',
+        navTriage: 'ట్రయాజ్',
+        navIntake: 'నమోదు',
+        navSync: 'సింక్',
+        scanQrFab: 'ABHA స్కాన్',
+        campBadge: 'రాంపుర శిబిరం · 100% ఆఫ్‌లైన్',
+        heroTitle: 'పాకెట్ క్లినికల్ మెమరీ',
+        heroSub: 'ఆన్-డివైస్ ONNX INT8 రిస్క్ ట్రయాజ్, SHAP కారణాలు & తెలుగు వాయిస్ ప్రిస్క్రిప్షన్.',
+        kpiQueue: 'వరుస',
+        kpiHighRisk: 'అధిక రిస్క్',
+        kpiPending: 'పెండింగ్ సింక్',
+        queueHeader: 'ప్రాధాన్యతా ట్రయాజ్ వరుస',
+        queueSub: 'XGBoost 30-రోజుల రిస్క్',
+        tapToConsult: 'సంప్రదింపు షీట్ తెరవడానికి నొక్కండి →',
+        tierUrgent: 'అత్యవసరం',
+        tierModerate: 'మధ్యస్థం',
+        tierStabilizing: 'స్థిరం',
+        signedOffBadge: '✓ ఆమోదించబడింది',
+        riskTitle: '30-రోజుల రిస్క్',
+        vitalBp: 'రక్తపోటు (BP)',
+        vitalSugar: 'బ్లడ్ షుగర్',
+        vitalRefill: 'మందుల స్థితి',
+        shapTitle: 'ప్రధాన 3 SHAP రిస్క్ కారణాలు',
+        viewGuideline: 'ICMR మార్గదర్శి',
+        hideGuideline: 'దాచు',
+        guidelineHeader: 'ICMR / WHO ఆఫ్‌లైన్ ప్రోటోకాల్',
+        guidelineText: 'స్టేజ్-2 అధిక BP (≥160/100) + మధుమేహం: Telmisartan 40mg OD మరియు Metformin 500mg BD ప్రారంభించి 3వ రోజు ఇంటి పరీక్ష చేయండి.',
+        voiceTitle: 'వాయిస్-టు-ప్రిస్క్రిప్షన్',
+        voiceSub: 'Whisper-Tiny + BHASHINI తెలుగు · BioBERT NER',
+        speakBtn: 'తెలుగులో మాట్లాడండి',
+        recordingBtn: 'వింటోంది...',
+        micReady: 'Whisper-Tiny INT8 సిద్ధం (తెలుగు)',
+        micListening: 'తెలుగు వాయిస్ ఆఫ్‌లైన్‌లో రికార్డ్ అవుతోంది...',
+        micDone: 'BioBERT NER 3 అంశాలను గుర్తించింది',
+        regionalTranscriptLabel: 'BHASHINI తెలుగు వాయిస్ ట్రాన్స్‌క్రిప్ట్',
+        approveBtn: 'ఆమోదించి సంతకం చేయండి',
+        intakeTitle: 'ఆఫ్‌లైన్ రోగి నమోదు',
+        intakeSub: 'స్థానిక SQLite చరిత్రతో వ్యత్యాసాలను స్వయంచాలకంగా లెక్కిస్తుంది.',
+        scanCardBannerTitle: 'ABHA QR కార్డును స్కాన్ చేయండి',
+        scanCardBannerSub: 'ఆండ్రాయిడ్ కెమెరా ద్వారా తక్షణ శోధన',
+        fieldName: 'గ్రామస్థుని పేరు',
+        fieldAbha: '14-అంకెల ABHA ఐడి',
+        fieldAgeGender: 'వయస్సు & లింగం',
+        fieldVillage: 'గ్రామం',
+        fieldBp: 'BP (Sys / Dia)',
+        fieldSugar: 'షుగర్ (mg/dL)',
+        fieldSpo2: 'SpO2 (%)',
+        fieldOverdue: 'ఆలస్యమైన రోజులు',
+        liveRiskLabel: 'లైవ్ ONNX INT8 రిస్క్ స్కోర్',
+        addQueueBtn: 'SQLCipher లో సేవ్ చేసి వరుసలో చేర్చండి',
+        syncTitle: 'గోప్యత & CRDT డెల్టా సింక్',
+        syncSub: 'TLS 1.3 FHIR R4 సింక్ ముందు Presidio PII రక్షణ.',
+        runSyncBtn: 'CRDT డెల్టా సింక్ ప్రారంభించండి',
+        syncedSuccessBadge: '✓ FHIR క్లౌడ్‌కు సింక్ అయింది',
+        step1Title: '1. స్థానిక ఎడ్జ్ వాల్ట్',
+        step1Desc: 'Flutter + SQLCipher AES-256 ఎన్‌క్రిప్ట్ చేసిన SQLite నిల్వ.',
+        step2Title: '2. Presidio PII రక్షణ + SHA-256',
+        step2Desc: 'అప్‌లోడ్ చేసే ముందు పేరు మరియు ఫోన్ నంబర్లను తొలగిస్తుంది.',
+        step3Title: '3. HL7 FHIR R4 + TimescaleDB',
+        step3Desc: 'CRDT డెల్టా సింక్ Time-Aware LSTM వక్రరేఖలను అప్‌డేట్ చేస్తుంది.',
+        payloadPreviewLabel: 'FHIR R4 గోప్యతా డేటా',
+        scannerTitle: 'ABHA QR కెమెరా స్కానర్',
+        scannerLiveLabel: 'ఆండ్రాయిడ్ కెమెరా · ఆటో QR',
+        scannerSimLabel: 'సిమ్యులేటర్ మోడ్',
+        scannerFlip: 'మార్చు',
+        scannerUnavailable: 'కెమెరా అందుబాటులో లేదు. స్కాన్ అనుకరించడానికి క్రింద నొక్కండి.',
+        scannerSimulateBtn: 'ABHA QR స్కాన్ అనుకరించండి',
+        scannerLocked: 'ABHA QR ధృవీకరించబడింది',
+        scannerTapFlip: 'తిప్పడానికి నొక్కండి ↻',
+        scannerCachedHeader: 'సేవ్ చేసిన SQLite ABHA కార్డులు'
+      },
+      mr: {
+        appTagline: 'Flutter · SQLCipher AES-256',
+        frameModePhone: 'अँड्रॉइड फ्रेम',
+        frameModeFull: 'पूर्ण मोबाईल',
+        statusOffline: 'ऑफलाइन एज',
+        statusOnline: '5G CRDT सिंक',
+        roleDoctor: 'डॉ. रवी',
+        roleAsha: 'आशा कविता',
+        navTriage: 'ट्रायेज',
+        navIntake: 'तपासणी',
+        navSync: 'सिंक',
+        scanQrFab: 'ABHA स्कॅन',
+        campBadge: 'रामपुरा शिबिर · 100% ऑफलाइन',
+        heroTitle: 'पॉकेट क्लिनिकल मेमरी',
+        heroSub: 'ऑन-डिव्हाइस ONNX INT8 जोखीम ट्रायेज, SHAP कारणे आणि मराठी व्हॉइस प्रिस्क्रिप्शन.',
+        kpiQueue: 'रांग',
+        kpiHighRisk: 'उच्च जोखीम',
+        kpiPending: 'प्रलंबित सिंक',
+        queueHeader: 'प्राधान्य ट्रायेज रांग',
+        queueSub: 'XGBoost 30-दिवस जोखीम',
+        tapToConsult: 'तपासणी शीट उघडण्यासाठी टॅप करा →',
+        tierUrgent: 'तातडीचे',
+        tierModerate: 'मध्यम',
+        tierStabilizing: 'स्थिर',
+        signedOffBadge: '✓ मंजूर',
+        riskTitle: '30-दिवस जोखीम',
+        vitalBp: 'रक्तदाब (BP)',
+        vitalSugar: 'रक्तातील साखर',
+        vitalRefill: 'औषध स्थिती',
+        shapTitle: 'प्रमुख 3 SHAP जोखीम घटक',
+        viewGuideline: 'ICMR मार्गदर्शक',
+        hideGuideline: 'लपवा',
+        guidelineHeader: 'ICMR / WHO ऑफलाइन प्रोटोकॉल',
+        guidelineText: 'स्टेज-2 उच्च रक्तदाब (≥160/100) + मधुमेह: Telmisartan 40mg OD आणि Metformin 500mg BD सुरू करा, तिसऱ्या दिवशी घरी तपासणी करा.',
+        voiceTitle: 'व्हॉइस-टू-प्रिस्क्रिप्शन',
+        voiceSub: 'Whisper-Tiny + BHASHINI मराठी · BioBERT NER',
+        speakBtn: 'मराठीत बोला',
+        recordingBtn: 'ऐकत आहे...',
+        micReady: 'Whisper-Tiny INT8 तयार (मराठी)',
+        micListening: 'मराठी आवाज ऑफलाइन रेकॉर्ड होत आहे...',
+        micDone: 'BioBERT NER ने 3 घटक शोधले',
+        regionalTranscriptLabel: 'BHASHINI मराठी व्हॉइस मजकूर',
+        approveBtn: 'मंजूर करा आणि स्वाक्षरी करा',
+        intakeTitle: 'ऑफलाइन रुग्ण नोंदणी',
+        intakeSub: 'स्थानिक SQLite इतिहासाशी फरकांची आपोआप गणना करते.',
+        scanCardBannerTitle: 'ABHA QR कार्ड स्कॅन करा',
+        scanCardBannerSub: 'अँड्रॉइड कॅमेऱ्याद्वारे त्वरित ऑफलाइन शोध',
+        fieldName: 'ग्रामस्थाचे नाव',
+        fieldAbha: '14-अंकी ABHA आयडी',
+        fieldAgeGender: 'वय आणि लिंग',
+        fieldVillage: 'गाव / पाडा',
+        fieldBp: 'BP (Sys / Dia)',
+        fieldSugar: 'साखर (mg/dL)',
+        fieldSpo2: 'SpO2 (%)',
+        fieldOverdue: 'थकीत दिवस',
+        liveRiskLabel: 'थेट ONNX INT8 जोखीम गुण',
+        addQueueBtn: 'SQLCipher मध्ये जतन करा आणि रांगेत जोडा',
+        syncTitle: 'गोपनीयता आणि CRDT डेल्टा सिंक',
+        syncSub: 'TLS 1.3 FHIR R4 सिंक पूर्वी Presidio PII संरक्षण.',
+        runSyncBtn: 'CRDT डेल्टा सिंक चालवा',
+        syncedSuccessBadge: '✓ FHIR क्लाउडशी सिंक झाले',
+        step1Title: '1. स्थानिक एज व्हॉल्ट',
+        step1Desc: 'Flutter + SQLCipher AES-256 एन्क्रिप्टेड SQLite स्टोरेज.',
+        step2Title: '2. Presidio PII संरक्षण + SHA-256',
+        step2Desc: 'अपलोड करण्यापूर्वी डिव्हाइसवर नाव आणि फोन नंबर काढून टाकते.',
+        step3Title: '3. HL7 FHIR R4 + TimescaleDB',
+        step3Desc: 'CRDT डेल्टा सिंक Time-Aware LSTM आलेख अद्ययावत करते.',
+        payloadPreviewLabel: 'FHIR R4 गोपनीयता डेटा',
+        scannerTitle: 'ABHA QR कॅमेरा स्कॅनर',
+        scannerLiveLabel: 'अँड्रॉइड कॅमेरा · ऑटो QR',
+        scannerSimLabel: 'सिम्युलेटर मोड',
+        scannerFlip: 'बदला',
+        scannerUnavailable: 'कॅमेरा उपलब्ध नाही. स्कॅन करण्यासाठी खाली टॅप करा.',
+        scannerSimulateBtn: 'ABHA QR स्कॅन करा',
+        scannerLocked: 'ABHA QR पडताळणी पूर्ण',
+        scannerTapFlip: 'उलटण्यासाठी टॅप करा ↻',
+        scannerCachedHeader: 'जतन केलेले SQLite ABHA कार्ड'
+      },
+      bn: {
+        appTagline: 'Flutter · SQLCipher AES-256',
+        frameModePhone: 'অ্যান্ড্রয়েড ফ্রেম',
+        frameModeFull: 'পূর্ণ মোবাইল',
+        statusOffline: 'অফলাইন এজ',
+        statusOnline: '5G CRDT সিঙ্ক',
+        roleDoctor: 'ডাঃ রবি',
+        roleAsha: 'আশা কবিতা',
+        navTriage: 'ট্রায়াজ',
+        navIntake: 'পরীক্ষা',
+        navSync: 'সিঙ্ক',
+        scanQrFab: 'ABHA স্ক্যান',
+        campBadge: 'রামপুরা শিবির · ১০০% অফলাইন',
+        heroTitle: 'পকেট ক্লিনিকাল মেমরি',
+        heroSub: 'অন-ডিভাইস ONNX INT8 ঝুঁকি ট্রায়াজ, SHAP কারণ এবং বাংলা ভয়েস প্রেসক্রিপশন।',
+        kpiQueue: 'সারি',
+        kpiHighRisk: 'উচ্চ ঝুঁকি',
+        kpiPending: 'বকেয়া সিঙ্ক',
+        queueHeader: 'অগ্রাধিকার ট্রায়াজ সারি',
+        queueSub: 'XGBoost ৩০-দিনের ঝুঁকি',
+        tapToConsult: 'পরামর্শ শীট খুলতে ট্যাপ করুন →',
+        tierUrgent: 'জরুরি',
+        tierModerate: 'মাঝারি',
+        tierStabilizing: 'স্থিতিশীল',
+        signedOffBadge: '✓ অনুমোদিত',
+        riskTitle: '৩০-দিনের ঝুঁকি',
+        vitalBp: 'রক্তচাপ (BP)',
+        vitalSugar: 'ব্লাড সুগার',
+        vitalRefill: 'ওষুধের অবস্থা',
+        shapTitle: 'শীর্ষ ৩টি SHAP ঝুঁকির কারণ',
+        viewGuideline: 'ICMR নির্দেশিকা',
+        hideGuideline: 'লুকান',
+        guidelineHeader: 'ICMR / WHO অফলাইন প্রোটোকল',
+        guidelineText: 'স্টেজ-২ উচ্চ রক্তচাপ (≥160/100) + ডায়াবেটিস: Telmisartan 40mg OD এবং Metformin 500mg BD শুরু করুন, ৩য় দিনে বাড়িতে পরীক্ষা করুন।',
+        voiceTitle: 'ভয়েস-টু-প্রেসক্রিপশন',
+        voiceSub: 'Whisper-Tiny + BHASHINI বাংলা · BioBERT NER',
+        speakBtn: 'বাংলায় বলুন',
+        recordingBtn: 'শুনছে...',
+        micReady: 'Whisper-Tiny INT8 প্রস্তুত (বাংলা)',
+        micListening: 'বাংলায় অফলাইন ভয়েস রেকর্ড হচ্ছে...',
+        micDone: 'BioBERT NER ৩টি তথ্য শনাক্ত করেছে',
+        regionalTranscriptLabel: 'BHASHINI বাংলা ভয়েস ট্রান্সক্রিপ্ট',
+        approveBtn: 'অনুমোদন ও স্বাক্ষর করুন',
+        intakeTitle: 'অফলাইন রোগী নথিভুক্তি',
+        intakeSub: 'স্থানীয় SQLite ইতিহাসের সাথে পার্থক্য স্বয়ংক্রিয়ভাবে গণনা করে।',
+        scanCardBannerTitle: 'ABHA QR কার্ড স্ক্যান করুন',
+        scanCardBannerSub: 'অ্যান্ড্রয়েড ক্যামেরার মাধ্যমে তাৎক্ষণিক অনুসন্ধান',
+        fieldName: 'গ্রামবাসীর নাম',
+        fieldAbha: '১৪-সংখ্যার ABHA আইডি',
+        fieldAgeGender: 'বয়স ও লিঙ্গ',
+        fieldVillage: 'গ্রাম / পাড়া',
+        fieldBp: 'BP (Sys / Dia)',
+        fieldSugar: 'সুগার (mg/dL)',
+        fieldSpo2: 'SpO2 (%)',
+        fieldOverdue: 'বকেয়া দিন',
+        liveRiskLabel: 'লাইভ ONNX INT8 ঝুঁকি স্কোর',
+        addQueueBtn: 'SQLCipher-এ সংরক্ষণ করুন ও সারিতে যোগ করুন',
+        syncTitle: 'গোপনীয়তা ও CRDT ডেল্টা সিঙ্ক',
+        syncSub: 'TLS 1.3 FHIR R4 সিঙ্কের আগে Presidio PII সুরক্ষা।',
+        runSyncBtn: 'CRDT ডেল্টা সিঙ্ক চালান',
+        syncedSuccessBadge: '✓ FHIR ক্লাউডের সাথে সিঙ্ক হয়েছে',
+        step1Title: '১. স্থানীয় এজ ভল্ট',
+        step1Desc: 'Flutter + SQLCipher AES-256 এনক্রিপ্টেড SQLite স্টোরেজ।',
+        step2Title: '২. Presidio PII সুরক্ষা + SHA-256',
+        step2Desc: 'আপলোডের আগে ডিভাইসে নাম ও ফোন নম্বর সরিয়ে দেয়।',
+        step3Title: '৩. HL7 FHIR R4 + TimescaleDB',
+        step3Desc: 'CRDT ডেল্টা সিঙ্ক Time-Aware LSTM কার্ভ আপডেট করে।',
+        payloadPreviewLabel: 'FHIR R4 গোপনীয়তা পেলোড',
+        scannerTitle: 'ABHA QR ক্যামেরা স্ক্যানার',
+        scannerLiveLabel: 'অ্যান্ড্রয়েড ক্যামেরা · অটো QR',
+        scannerSimLabel: 'সিমুলেটর মোড',
+        scannerFlip: 'বদলান',
+        scannerUnavailable: 'ক্যামেরা উপলব্ধ নয়। স্ক্যান অনুকরণ করতে নিচে ট্যাপ করুন।',
+        scannerSimulateBtn: 'ABHA QR স্ক্যান অনুকরণ করুন',
+        scannerLocked: 'ABHA QR যাচাই সম্পন্ন',
+        scannerTapFlip: 'উল্টাতে ট্যাপ করুন ↻',
+        scannerCachedHeader: 'সংরক্ষিত SQLite ABHA কার্ড'
+      }
+    };
+
+    /* =======================================================================
+       4. MULTILINGUAL CLINICAL DATASET
+       ======================================================================= */
+    const INITIAL_PATIENTS = [
+      {
+        id: 'P001',
+        name: 'Ramesh Gowda',
+        abha: '91-4829-7731-0412',
+        meta: '58M · Rampura Camp · T2DM + HTN',
+        village: 'Rampura',
+        phone: '+91 98451 22104',
+        risk: 88,
+        bp: '168/102',
+        bpDelta: '+24 mmHg',
+        sugar: '248 mg/dL',
+        sugarDelta: '+75 mg/dL',
+        refill: '14d overdue',
+        complaint: 'Morning dizziness & blurred vision',
+        rxNote: 'Tab Telmisartan 40mg OD, Tab Metformin 500mg BD. Day-3 ASHA BP check.',
+        ner: [
+          { tag: 'MED', val: 'Telmisartan 40mg' },
+          { tag: 'MED', val: 'Metformin 500mg' },
+          { tag: 'FOLLOWUP', val: '3 Days' }
+        ],
+        shap: [
+          { label: 'Blood sugar up +75 mg/dL vs last camp', pct: 42 },
+          { label: '14 days overdue on medicine refill', pct: 34 },
+          { label: 'Systolic BP drift +24 mmHg', pct: 24 }
+        ],
+        signedOff: false,
+        i18n: {
+          kn: {
+            name: 'ರಮೇಶ್ ಗೌಡ',
+            meta: '58 ಪು · ರಾಂಪುರ ಶಿಬಿರ · ಮಧುಮೇಹ + BP',
+            village: 'ರಾಂಪುರ',
+            refill: '14 ದಿನ ಬಾಕಿ',
+            complaint: 'ಬೆಳಿಗ್ಗೆ ತಲೆತಿರುಗುವಿಕೆ ಮತ್ತು ಮಸುಕಾದ ದೃಷ್ಟಿ',
+            voiceDictation: 'ಟ್ಯಾಬ್ಲೆಟ್ ಟೆಲ್ಮিসಾರ್ಟನ್ 40mg ದಿನಕ್ಕೆ ಒಂದು ಬಾರಿ, ಮೆಟ್‌ಫಾರ್ಮಿನ್ 500mg ಬೆಳಿಗ್ಗೆ ರಾತ್ರಿ. 3ನೇ ದಿನ ಮನೆ ಭೇಟಿ.',
+            shap: ['ರಕ್ತದ ಸಕ್ಕರೆ +75 mg/dL ಏರಿಕೆ', 'ಮಾತ್ರೆ ಖಾಲಿಯಾಗಿ 14 ದಿನ ಬಾಕಿ', 'ಸಿಸ್ಟೊಲಿಕ್ BP +24 mmHg ಏರಿಕೆ']
+          },
+          hi: {
+            name: 'रमेश गौड़ा',
+            meta: '58 पु · रामपुरा शिविर · मधुमेह + उच्च BP',
+            village: 'रामपुरा',
+            refill: '14 दिन बकाया',
+            complaint: 'सुबह चक्कर आना और धुंधला दिखाई देना',
+            voiceDictation: 'टैबलेट टेल्मिसर्टन 40mg दिन में एक बार, मेटफॉर्मिन 500mg सुबह-शाम। तीसरे दिन घर पर बीपी जांच।',
+            shap: ['ब्लड शुगर में +75 mg/dL की बढ़ोतरी', 'दवा खत्म हुए 14 दिन बकाया', 'सिस्टोलिक BP में +24 mmHg वृद्धि']
+          },
+          ta: {
+            name: 'ரமேஷ் கவுடா',
+            meta: '58 ஆ · ராம்புரா முகாம் · சர்க்கரை + BP',
+            village: 'ராம்புரா',
+            refill: '14 நாட்கள் தாமதம்',
+            complaint: 'காலை தலைசுற்றல் மற்றும் மங்கலான பார்வை',
+            voiceDictation: 'மாத்திரை டெல்மிசார்டன் 40mg தினமும் ஒருமுறை, மெட்ஃபார்மின் 500mg இருவேளை. 3-வது நாள் வீட்டு BP பரிசோதனை.',
+            shap: ['இரத்த சர்க்கரை +75 mg/dL உயர்வு', 'மருந்து தீர்ந்து 14 நாட்கள் தாமதம்', 'சிஸ்டாலிக் BP +24 mmHg உயர்வு']
+          },
+          te: {
+            name: 'రమేష్ గౌడ',
+            meta: '58 పు · రాంపుర శిబిరం · షుగర్ + BP',
+            village: 'రాంపుర',
+            refill: '14 రోజులు ఆలస్యం',
+            complaint: 'ఉదయం తలతిరగడం మరియు మసక చూపు',
+            voiceDictation: 'టాబ్లెట్ టెల్మిసార్టన్ 40mg రోజుకు ఒకసారి, మెట్‌ఫార్మిన్ 500mg రెండు పూటలా. 3వ రోజు ఇంటి వద్ద BP పరీక్ష.',
+            shap: ['బ్లడ్ షుగర్ +75 mg/dL పెరుగుదల', 'మందులు అయిపోయి 14 రోజులు ఆలస్యం', 'సిస్టాలిక్ BP +24 mmHg పెరుగుదల']
+          },
+          mr: {
+            name: 'रमेश गौडा',
+            meta: '58 पु · रामपुरा शिबिर · मधुमेह + BP',
+            village: 'रामपुरा',
+            refill: '14 दिवस थकीत',
+            complaint: 'सकाळी चक्कर येणे आणि धूसर दिसणे',
+            voiceDictation: 'गोळी टेल्मिसार्टन 40mg दिवसातून एकदा, मेटफॉर्मिन 500mg सकाळ-संध्याकाळ. तिसऱ्या दिवशी घरी बीपी तपासणी.',
+            shap: ['रक्तातील साखर +75 mg/dL ने वाढली', 'औषध संपून 14 दिवस थकीत', 'सिस्टोलिक BP +24 mmHg ने वाढला']
+          },
+          bn: {
+            name: 'রমেশ গৌড়া',
+            meta: '৫৮ পু · রামপুরা শিবির · ডায়াবেটিস + BP',
+            village: 'রামপুরা',
+            refill: '১৪ দিন বকেয়া',
+            complaint: 'সকালে মাথা ঘোরা ও ঝাপসা দৃষ্টি',
+            voiceDictation: 'ট্যাবলেট টেলমিসার্টান 40mg দিনে একবার, মেটফর্মিন 500mg দিনে দুবার। ৩য় দিনে বাড়িতে বিপি পরীক্ষা।',
+            shap: ['ব্লাড সুগার +75 mg/dL বেড়েছে', 'ওষুধ শেষ হয়ে ১৪ দিন বকেয়া', 'সিস্টোলিক BP +24 mmHg বৃদ্ধি']
+          }
+        }
+      },
+      {
+        id: 'P002',
+        name: 'Lakshmi Devi',
+        abha: '91-3302-8814-6629',
+        meta: '64F · Soraba Hamlet · Hypertension',
+        village: 'Soraba',
+        phone: '+91 94482 11908',
+        risk: 74,
+        bp: '158/96',
+        bpDelta: '+16 mmHg',
+        sugar: '142 mg/dL',
+        sugarDelta: '+12 mg/dL',
+        refill: '9d overdue',
+        complaint: 'Mild ankle swelling & fatigue',
+        rxNote: 'Tab Amlodipine 5mg OD, low-salt diet counseling. Recheck BP in 3 days.',
+        ner: [
+          { tag: 'MED', val: 'Amlodipine 5mg' },
+          { tag: 'DIET', val: 'Low-Salt' },
+          { tag: 'FOLLOWUP', val: '3 Days' }
+        ],
+        shap: [
+          { label: '9 days overdue on antihypertensive', pct: 46 },
+          { label: 'Sustained systolic BP rise (+16 mmHg)', pct: 34 },
+          { label: 'Pedal edema logged in symptom check', pct: 20 }
+        ],
+        signedOff: false,
+        i18n: {
+          kn: {
+            name: 'ಲಕ್ಷ್ಮೀ ದೇವಿ',
+            meta: '64 ಮ · ಸೊರಬ ಹಳ್ಳಿ · ಅಧಿಕ ರಕ್ತದೊತ್ತಡ',
+            village: 'ಸೊರಬ',
+            refill: '9 ದಿನ ಬಾಕಿ',
+            complaint: 'ಕಾಲಿನ ಊತ ಮತ್ತು ಆಯಾಸ',
+            voiceDictation: 'ಟ್ಯಾಬ್ಲೆಟ್ ಅಮ್ಲೋಡಿಪೈನ್ 5mg ದಿನಕ್ಕೆ ಒಂದು ಬಾರಿ, ಉಪ್ಪು ಕಡಿಮೆ ಸೇವಿಸಿ. 3 ದಿನಗಳಲ್ಲಿ BP ಮರುಪರೀಕ್ಷೆ.',
+            shap: ['ರಕ್ತದೊತ್ತಡ ಮಾತ್ರೆ 9 ದಿನ ಬಾಕಿ', 'ಸಿಸ್ಟೊಲಿಕ್ BP +16 mmHg ನಿರಂತರ ಏರಿಕೆ', 'ಪಾದದ ಊತ ದಾಖಲಾಗಿದೆ']
+          },
+          hi: {
+            name: 'लक्ष्मी देवी',
+            meta: '64 म · सोरबा गांव · उच्च रक्तचाप',
+            village: 'सोरबा',
+            refill: '9 दिन बकाया',
+            complaint: 'टखनों में हल्की सूजन और थकान',
+            voiceDictation: 'टैबलेट एम्लोडिपाइन 5mg रोज एक बार, कम नमक का आहार। 3 दिन में बीपी की दोबारा जांच।',
+            shap: ['बीपी की दवा 9 दिन से बकाया', 'सिस्टोलिक बीपी में +16 mmHg की वृद्धि', 'पैरों में सूजन दर्ज की गई']
+          },
+          ta: {
+            name: 'லட்சுமி தேவி',
+            meta: '64 பெ · சொரபா கிராமம் · உயர் BP',
+            village: 'சொரபா',
+            refill: '9 நாட்கள் தாமதம்',
+            complaint: 'கணுக்கால் வீக்கம் மற்றும் சோர்வு',
+            voiceDictation: 'மாத்திரை அம்லோடிபைன் 5mg தினமும் ஒருமுறை, குறைந்த உப்பு உணவு. 3 நாட்களில் BP மறுபரிசோதனை.',
+            shap: ['BP மாத்திரை 9 நாட்கள் தாமதம்', 'சிஸ்டாலிக் BP +16 mmHg உயர்வு', 'கால் வீக்கம் பதிவாகியுள்ளது']
+          },
+          te: {
+            name: 'లక్ష్మీ దేవి',
+            meta: '64 మ · సొరబ గ్రామం · అధిక రక్తపోటు',
+            village: 'సొరబ',
+            refill: '9 రోజులు ఆలస్యం',
+            complaint: 'కాళ్ల వాపు మరియు అలసట',
+            voiceDictation: 'టాబ్లెట్ అమ్లోడిపైన్ 5mg రోజుకు ఒకసారి, తక్కువ ఉప్పు ఆహారం. 3 రోజుల్లో మళ్లీ BP పరీక్ష.',
+            shap: ['BP మందులు 9 రోజులు ఆలస్యం', 'సిస్టాలిక్ BP +16 mmHg పెరుగుదల', 'కాళ్ల వాపు నమోదైంది']
+          },
+          mr: {
+            name: 'लक्ष्मी देवी',
+            meta: '64 म · सोरबा गाव · उच्च रक्तदाब',
+            village: 'सोरबा',
+            refill: '9 दिवस थकीत',
+            complaint: 'घोट्यांवर सूज आणि थकवा',
+            voiceDictation: 'गोळी अम्लोडिपाइन 5mg दिवसातून एकदा, कमी मीठ आहार. 3 दिवसांत पुन्हा बीपी तपासणी.',
+            shap: ['बीपीचे औषध 9 दिवस थकीत', 'सिस्टोलिक बीपी +16 mmHg ने वाढला', 'पायावर सूज नोंदवली आहे']
+          },
+          bn: {
+            name: 'লক্ষ্মী দেবী',
+            meta: '৬৪ ম · সোরাবা গ্রাম · উচ্চ রক্তচাপ',
+            village: 'সোরাবা',
+            refill: '৯ দিন বকেয়া',
+            complaint: 'গোড়ালিতে সামান্য ফোলাভাব ও ক্লান্তি',
+            voiceDictation: 'ট্যাবলেট অ্যামলোডিপাইন 5mg দিনে একবার, কম লবণযুক্ত খাবার। ৩ দিনে আবার বিপি পরীক্ষা।',
+            shap: ['বিপির ওষুধ ৯ দিন বকেয়া', 'সিস্টোলিক বিপি +16 mmHg বেড়েছে', 'পায়ে ফোলাভাব নথিভুক্ত হয়েছে']
+          }
+        }
+      },
+      {
+        id: 'P003',
+        name: 'Suresh Naik',
+        abha: '91-7190-4412-9083',
+        meta: '49M · Hosanagara · Type-2 Diabetes',
+        village: 'Hosanagara',
+        phone: '+91 97412 55319',
+        risk: 32,
+        bp: '126/80',
+        bpDelta: '-4 mmHg',
+        sugar: '134 mg/dL',
+        sugarDelta: '-18 mg/dL',
+        refill: 'On track',
+        complaint: 'Routine monthly refill check',
+        rxNote: 'Continue Metformin 500mg OD. Routine follow-up in 30 days.',
+        ner: [
+          { tag: 'MED', val: 'Metformin 500mg' },
+          { tag: 'FOLLOWUP', val: '30 Days' }
+        ],
+        shap: [
+          { label: 'Fasting sugar improved -18 mg/dL', pct: 48 },
+          { label: '100% tablet strip adherence', pct: 32 },
+          { label: 'Blood pressure within normal target', pct: 20 }
+        ],
+        signedOff: true,
+        i18n: {
+          kn: {
+            name: 'ಸುರೇಶ್ ನಾಯ್ಕ್',
+            meta: '49 ಪು · ಹೊಸನಗರ · ಮಧುಮೇಹ',
+            village: 'ಹೊಸನಗರ',
+            refill: 'ಸರಿಯಾಗಿದೆ',
+            complaint: 'ಮಾಸಿಕ ಮಾತ್ರೆ ತಪಾಸಣೆ',
+            voiceDictation: 'ಮೆಟ್‌ಫಾರ್ಮಿನ್ 500mg ಮುಂದುವರಿಸಿ. 30 ದಿನಗಳಲ್ಲಿ ಸಾಮಾನ್ಯ ತಪಾಸಣೆ.',
+            shap: ['ಸಕ್ಕರೆ ಪ್ರಮಾಣ -18 mg/dL ಸುಧಾರಿಸಿದೆ', '100% ಮಾತ್ರೆ ನಿಯಮಿತ ಸೇವನೆ', 'ರಕ್ತದೊತ್ತಡ ಸಾಮಾನ್ಯವಾಗಿದೆ']
+          },
+          hi: {
+            name: 'सुरेश नाइक',
+            meta: '49 पु · होसनगर · टाइप-2 मधुमेह',
+            village: 'होसनगर',
+            refill: 'नियमित',
+            complaint: 'मासिक दवा रिफिल जांच',
+            voiceDictation: 'मेटफॉर्मिन 500mg जारी रखें। 30 दिनों में नियमित फॉलो-अप।',
+            shap: ['शुगर स्तर -18 mg/dL सुधरा है', '100% दवा का नियमित पालन', 'रक्तचाप सामान्य सीमा में है']
+          },
+          ta: {
+            name: 'சுரேஷ் நாயக்',
+            meta: '49 ஆ · ஒசநகர் · சர்க்கரை நோய்',
+            village: 'ஒசநகர்',
+            refill: 'சரியாக உள்ளது',
+            complaint: 'மாதாந்திர மருந்து பரிசோதனை',
+            voiceDictation: 'மெட்ஃபார்மின் 500mg தொடரவும். 30 நாட்களில் வழக்கமான பரிசோதனை.',
+            shap: ['சர்க்கரை அளவு -18 mg/dL குறைந்துள்ளது', '100% மாத்திரை ஒழுங்கு', 'இரத்த அழுத்தம் சீராக உள்ளது']
+          },
+          te: {
+            name: 'సురేష్ నాయక్',
+            meta: '49 పు · కొత్తనగర్ · మధుమేహం',
+            village: 'కొత్తనగర్',
+            refill: 'క్రమంగా ఉంది',
+            complaint: 'నెలవారీ మందుల తనిఖీ',
+            voiceDictation: 'మెట్‌ఫార్మిన్ 500mg కొనసాగించండి. 30 రోజుల్లో సాధారణ తనిఖీ.',
+            shap: ['షుగర్ స్థాయి -18 mg/dL మెరుగుపడింది', '100% మందుల వాడకం', 'రక్తపోటు సాధారణంగా ఉంది']
+          },
+          mr: {
+            name: 'सुरेश नाईक',
+            meta: '49 पु · होसनगर · मधुमेह',
+            village: 'होसनगर',
+            refill: 'नियमित',
+            complaint: 'मासिक औषध तपासणी',
+            voiceDictation: 'मेटफॉर्मिन 500mg सुरू ठेवा. 30 दिवसांत नियमित तपासणी.',
+            shap: ['साखर पातळी -18 mg/dL ने सुधारली', '100% औषध नियमितता', 'रक्तदाब सामान्य आहे']
+          },
+          bn: {
+            name: 'সুরেশ নায়েক',
+            meta: '৪৯ পু · হোসনগর · ডায়াবেটিস',
+            village: 'হোসনগর',
+            refill: 'নিয়মিত',
+            complaint: 'মাসিক ওষুধ পরীক্ষার রুটিন',
+            voiceDictation: 'মেটফর্মিন 500mg চালিয়ে যান। ৩০ দিন পর নিয়মিত ফলো-আপ।',
+            shap: ['সুগার মাত্রা -18 mg/dL কমেছে', '১০০% ওষুধ সেবন নিয়ম', 'রক্তচাপ স্বাভাবিক রয়েছে']
+          }
+        }
+      }
+    ];
+
+    /* =======================================================================
+       5. SINGLE COMPACT GLOBE LANGUAGE ICON BUTTON + 7-LANGUAGE POPOVER
+       ======================================================================= */
+    function SingleLanguageIconSwitcher({ lang, onSelectLang }) {
+      const [open, setOpen] = useState(false);
+      const containerRef = useRef(null);
+      const activeLangObj = REGIONAL_LANGUAGES.find(l => l.code === lang) || REGIONAL_LANGUAGES[0];
+
+      useEffect(() => {
+        function handleClickOutside(e) {
+          if (containerRef.current && !containerRef.current.contains(e.target)) {
+            setOpen(false);
+          }
+        }
+        if (open) {
+          document.addEventListener('mousedown', handleClickOutside);
+        }
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+      }, [open]);
+
+      return (
+        <div ref={containerRef} className="relative inline-flex items-center">
+          <button
+            type="button"
+            onClick={() => setOpen(prev => !prev)}
+            aria-label="Select Regional Language"
+            aria-expanded={open}
+            title={`${activeLangObj.native} (${activeLangObj.english})`}
+            className={`btn-tap h-9 px-3 rounded-full border inline-flex items-center justify-center gap-1.5 transition ${
+              open
+                ? 'bg-[#FF6B00] border-[#FF6B00] text-white shadow-sm'
+                : 'bg-[#FFF3E6] dark:bg-slate-800 border-[#FFC894] dark:border-slate-700 text-[#18181B] dark:text-white hover:border-[#FF6B00]'
+            }`}
+          >
+            <Icon
+              name="globe"
+              className={`w-3.5 h-3.5 ${open ? 'text-white' : 'text-[#FF6B00]'}`}
+            />
+            <span className="text-[11px] font-extrabold leading-none tracking-tight">
+              {activeLangObj.glyph}
+            </span>
+          </button>
+
+          {open && (
+            <div className="popover-animate absolute right-0 top-full mt-2 w-60 rounded-3xl bg-white dark:bg-[#131A42] border border-[#E4E4E7] dark:border-indigo-900/60 shadow-2xl p-2 z-50">
+              <div className="px-3 py-1.5 border-b border-[#F4F4F5] dark:border-indigo-900/50 flex items-center justify-between">
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#71717A] dark:text-slate-400">
+                  BHASHINI · 7 Languages
+                </span>
+                <span className="text-[10px] font-mono font-bold text-[#FF6B00]">INT8</span>
+              </div>
+
+              <div className="mt-1 space-y-0.5 max-h-64 overflow-y-auto mobile-scroll">
+                {REGIONAL_LANGUAGES.map(item => {
+                  const isSelected = lang === item.code;
+                  return (
+                    <button
+                      key={item.code}
+                      type="button"
+                      onClick={() => {
+                        onSelectLang(item.code);
+                        setOpen(false);
+                      }}
+                      className={`w-full px-2.5 py-2 rounded-2xl flex items-center justify-between text-left transition ${
+                        isSelected
+                          ? 'bg-[#FF6B00] text-white'
+                          : 'hover:bg-[#FFF3E6] dark:hover:bg-indigo-950/70 text-[#18181B] dark:text-slate-200'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span
+                          className={`w-7 h-7 rounded-xl inline-flex items-center justify-center text-xs font-extrabold shrink-0 leading-none ${
+                            isSelected
+                              ? 'bg-white/20 text-white'
+                              : 'bg-[#F4F4F5] dark:bg-slate-900 text-[#FF6B00]'
+                          }`}
+                        >
+                          {item.glyph}
+                        </span>
+                        <div className="min-w-0">
+                          <div className="text-xs font-extrabold leading-tight truncate">
+                            {item.native}
+                          </div>
+                          <div
+                            className={`text-[10px] leading-tight mt-0.5 ${
+                              isSelected ? 'text-white/85' : 'text-[#71717A] dark:text-slate-400'
+                            }`}
+                          >
+                            {item.english} · {item.packSize}
+                          </div>
+                        </div>
+                      </div>
+
+                      {isSelected && (
+                        <Icon name="check" className="w-3.5 h-3.5 text-white shrink-0" />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    /* =======================================================================
+       6. MOBILE IN-APP ABHA QR CAMERA SCANNER SHEET
+       ======================================================================= */
+    function AbhaCameraScannerSheet({
+      isOpen,
+      isDark,
+      t,
+      sortedPatients,
+      getLocalizedPatient,
+      getRiskPillClasses,
+      onClose,
+      onDecodedQr,
+      onSelectCachedPatient
+    }) {
+      const videoRef = useRef(null);
+      const canvasRef = useRef(null);
+      const streamRef = useRef(null);
+      const scanRafRef = useRef(null);
+
+      const [cameraActive, setCameraActive] = useState(false);
+      const [cameraError, setCameraError] = useState('');
+      const [facingMode, setFacingMode] = useState('environment');
+      const [cardFlipped, setCardFlipped] = useState(false);
+      const [qrLockedText, setQrLockedText] = useState('');
+
+      const stopCameraStream = useCallback(() => {
+        if (scanRafRef.current) {
+          cancelAnimationFrame(scanRafRef.current);
+          scanRafRef.current = null;
+        }
+        if (streamRef.current) {
+          streamRef.current.getTracks().forEach(track => {
+            try {
+              track.stop();
+            } catch (e) {}
+          });
+          streamRef.current = null;
+        }
+        if (videoRef.current) {
+          videoRef.current.srcObject = null;
+        }
+        setCameraActive(false);
+      }, []);
+
+      const handleDetectedPayload = useCallback(
+        rawValue => {
+          if (!rawValue) return;
+          setQrLockedText(rawValue);
+          setTimeout(() => {
+            stopCameraStream();
+            onDecodedQr(rawValue);
+          }, 550);
+        },
+        [stopCameraStream, onDecodedQr]
+      );
+
+      useEffect(() => {
+        if (!isOpen) {
+          stopCameraStream();
+          setQrLockedText('');
+          setCardFlipped(false);
+          return;
+        }
+
+        let cancelled = false;
+
+        async function startCamera() {
+          setCameraError('');
+          setQrLockedText('');
+
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            setCameraError(t.scannerUnavailable);
+            return;
+          }
+
+          try {
+            const mediaStream = await navigator.mediaDevices.getUserMedia({
+              video: { facingMode },
+              audio: false
+            });
+
+            if (cancelled) {
+              mediaStream.getTracks().forEach(tr => tr.stop());
+              return;
+            }
+
+            streamRef.current = mediaStream;
+            if (videoRef.current) {
+              videoRef.current.srcObject = mediaStream;
+              await videoRef.current.play();
+            }
+            setCameraActive(true);
+
+            const hasBarcodeDetector = 'BarcodeDetector' in window;
+            const detector = hasBarcodeDetector
+              ? new window.BarcodeDetector({ formats: ['qr_code'] })
+              : null;
+
+            const scanLoop = async () => {
+              if (cancelled || !videoRef.current || !streamRef.current) return;
+              if (videoRef.current.readyState >= 2) {
+                if (detector) {
+                  try {
+                    const codes = await detector.detect(videoRef.current);
+                    if (codes && codes.length > 0 && codes[0].rawValue) {
+                      handleDetectedPayload(codes[0].rawValue);
+                      return;
+                    }
+                  } catch (err) {}
+                } else if (window.jsQR && canvasRef.current) {
+                  try {
+                    const v = videoRef.current;
+                    const c = canvasRef.current;
+                    c.width = v.videoWidth || 320;
+                    c.height = v.videoHeight || 240;
+                    const ctx = c.getContext('2d', { willReadFrequently: true });
+                    ctx.drawImage(v, 0, 0, c.width, c.height);
+                    const imgData = ctx.getImageData(0, 0, c.width, c.height);
+                    const qr = window.jsQR(imgData.data, c.width, c.height);
+                    if (qr && qr.data) {
+                      handleDetectedPayload(qr.data);
+                      return;
+                    }
+                  } catch (err) {}
+                }
+              }
+              scanRafRef.current = requestAnimationFrame(scanLoop);
+            };
+            scanRafRef.current = requestAnimationFrame(scanLoop);
+          } catch (err) {
+            if (!cancelled) {
+              setCameraActive(false);
+              setCameraError(t.scannerUnavailable);
+            }
+          }
+        }
+
+        startCamera();
+
+        return () => {
+          cancelled = true;
+          stopCameraStream();
+        };
+      }, [isOpen, facingMode, stopCameraStream, handleDetectedPayload, t.scannerUnavailable]);
+
+      if (!isOpen) return null;
+
+      return (
+        <div className="absolute inset-0 z-50 bg-black/70 backdrop-blur-xs flex flex-col justify-end">
+          <canvas ref={canvasRef} className="hidden" />
+          <div className="bottom-sheet-enter bg-white dark:bg-[#131A42] rounded-t-[32px] max-h-[90%] flex flex-col border-t border-[#E4E4E7] dark:border-indigo-900/60 shadow-2xl overflow-hidden">
+            {/* Drag Handle */}
+            <div className="pt-2.5 pb-1 flex justify-center shrink-0">
+              <span className="w-10 h-1 rounded-full bg-zinc-300 dark:bg-slate-600" />
+            </div>
+
+            {/* Header */}
+            <div className="px-5 py-3 flex items-center justify-between gap-2 border-b border-[#E4E4E7] dark:border-indigo-900/50 shrink-0">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="w-8 h-8 rounded-xl bg-[#FFF3E6] dark:bg-orange-950/60 text-[#FF6B00] inline-flex items-center justify-center shrink-0">
+                  <Icon name="camera" className="w-4 h-4" />
+                </span>
+                <span className="text-sm font-extrabold text-[#18181B] dark:text-white truncate">
+                  {t.scannerTitle}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-1.5 shrink-0">
+                {cameraActive && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setFacingMode(prev => (prev === 'environment' ? 'user' : 'environment'))
+                    }
+                    className="h-8 px-2.5 rounded-xl bg-[#F4F4F5] dark:bg-slate-800 text-xs font-bold text-[#18181B] dark:text-white inline-flex items-center gap-1"
+                  >
+                    <Icon name="refresh-cw" className="w-3 h-3 text-[#FF6B00]" />
+                    <span>{t.scannerFlip}</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  aria-label="Close scanner"
+                  onClick={() => {
+                    stopCameraStream();
+                    onClose();
+                  }}
+                  className="w-8 h-8 rounded-full bg-[#F4F4F5] dark:bg-slate-800 text-[#52525B] dark:text-slate-300 inline-flex items-center justify-center"
+                >
+                  <Icon name="x" className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* Scrollable Body */}
+            <div className="p-5 space-y-4 overflow-y-auto mobile-scroll">
+              {/* Live Camera Viewfinder */}
+              <div className="relative w-full h-48 rounded-3xl bg-[#18181B] overflow-hidden border-2 border-[#FF6B00]/65 flex items-center justify-center">
+                <video
+                  ref={videoRef}
+                  playsInline
+                  muted
+                  autoPlay
+                  className={`w-full h-full object-cover transition-opacity duration-300 ${
+                    cameraActive ? 'opacity-100' : 'opacity-0'
+                  }`}
+                />
+
+                <div className="absolute inset-4 pointer-events-none">
+                  <span className="absolute top-0 left-0 w-6 h-6 border-t-4 border-l-4 border-[#FF6B00] rounded-tl-xl" />
+                  <span className="absolute top-0 right-0 w-6 h-6 border-t-4 border-r-4 border-[#FF6B00] rounded-tr-xl" />
+                  <span className="absolute bottom-0 left-0 w-6 h-6 border-b-4 border-l-4 border-[#FF6B00] rounded-bl-xl" />
+                  <span className="absolute bottom-0 right-0 w-6 h-6 border-b-4 border-r-4 border-[#FF6B00] rounded-br-xl" />
+                  <div className="qr-laser absolute left-2 right-2 h-0.5 bg-[#FF6B00]" />
+                </div>
+
+                <div className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-black/75 text-white text-[9px] font-mono font-bold inline-flex items-center gap-1.5">
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                      cameraActive ? 'bg-emerald-400 animate-ping' : 'bg-amber-400'
+                    }`}
+                  />
+                  <span className="leading-none">
+                    {cameraActive ? t.scannerLiveLabel : t.scannerSimLabel}
+                  </span>
+                </div>
+
+                {qrLockedText && (
+                  <div className="absolute inset-0 bg-emerald-600/95 flex flex-col items-center justify-center p-4 text-center text-white space-y-1.5">
+                    <div className="w-10 h-10 rounded-full bg-white text-emerald-600 inline-flex items-center justify-center shadow-md">
+                      <Icon name="check" className="w-5 h-5" strokeWidth={2.5} />
+                    </div>
+                    <div className="text-xs font-extrabold">{t.scannerLocked}</div>
+                    <div className="text-[10px] font-mono opacity-90 truncate max-w-full px-3">
+                      {qrLockedText}
+                    </div>
+                  </div>
+                )}
+
+                {!cameraActive && !qrLockedText && (
+                  <div className="absolute inset-0 flex flex-col items-center justify-center p-4 text-center bg-[#18181B]/95 text-white space-y-2.5">
+                    <Icon name="camera-off" className="w-6 h-6 text-[#FF6B00]" />
+                    <div className="text-[11px] font-semibold leading-snug max-w-[260px]">
+                      {cameraError || t.scannerUnavailable}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleDetectedPayload(
+                          JSON.stringify({
+                            hidn: '91-8420-6193-2048',
+                            name: 'Anitha Hegde',
+                            age: 52,
+                            gender: 'Female',
+                            village: 'Thirthahalli'
+                          })
+                        )
+                      }
+                      className="btn-tap btn-orange-fab h-9 px-4 rounded-full text-xs font-extrabold text-white inline-flex items-center justify-center gap-1.5"
+                    >
+                      <Icon name="qr-code" className="w-3.5 h-3.5" />
+                      <span>{t.scannerSimulateBtn}</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {/* 3D-Flipping Sample ABHA Health Card */}
+              <div className="perspective-1000">
+                <div
+                  onClick={() => setCardFlipped(prev => !prev)}
+                  className={`preserve-3d relative w-full h-32 cursor-pointer ${
+                    cardFlipped ? 'is-flipped' : ''
+                  }`}
+                >
+                  <div
+                    className="backface-hidden absolute inset-0 rounded-3xl p-4 text-white flex flex-col justify-between shadow-sm"
+                    style={{
+                      background: isDark
+                        ? 'linear-gradient(135deg, #19138D 0%, #324CEF 100%)'
+                        : 'linear-gradient(135deg, #FF7B1C 0%, #FF6B00 100%)'
+                    }}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-[9px] font-extrabold uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-full">
+                        Ayushman Bharat · ABHA
+                      </span>
+                      <span className="text-[9px] font-mono">{t.scannerTapFlip}</span>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="text-sm font-extrabold truncate">
+                          {getLocalizedPatient(sortedPatients[0]).name}
+                        </div>
+                        <div className="text-[11px] font-mono text-white/90 mt-0.5">
+                          91-4829-7731-0412
+                        </div>
+                        <div className="text-[10px] text-white/85 truncate mt-0.5">
+                          {getLocalizedPatient(sortedPatients[0]).meta}
+                        </div>
+                      </div>
+                      <div className="w-10 h-10 rounded-xl bg-white inline-flex items-center justify-center shrink-0">
+                        <Icon name="qr-code" className="w-6 h-6 text-[#18181B]" />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="backface-hidden rotate-y-180 absolute inset-0 rounded-3xl bg-[#18181B] dark:bg-slate-950 p-4 text-white flex flex-col justify-between">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[9px] font-mono text-[#FF6B00] font-bold">
+                        SQLCIPHER AES-256 VAULT
+                      </span>
+                      <span className="text-[10px] text-zinc-400">↺</span>
+                    </div>
+                    <div className="space-y-1 text-[11px] font-mono">
+                      <div>Prior BP: 140/88 → Today: 168/102 (+24)</div>
+                      <div>Prior Sugar: 173 → Today: 248 (+75 mg/dL)</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Cached Villager Presets */}
+              <div className="space-y-2">
+                <div className="text-[11px] font-extrabold text-[#71717A] dark:text-slate-400 uppercase tracking-wider">
+                  {t.scannerCachedHeader}
+                </div>
+                <div className="space-y-2">
+                  {sortedPatients.map(p => {
+                    const locP = getLocalizedPatient(p);
+                    return (
+                      <button
+                        key={p.id}
+                        type="button"
+                        onClick={() => {
+                          stopCameraStream();
+                          onSelectCachedPatient(p);
+                        }}
+                        className="w-full p-3 rounded-2xl border border-[#E4E4E7] dark:border-indigo-900/50 hover:border-[#FF6B00] flex items-center justify-between gap-2 text-left transition"
+                      >
+                        <div className="min-w-0">
+                          <div className="text-xs font-extrabold text-[#18181B] dark:text-white truncate">
+                            {locP.name}
+                          </div>
+                          <div className="text-[10px] font-mono text-[#71717A] dark:text-slate-400">
+                            {p.abha}
+                          </div>
+                        </div>
+                        <span
+                          className={`h-6 px-2.5 rounded-full border font-mono text-[11px] font-extrabold inline-flex items-center justify-center shrink-0 tabular-nums ${getRiskPillClasses(
+                            p.risk
+                          )}`}
+                        >
+                          {p.risk}%
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    /* =======================================================================
+       7. MAIN ANDROID MOBILE FIELD APP COMPONENT
+       ======================================================================= */
+    function App() {
+      const [isDark, setIsDark] = useState(false);
+      const [lang, setLang] = useState('en');
+      const [phoneFrameMode, setPhoneFrameMode] = useState(true);
+      const [role, setRole] = useState('doctor');
+      const [activeTab, setActiveTab] = useState('triage');
+      const [isSynced, setIsSynced] = useState(false);
+      const [isSyncing, setIsSyncing] = useState(false);
+
+      const [patients, setPatients] = useState(INITIAL_PATIENTS);
+      const [selectedId, setSelectedId] = useState('P001');
+      const [consultSheetOpen, setConsultSheetOpen] = useState(false);
+      const [guidelineOpen, setGuidelineOpen] = useState(false);
+      const [qrScannerOpen, setQrScannerOpen] = useState(false);
+
+      const [voiceState, setVoiceState] = useState('idle');
+      const [rxNoteDraft, setRxNoteDraft] = useState(INITIAL_PATIENTS[0].rxNote);
+      const [regionalDictationText, setRegionalDictationText] = useState('');
+
+      // Offline Intake form state
+      const [newName, setNewName] = useState('Meenakshi Bai');
+      const [newAbha, setNewAbha] = useState('91-5518-2904-1187');
+      const [newAgeGender, setNewAgeGender] = useState('56F');
+      const [newVillage, setNewVillage] = useState('Anavatti');
+      const [newSys, setNewSys] = useState(162);
+      const [newDia, setNewDia] = useState(98);
+      const [newSugar, setNewSugar] = useState(218);
+      const [newSpo2, setNewSpo2] = useState(96);
+      const [newOverdue, setNewOverdue] = useState(10);
+
+      const [toastMsg, setToastMsg] = useState(null);
+
+      const t = UI_TRANSLATIONS[lang] || UI_TRANSLATIONS.en;
+      const activeLangObj = REGIONAL_LANGUAGES.find(l => l.code === lang) || REGIONAL_LANGUAGES[0];
+
+      useEffect(() => {
+        if (isDark) {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      }, [isDark]);
+
+      const sortedPatients = [...patients].sort((a, b) => b.risk - a.risk);
+      const rawCurrentPatient = sortedPatients.find(p => p.id === selectedId) || sortedPatients[0];
+
+      const getLocalizedPatient = useCallback(
+        p => {
+          if (lang === 'en' || !p.i18n || !p.i18n[lang]) {
+            return {
+              ...p,
+              voiceDictation: p.rxNote
+            };
+          }
+          const loc = p.i18n[lang];
+          return {
+            ...p,
+            name: loc.name || p.name,
+            meta: loc.meta || p.meta,
+            village: loc.village || p.village,
+            refill: loc.refill || p.refill,
+            complaint: loc.complaint || p.complaint,
+            voiceDictation: loc.voiceDictation || p.rxNote,
+            shap: p.shap.map((s, idx) => ({
+              ...s,
+              label: (loc.shap && loc.shap[idx]) || s.label
+            }))
+          };
+        },
+        [lang]
+      );
+
+      const currentPatient = getLocalizedPatient(rawCurrentPatient);
+
+      useEffect(() => {
+        setRxNoteDraft(rawCurrentPatient.rxNote);
+        setRegionalDictationText(
+          rawCurrentPatient.i18n && rawCurrentPatient.i18n[lang]
+            ? rawCurrentPatient.i18n[lang].voiceDictation
+            : rawCurrentPatient.rxNote
+        );
+        setVoiceState('idle');
+      }, [selectedId, lang, rawCurrentPatient]);
+
+      const showMobileToast = useCallback((title, sub) => {
+        setToastMsg({ title, sub });
+        setTimeout(() => {
+          setToastMsg(null);
+        }, 2800);
+      }, []);
+
+      const getRiskPillClasses = score => {
+        if (score >= 70) {
+          return 'bg-[#FF6B00] text-white border-[#FF6B00]';
+        }
+        if (score >= 40) {
+          return 'bg-[#FFF3E6] text-[#E05D00] border-[#FFC894] dark:bg-orange-950/60 dark:text-orange-300 dark:border-orange-800';
+        }
+        return 'bg-[#F4F4F5] text-[#52525B] border-[#E4E4E7] dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700';
+      };
+
+      const getTierLabel = score => {
+        if (score >= 70) return t.tierUrgent;
+        if (score >= 40) return t.tierModerate;
+        return t.tierStabilizing;
+      };
+
+      const handleOpenPatientSheet = p => {
+        setSelectedId(p.id);
+        setGuidelineOpen(false);
+        setConsultSheetOpen(true);
+      };
+
+      const handleSimulateVoice = () => {
+        setVoiceState('listening');
+        setTimeout(() => {
+          setVoiceState('done');
+          showMobileToast(t.micDone, `${activeLangObj.native} · Whisper-Tiny`);
+        }, 1150);
+      };
+
+      const handleApproveSignOff = () => {
+        setPatients(prev =>
+          prev.map(p =>
+            p.id === rawCurrentPatient.id
+              ? { ...p, signedOff: true, rxNote: rxNoteDraft }
+              : p
+          )
+        );
+        showMobileToast(t.signedOffBadge, `${currentPatient.name} · SQLCipher`);
+        setTimeout(() => setConsultSheetOpen(false), 450);
+      };
+
+      const computeLiveIntake = () => {
+        const bpDelta = newSys - 134;
+        const sugarDelta = newSugar - 150;
+        let score = 22;
+        if (newSys >= 160) score += 26;
+        else if (newSys >= 145) score += 16;
+        if (newSugar >= 220) score += 26;
+        else if (newSugar >= 180) score += 16;
+        score += Math.min(22, newOverdue * 2);
+        if (newSpo2 < 94) score += 14;
+        score = Math.min(98, Math.max(12, score));
+        return { score, bpDelta, sugarDelta };
+      };
+
+      const liveIntake = computeLiveIntake();
+
+      const handleSaveIntake = e => {
+        e.preventDefault();
+        const newId = `P00${patients.length + 1}`;
+        const created = {
+          id: newId,
+          name: newName,
+          abha: newAbha,
+          meta: `${newAgeGender} · ${newVillage} · Field Camp`,
+          village: newVillage,
+          phone: '+91 98450 77210',
+          risk: liveIntake.score,
+          bp: `${newSys}/${newDia}`,
+          bpDelta: `${liveIntake.bpDelta >= 0 ? '+' : ''}${liveIntake.bpDelta} mmHg`,
+          sugar: `${newSugar} mg/dL`,
+          sugarDelta: `${liveIntake.sugarDelta >= 0 ? '+' : ''}${liveIntake.sugarDelta} mg/dL`,
+          refill: newOverdue > 0 ? `${newOverdue}d overdue` : 'On track',
+          complaint: 'Village camp vitals & medicine check',
+          rxNote: 'Review dosage & schedule Day-3 ASHA check.',
+          ner: [
+            { tag: 'BP', val: `${newSys}/${newDia}` },
+            { tag: 'SUGAR', val: `${newSugar}` }
+          ],
+          shap: [
+            {
+              label: `Blood sugar delta ${liveIntake.sugarDelta >= 0 ? '+' : ''}${liveIntake.sugarDelta} mg/dL`,
+              pct: 44
+            },
+            {
+              label: `${newOverdue} days overdue on tablet refill`,
+              pct: 34
+            },
+            {
+              label: `Systolic BP delta ${liveIntake.bpDelta >= 0 ? '+' : ''}${liveIntake.bpDelta} mmHg`,
+              pct: 22
+            }
+          ],
+          signedOff: false
+        };
+        setPatients(prev => [created, ...prev]);
+        setSelectedId(newId);
+        setActiveTab('triage');
+        setConsultSheetOpen(true);
+        showMobileToast(t.navTriage, `${created.name} (${liveIntake.score}%)`);
+      };
+
+      const handleDecodedAbhaQr = rawPayload => {
+        let parsed = null;
+        try {
+          parsed = JSON.parse(rawPayload);
+        } catch (e) {}
+
+        const scannedName = parsed?.name || 'Anitha Hegde';
+        const scannedAbha = parsed?.hidn || rawPayload.slice(0, 19);
+        const scannedVillage = parsed?.village || 'Thirthahalli';
+        const scannedAge = parsed?.age || 52;
+        const scannedGender = parsed?.gender === 'Male' ? 'M' : 'F';
+
+        const existing = patients.find(p => p.abha === scannedAbha);
+        if (existing) {
+          setSelectedId(existing.id);
+          setActiveTab('triage');
+          setQrScannerOpen(false);
+          setConsultSheetOpen(true);
+          showMobileToast(t.scannerLocked, existing.name);
+          return;
+        }
+
+        const newId = `P00${patients.length + 1}`;
+        const scannedPatient = {
+          id: newId,
+          name: scannedName,
+          abha: scannedAbha,
+          meta: `${scannedAge}${scannedGender} · ${scannedVillage} · ABHA Verified`,
+          village: scannedVillage,
+          phone: '+91 99012 44810',
+          risk: 79,
+          bp: '162/98',
+          bpDelta: '+22 mmHg',
+          sugar: '226 mg/dL',
+          sugarDelta: '+54 mg/dL',
+          refill: '11d overdue',
+          complaint: 'ABHA QR scan check-in · Fatigue',
+          rxNote: 'Tab Telmisartan 40mg OD, Tab Metformin 500mg BD. Day-3 check.',
+          ner: [
+            { tag: 'ABHA', val: 'Verified' },
+            { tag: 'MED', val: 'Telmisartan 40mg' }
+          ],
+          shap: [
+            { label: 'Blood sugar up +54 mg/dL vs SQLite baseline', pct: 44 },
+            { label: '11 days overdue on medication refill', pct: 33 },
+            { label: 'Systolic BP drift +22 mmHg', pct: 23 }
+          ],
+          signedOff: false
+        };
+
+        setPatients(prev => [scannedPatient, ...prev]);
+        setSelectedId(newId);
+        setActiveTab('triage');
+        setQrScannerOpen(false);
+        setConsultSheetOpen(true);
+        showMobileToast(t.scannerLocked, scannedName);
+      };
+
+      const handleRunSync = () => {
+        setIsSyncing(true);
+        setTimeout(() => {
+          setIsSyncing(false);
+          setIsSynced(true);
+          showMobileToast(t.syncedSuccessBadge, 'HL7 FHIR R4 · TLS 1.3');
+        }, 850);
+      };
+
+      const highRiskCount = patients.filter(p => p.risk >= 70).length;
+      const pendingSyncCount = isSynced ? 0 : patients.length;
+
+      return (
+        <div className="min-h-screen w-full flex flex-col items-center justify-center py-3 sm:py-5 px-2 sm:px-4 bg-[#E4E4E7] dark:bg-[#060918] transition-colors duration-700">
+          {/* Compact Top Device Shell Switcher (Android Phone Frame vs Full Mobile) */}
+          <div className="mb-3 flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/90 dark:bg-[#131A42]/90 border border-[#D4D4D8] dark:border-indigo-900/60 shadow-xs">
+            <Icon name="smartphone" className="w-3.5 h-3.5 text-[#FF6B00]" />
+            <span className="text-[11px] font-mono font-bold text-[#52525B] dark:text-slate-300">
+              Android APK · Flutter + ONNX
+            </span>
+            <div className="h-3.5 w-px bg-[#E4E4E7] dark:bg-slate-700 mx-1" />
+            <button
+              type="button"
+              onClick={() => setPhoneFrameMode(m => !m)}
+              className="text-[11px] font-extrabold text-[#FF6B00] hover:underline"
+            >
+              {phoneFrameMode ? t.frameModeFull : t.frameModePhone}
+            </button>
+          </div>
+
+          {/* =================================================================
+              NATIVE ANDROID MOBILE FIELD APP CONTAINER
+              ================================================================= */}
+          <div
+            className={`relative flex flex-col bg-[#F4F4F5] dark:bg-[#0B0F29] text-[#18181B] dark:text-slate-100 overflow-hidden transition-all duration-500 ${
+              phoneFrameMode
+                ? 'w-full max-w-[420px] h-[840px] max-h-[89vh] rounded-[44px] border-[8px] border-[#18181B] dark:border-[#1E2654] shadow-[0_28px_70px_-15px_rgba(0,0,0,0.45)]'
+                : 'w-full max-w-[480px] h-[90vh] rounded-3xl border border-[#D4D4D8] dark:border-indigo-900/60 shadow-xl'
+            }`}
+          >
+            {/* Android System Status Bar */}
+            <div className="h-7 px-6 bg-white dark:bg-[#131A42] flex items-center justify-between text-[10px] font-mono font-bold text-[#18181B] dark:text-slate-300 select-none shrink-0 transition-colors duration-700">
+              <span>09:41</span>
+              {phoneFrameMode && (
+                <span className="w-20 h-4 rounded-full bg-[#18181B] dark:bg-black inline-block" />
+              )}
+              <div className="flex items-center gap-1.5">
+                <span
+                  className={`px-1.5 py-0.2 rounded text-[9px] font-extrabold ${
+                    isSynced
+                      ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                      : 'bg-[#FFF3E6] text-[#FF6B00] dark:bg-orange-950/70'
+                  }`}
+                >
+                  {isSynced ? '5G' : 'OFFLINE'}
+                </span>
+                <span>100%</span>
+              </div>
+            </div>
+
+            {/* Mobile App Top Bar */}
+            <header className="h-14 px-4 bg-white dark:bg-[#131A42] border-b border-[#E4E4E7] dark:border-indigo-900/50 flex items-center justify-between gap-2 shrink-0 z-20 transition-colors duration-700">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-9 h-9 rounded-2xl bg-[#FF6B00] text-white inline-flex items-center justify-center shadow-sm shadow-[#FF6B00]/30 shrink-0">
+                  <Icon name="heart-pulse" className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-sm font-extrabold tracking-tight text-[#18181B] dark:text-white leading-none truncate">
+                    Swasthya<span className="text-[#FF6B00]">Setu</span> AI
+                  </div>
+                  <div className="text-[10px] font-mono font-semibold text-[#71717A] dark:text-slate-400 mt-0.5 truncate">
+                    {t.appTagline}
+                  </div>
+                </div>
+              </div>
+
+              {/* Single Compact Globe Language Icon + Day/Night Scenic Toggle */}
+              <div className="flex items-center gap-2 shrink-0">
+                <SingleLanguageIconSwitcher lang={lang} onSelectLang={setLang} />
+                <DayNightThemeToggle
+                  isDark={isDark}
+                  onToggle={() => setIsDark(prev => !prev)}
+                  className="w-24 h-9"
+                />
+              </div>
+            </header>
+
+            {/* ===============================================================
+                SCROLLABLE MOBILE SCREEN CONTENT
+                =============================================================== */}
+            <main className="flex-1 overflow-y-auto mobile-scroll px-4 pt-4 pb-6 space-y-4">
+              {/* -------------------------------------------------------------
+                  SCREEN 1: FIELD TRIAGE QUEUE (MOBILE FEED)
+                  ------------------------------------------------------------- */}
+              {activeTab === 'triage' && (
+                <>
+                  {/* Compact Sunset Orange / Midnight Indigo Field Camp Card */}
+                  <div
+                    className="app-card-in relative overflow-hidden rounded-3xl p-4 text-white shadow-md transition-all duration-1000"
+                    style={{
+                      background: isDark
+                        ? 'linear-gradient(135deg, #19138D 0%, #324CEF 100%)'
+                        : 'linear-gradient(135deg, #FF7B1C 0%, #FF6B00 100%)'
+                    }}
+                  >
+                    <div className="float-cloud absolute -top-4 right-8 w-24 h-10 bg-white/15 rounded-full blur-xs pointer-events-none" />
+                    <svg
+                      className="sparkle-star absolute top-3 right-5 w-4 h-4 text-white/85 pointer-events-none"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                    >
+                      <path d="M12 0L14.8 9.2L24 12L14.8 14.8L12 24L9.2 14.8L0 12L9.2 9.2L12 0Z" />
+                    </svg>
+
+                    <div className="relative z-10 space-y-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/20 text-[10px] font-extrabold">
+                          <Icon name="map-pin" className="w-3 h-3" />
+                          <span className="leading-none">{t.campBadge}</span>
+                        </span>
+
+                        {/* Compact Role Pill (Dr. Ravi / ASHA Kavitha) */}
+                        <button
+                          type="button"
+                          onClick={() => setRole(r => (r === 'doctor' ? 'asha' : 'doctor'))}
+                          className="h-6 px-2.5 rounded-full bg-black/25 hover:bg-black/35 text-[10px] font-extrabold inline-flex items-center gap-1 transition"
+                        >
+                          <span>{role === 'doctor' ? t.roleDoctor : t.roleAsha}</span>
+                          <span>⇄</span>
+                        </button>
+                      </div>
+
+                      <div>
+                        <h1 className="text-lg font-extrabold tracking-tight leading-snug">
+                          {t.heroTitle}
+                        </h1>
+                        <p className="text-[11px] text-white/90 leading-relaxed mt-0.5">
+                          {t.heroSub}
+                        </p>
+                      </div>
+
+                      {/* Stack Badge Strip */}
+                      <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
+                        <span className="px-2 py-0.5 rounded-md bg-white/15 text-[9px] font-mono font-bold">
+                          SQLCipher AES-256
+                        </span>
+                        <span className="px-2 py-0.5 rounded-md bg-white/15 text-[9px] font-mono font-bold">
+                          ONNX INT8
+                        </span>
+                        <span className="px-2 py-0.5 rounded-md bg-white/15 text-[9px] font-mono font-bold">
+                          BHASHINI {activeLangObj.short}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* 3-Column Mobile KPI Strip */}
+                  <div className="app-card-in stagger-1 grid grid-cols-3 gap-2.5">
+                    <div className="bg-white dark:bg-[#131A42] rounded-2xl p-3 border border-[#E4E4E7] dark:border-indigo-900/50 text-center">
+                      <div className="text-[10px] font-bold text-[#71717A] dark:text-slate-400 truncate">
+                        {t.kpiQueue}
+                      </div>
+                      <div className="text-xl font-extrabold font-mono text-[#18181B] dark:text-white mt-0.5 tabular-nums">
+                        {sortedPatients.length}
+                      </div>
+                    </div>
+
+                    <div className="bg-white dark:bg-[#131A42] rounded-2xl p-3 border border-[#FFC894] dark:border-orange-800/50 text-center">
+                      <div className="text-[10px] font-bold text-[#E05D00] dark:text-orange-300 truncate">
+                        {t.kpiHighRisk}
+                      </div>
+                      <div className="text-xl font-extrabold font-mono text-[#FF6B00] mt-0.5 tabular-nums">
+                        {highRiskCount}
+                      </div>
+                    </div>
+
+                    <div className="bg-white dark:bg-[#131A42] rounded-2xl p-3 border border-[#E4E4E7] dark:border-indigo-900/50 text-center">
+                      <div className="text-[10px] font-bold text-[#71717A] dark:text-slate-400 truncate">
+                        {t.kpiPending}
+                      </div>
+                      <div className="text-xl font-extrabold font-mono text-[#18181B] dark:text-white mt-0.5 tabular-nums">
+                        {pendingSyncCount}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Queue Section Header */}
+                  <div className="flex items-center justify-between px-1 pt-1">
+                    <div>
+                      <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#18181B] dark:text-white">
+                        {t.queueHeader}
+                      </h2>
+                      <p className="text-[10px] text-[#71717A] dark:text-slate-400">
+                        {t.tapToConsult}
+                      </p>
+                    </div>
+                    <span className="h-6 px-2.5 rounded-full bg-[#FFF3E6] dark:bg-orange-950/60 text-[#FF6B00] text-[10px] font-mono font-bold inline-flex items-center">
+                      {t.queueSub}
+                    </span>
+                  </div>
+
+                  {/* Stacked Mobile Patient Cards */}
+                  <div className="space-y-3">
+                    {sortedPatients.map((rawP, idx) => {
+                      const p = getLocalizedPatient(rawP);
+                      return (
+                        <button
+                          key={p.id}
+                          type="button"
+                          onClick={() => handleOpenPatientSheet(p)}
+                          style={{ animationDelay: `${0.06 * (idx + 1)}s` }}
+                          className="app-card-in btn-tap w-full text-left bg-white dark:bg-[#131A42] rounded-3xl p-4 border border-[#E4E4E7] dark:border-indigo-900/50 hover:border-[#FF6B00] shadow-xs space-y-3 transition-colors"
+                        >
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-2">
+                                <span className="text-sm font-extrabold text-[#18181B] dark:text-white truncate">
+                                  {p.name}
+                                </span>
+                                {p.signedOff && (
+                                  <span className="h-5 px-2 rounded-full bg-[#FFF3E6] dark:bg-orange-950/70 text-[#E05D00] dark:text-orange-300 text-[10px] font-bold inline-flex items-center shrink-0">
+                                    ✓
+                                  </span>
+                                )}
+                              </div>
+                              <div className="text-[11px] font-mono text-[#71717A] dark:text-slate-400 mt-0.5 truncate">
+                                {p.abha} · {p.village}
+                              </div>
+                            </div>
+
+                            <span
+                              className={`h-7 px-2.5 rounded-full border font-mono text-xs font-extrabold inline-flex items-center justify-center shrink-0 tabular-nums ${getRiskPillClasses(
+                                p.risk
+                              )}`}
+                            >
+                              {p.risk}%
+                            </span>
+                          </div>
+
+                          {/* Compact Vitals Pills */}
+                          <div className="grid grid-cols-3 gap-2">
+                            <div className="px-2.5 py-1.5 rounded-xl bg-[#F4F4F5] dark:bg-slate-900/80">
+                              <div className="text-[9px] font-bold text-[#71717A] dark:text-slate-400">
+                                BP
+                              </div>
+                              <div className="text-xs font-mono font-extrabold text-[#18181B] dark:text-white">
+                                {p.bp}
+                              </div>
+                            </div>
+                            <div className="px-2.5 py-1.5 rounded-xl bg-[#F4F4F5] dark:bg-slate-900/80">
+                              <div className="text-[9px] font-bold text-[#71717A] dark:text-slate-400">
+                                Sugar
+                              </div>
+                              <div className="text-xs font-mono font-extrabold text-[#18181B] dark:text-white">
+                                {p.sugar.replace(' mg/dL', '')}
+                              </div>
+                            </div>
+                            <div className="px-2.5 py-1.5 rounded-xl bg-[#FFF3E6]/80 dark:bg-orange-950/40">
+                              <div className="text-[9px] font-bold text-[#E05D00] dark:text-orange-300">
+                                Refill
+                              </div>
+                              <div className="text-xs font-mono font-extrabold text-[#FF6B00] truncate">
+                                {p.refill}
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Top SHAP Driver Preview */}
+                          <div className="flex items-center justify-between gap-2 pt-0.5 text-[11px] font-semibold text-[#52525B] dark:text-slate-300">
+                            <span className="truncate">• {p.shap[0]?.label}</span>
+                            <Icon name="chevron-right" className="w-4 h-4 text-[#FF6B00] shrink-0" />
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
+
+              {/* -------------------------------------------------------------
+                  SCREEN 2: OFFLINE INTAKE & VITALS (MOBILE FORM)
+                  ------------------------------------------------------------- */}
+              {activeTab === 'intake' && (
+                <div className="space-y-4 app-card-in">
+                  <div>
+                    <h1 className="text-base font-extrabold text-[#18181B] dark:text-white">
+                      {t.intakeTitle}
+                    </h1>
+                    <p className="text-[11px] text-[#71717A] dark:text-slate-400 mt-0.5">
+                      {t.intakeSub}
+                    </p>
+                  </div>
+
+                  {/* Quick ABHA QR Camera Trigger Card */}
+                  <button
+                    type="button"
+                    onClick={() => setQrScannerOpen(true)}
+                    className="btn-tap w-full p-4 rounded-3xl bg-[#FFF3E6] dark:bg-orange-950/40 border border-[#FFC894] dark:border-orange-800/50 flex items-center justify-between gap-3 text-left"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-10 h-10 rounded-2xl bg-[#FF6B00] text-white inline-flex items-center justify-center shrink-0">
+                        <Icon name="camera" className="w-5 h-5" />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-xs font-extrabold text-[#18181B] dark:text-white truncate">
+                          {t.scanCardBannerTitle}
+                        </div>
+                        <div className="text-[10px] text-[#E05D00] dark:text-orange-300 truncate mt-0.5">
+                          {t.scanCardBannerSub}
+                        </div>
+                      </div>
+                    </div>
+                    <Icon name="chevron-right" className="w-4 h-4 text-[#FF6B00] shrink-0" />
+                  </button>
+
+                  {/* Mobile Vitals Form */}
+                  <form
+                    onSubmit={handleSaveIntake}
+                    className="bg-white dark:bg-[#131A42] rounded-3xl p-4 border border-[#E4E4E7] dark:border-indigo-900/50 space-y-3.5"
+                  >
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="col-span-2">
+                        <label className="block text-[11px] font-bold text-[#71717A] dark:text-slate-400 mb-1">
+                          {t.fieldName}
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={newName}
+                          onChange={e => setNewName(e.target.value)}
+                          className="w-full h-10 rounded-2xl border border-[#E4E4E7] dark:border-indigo-900/60 bg-[#F4F4F5] dark:bg-slate-900 px-3 text-xs font-bold text-[#18181B] dark:text-white focus:outline-none focus:border-[#FF6B00]"
+                        />
+                      </div>
+
+                      <div className="col-span-2">
+                        <label className="block text-[11px] font-bold text-[#71717A] dark:text-slate-400 mb-1">
+                          {t.fieldAbha}
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={newAbha}
+                          onChange={e => setNewAbha(e.target.value)}
+                          className="w-full h-10 rounded-2xl border border-[#E4E4E7] dark:border-indigo-900/60 bg-[#F4F4F5] dark:bg-slate-900 px-3 text-xs font-mono font-bold text-[#18181B] dark:text-white focus:outline-none focus:border-[#FF6B00]"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-bold text-[#71717A] dark:text-slate-400 mb-1">
+                          {t.fieldAgeGender}
+                        </label>
+                        <input
+                          type="text"
+                          value={newAgeGender}
+                          onChange={e => setNewAgeGender(e.target.value)}
+                          className="w-full h-10 rounded-2xl border border-[#E4E4E7] dark:border-indigo-900/60 bg-[#F4F4F5] dark:bg-slate-900 px-3 text-xs font-bold text-[#18181B] dark:text-white"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-bold text-[#71717A] dark:text-slate-400 mb-1">
+                          {t.fieldVillage}
+                        </label>
+                        <input
+                          type="text"
+                          value={newVillage}
+                          onChange={e => setNewVillage(e.target.value)}
+                          className="w-full h-10 rounded-2xl border border-[#E4E4E7] dark:border-indigo-900/60 bg-[#F4F4F5] dark:bg-slate-900 px-3 text-xs font-bold text-[#18181B] dark:text-white"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-bold text-[#71717A] dark:text-slate-400 mb-1">
+                          {t.fieldBp}
+                        </label>
+                        <div className="flex gap-1.5">
+                          <input
+                            type="number"
+                            value={newSys}
+                            onChange={e => setNewSys(Number(e.target.value))}
+                            className="w-1/2 h-10 rounded-2xl border border-[#E4E4E7] dark:border-indigo-900/60 bg-[#F4F4F5] dark:bg-slate-900 px-2.5 text-xs font-mono font-bold text-[#18181B] dark:text-white"
+                          />
+                          <input
+                            type="number"
+                            value={newDia}
+                            onChange={e => setNewDia(Number(e.target.value))}
+                            className="w-1/2 h-10 rounded-2xl border border-[#E4E4E7] dark:border-indigo-900/60 bg-[#F4F4F5] dark:bg-slate-900 px-2.5 text-xs font-mono font-bold text-[#18181B] dark:text-white"
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-bold text-[#71717A] dark:text-slate-400 mb-1">
+                          {t.fieldSugar}
+                        </label>
+                        <input
+                          type="number"
+                          value={newSugar}
+                          onChange={e => setNewSugar(Number(e.target.value))}
+                          className="w-full h-10 rounded-2xl border border-[#E4E4E7] dark:border-indigo-900/60 bg-[#F4F4F5] dark:bg-slate-900 px-3 text-xs font-mono font-bold text-[#18181B] dark:text-white"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-bold text-[#71717A] dark:text-slate-400 mb-1">
+                          {t.fieldSpo2}
+                        </label>
+                        <input
+                          type="number"
+                          value={newSpo2}
+                          onChange={e => setNewSpo2(Number(e.target.value))}
+                          className="w-full h-10 rounded-2xl border border-[#E4E4E7] dark:border-indigo-900/60 bg-[#F4F4F5] dark:bg-slate-900 px-3 text-xs font-mono font-bold text-[#18181B] dark:text-white"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-bold text-[#71717A] dark:text-slate-400 mb-1">
+                          {t.fieldOverdue}
+                        </label>
+                        <input
+                          type="number"
+                          min="0"
+                          max="90"
+                          value={newOverdue}
+                          onChange={e => setNewOverdue(Number(e.target.value))}
+                          className="w-full h-10 rounded-2xl border border-[#E4E4E7] dark:border-indigo-900/60 bg-[#F4F4F5] dark:bg-slate-900 px-3 text-xs font-mono font-bold text-[#18181B] dark:text-white"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Live ONNX Risk Preview Box */}
+                    <div className="p-3.5 rounded-2xl bg-[#FFF3E6] dark:bg-orange-950/40 border border-[#FFC894] dark:border-orange-800/50 flex items-center justify-between">
+                      <div>
+                        <div className="text-[10px] font-extrabold text-[#E05D00] dark:text-orange-300">
+                          {t.liveRiskLabel}
+                        </div>
+                        <div className="text-2xl font-extrabold font-mono text-[#FF6B00] tabular-nums">
+                          {liveIntake.score}%
+                        </div>
+                      </div>
+                      <div className="text-right text-[10px] font-mono font-bold text-[#52525B] dark:text-slate-300">
+                        <div>BP Δ: {liveIntake.bpDelta >= 0 ? `+${liveIntake.bpDelta}` : liveIntake.bpDelta}</div>
+                        <div>Sugar Δ: {liveIntake.sugarDelta >= 0 ? `+${liveIntake.sugarDelta}` : liveIntake.sugarDelta}</div>
+                      </div>
+                    </div>
+
+                    <button
+                      type="submit"
+                      className="btn-tap btn-orange-fab w-full h-11 rounded-full text-white text-xs font-extrabold inline-flex items-center justify-center gap-2"
+                    >
+                      <span>{t.addQueueBtn}</span>
+                    </button>
+                  </form>
+                </div>
+              )}
+
+              {/* -------------------------------------------------------------
+                  SCREEN 3: PRIVACY & CRDT DELTA SYNC
+                  ------------------------------------------------------------- */}
+              {activeTab === 'sync' && (
+                <div className="space-y-4 app-card-in">
+                  <div>
+                    <h1 className="text-base font-extrabold text-[#18181B] dark:text-white">
+                      {t.syncTitle}
+                    </h1>
+                    <p className="text-[11px] text-[#71717A] dark:text-slate-400 mt-0.5">
+                      {t.syncSub}
+                    </p>
+                  </div>
+
+                  {/* Animated CRDT Edge-to-Cloud Bar */}
+                  <div className="bg-white dark:bg-[#131A42] rounded-3xl p-4 border border-[#E4E4E7] dark:border-indigo-900/50 space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="h-7 px-2.5 rounded-full bg-[#18181B] text-white text-[10px] font-mono font-bold inline-flex items-center gap-1">
+                        <Icon name="lock" className="w-3 h-3 text-[#FF6B00]" />
+                        <span>SQLCipher</span>
+                      </span>
+
+                      <div className="relative flex-1 h-2 rounded-full bg-[#F4F4F5] dark:bg-slate-800 overflow-hidden">
+                        <span className="crdt-packet absolute top-0 w-3 h-2 rounded-full bg-[#FF6B00]" />
+                        <span
+                          className="crdt-packet absolute top-0 w-3 h-2 rounded-full bg-[#FF6B00]"
+                          style={{ animationDelay: '0.7s' }}
+                        />
+                      </div>
+
+                      <span className="h-7 px-2.5 rounded-full bg-[#FF6B00] text-white text-[10px] font-mono font-bold inline-flex items-center gap-1">
+                        <Icon name="shield-check" className="w-3 h-3" />
+                        <span>FHIR R4</span>
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={handleRunSync}
+                      disabled={isSyncing}
+                      className="btn-tap btn-orange-fab w-full h-11 rounded-full text-white text-xs font-extrabold inline-flex items-center justify-center gap-2"
+                    >
+                      <Icon
+                        name="refresh-cw"
+                        className={`w-4 h-4 ${isSyncing ? 'animate-spin' : ''}`}
+                      />
+                      <span>
+                        {isSyncing
+                          ? '...'
+                          : isSynced
+                          ? t.syncedSuccessBadge
+                          : t.runSyncBtn}
+                      </span>
+                    </button>
+                  </div>
+
+                  {/* 3-Layer Stack Pipeline Cards */}
+                  <div className="space-y-2.5">
+                    <div className="bg-white dark:bg-[#131A42] rounded-2xl p-3.5 border border-[#E4E4E7] dark:border-indigo-900/50">
+                      <div className="text-xs font-extrabold text-[#18181B] dark:text-white">
+                        {t.step1Title}
+                      </div>
+                      <p className="text-[11px] text-[#71717A] dark:text-slate-400 mt-0.5">
+                        {t.step1Desc}
+                      </p>
+                    </div>
+
+                    <div className="bg-white dark:bg-[#131A42] rounded-2xl p-3.5 border border-[#FFC894] dark:border-orange-800/50">
+                      <div className="text-xs font-extrabold text-[#FF6B00]">
+                        {t.step2Title}
+                      </div>
+                      <p className="text-[11px] text-[#71717A] dark:text-slate-400 mt-0.5">
+                        {t.step2Desc}
+                      </p>
+                    </div>
+
+                    <div className="bg-white dark:bg-[#131A42] rounded-2xl p-3.5 border border-[#E4E4E7] dark:border-indigo-900/50">
+                      <div className="text-xs font-extrabold text-[#18181B] dark:text-white">
+                        {t.step3Title}
+                      </div>
+                      <p className="text-[11px] text-[#71717A] dark:text-slate-400 mt-0.5">
+                        {t.step3Desc}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Presidio-Masked HL7 FHIR R4 Payload Preview */}
+                  <div className="bg-[#18181B] dark:bg-slate-950 rounded-3xl p-4 text-white space-y-2">
+                    <div className="flex items-center justify-between text-[10px] font-mono">
+                      <span className="text-[#FF6B00] font-bold">{t.payloadPreviewLabel}</span>
+                      <span className="text-zinc-400">SHA-256 + TLS 1.3</span>
+                    </div>
+                    <pre className="text-[10px] font-mono text-zinc-200 overflow-x-auto leading-relaxed">
+{`{
+  "resourceType": "Bundle",
+  "pseudonym": "sha256:9f84c2e1...b74a",
+  "patient_name": "[REDACTED_PERSON]",
+  "phone": "[REDACTED_PHONE]",
+  "xgboost_risk": ${rawCurrentPatient.risk},
+  "status": "${isSynced ? 'SYNCED_FHIR_R4' : 'QUEUED_CRDT'}"
+}`}
+                    </pre>
+                  </div>
+                </div>
+              )}
+            </main>
+
+            {/* ===============================================================
+                THUMB-FRIENDLY ANDROID BOTTOM NAVIGATION BAR
+                =============================================================== */}
+            <nav
+              aria-label="Mobile Navigation"
+              className="h-16 px-3 bg-white dark:bg-[#131A42] border-t border-[#E4E4E7] dark:border-indigo-900/60 flex items-center justify-between gap-1 shrink-0 z-20 transition-colors duration-700"
+            >
+              {[
+                { id: 'triage', label: t.navTriage, icon: 'activity' },
+                { id: 'intake', label: t.navIntake, icon: 'user-plus' },
+                { id: 'sync', label: t.navSync, icon: 'shield-check' }
+              ].map(tab => {
+                const active = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`flex-1 h-12 rounded-2xl flex flex-col items-center justify-center gap-0.5 transition ${
+                      active
+                        ? 'bg-[#FFF3E6] dark:bg-orange-950/60 text-[#FF6B00]'
+                        : 'text-[#71717A] dark:text-slate-400 hover:text-[#18181B] dark:hover:text-white'
+                    }`}
+                  >
+                    <Icon name={tab.icon} className="w-4 h-4" />
+                    <span className="text-[10px] font-extrabold leading-none truncate max-w-[74px]">
+                      {tab.label}
+                    </span>
+                  </button>
+                );
+              })}
+
+              {/* Primary Tangerine Orange Scan ABHA QR Camera Button */}
+              <button
+                type="button"
+                onClick={() => setQrScannerOpen(true)}
+                className="btn-tap btn-orange-fab h-12 px-3.5 rounded-2xl text-white inline-flex items-center justify-center gap-1.5 shrink-0"
+              >
+                <Icon name="qr-code" className="w-4 h-4" />
+                <span className="text-[11px] font-extrabold leading-none">
+                  {t.scanQrFab}
+                </span>
+              </button>
+            </nav>
+
+            {/* ===============================================================
+                SLIDE-UP MOBILE PATIENT CONSULT BOTTOM SHEET
+                =============================================================== */}
+            {consultSheetOpen && (
+              <div className="absolute inset-0 z-40 bg-black/60 backdrop-blur-xs flex flex-col justify-end">
+                <div className="bottom-sheet-enter bg-white dark:bg-[#131A42] rounded-t-[32px] max-h-[88%] flex flex-col border-t border-[#E4E4E7] dark:border-indigo-900/60 shadow-2xl overflow-hidden">
+                  {/* Sheet Drag Handle */}
+                  <div className="pt-2.5 pb-1 flex justify-center shrink-0">
+                    <span className="w-10 h-1 rounded-full bg-zinc-300 dark:bg-slate-600" />
+                  </div>
+
+                  {/* Sheet Header */}
+                  <div className="px-5 py-3 border-b border-[#E4E4E7] dark:border-indigo-900/50 flex items-center justify-between gap-2 shrink-0">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <h2 className="text-base font-extrabold text-[#18181B] dark:text-white truncate">
+                          {currentPatient.name}
+                        </h2>
+                        <span
+                          className={`h-6 px-2.5 rounded-full border text-[10px] font-extrabold inline-flex items-center shrink-0 ${getRiskPillClasses(
+                            currentPatient.risk
+                          )}`}
+                        >
+                          {getTierLabel(currentPatient.risk)}
+                        </span>
+                      </div>
+                      <div className="text-[11px] font-mono text-[#71717A] dark:text-slate-400 truncate mt-0.5">
+                        {currentPatient.meta}
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      aria-label="Close sheet"
+                      onClick={() => setConsultSheetOpen(false)}
+                      className="w-8 h-8 rounded-full bg-[#F4F4F5] dark:bg-slate-800 text-[#52525B] dark:text-slate-300 inline-flex items-center justify-center shrink-0"
+                    >
+                      <Icon name="x" className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  {/* Sheet Scrollable Clinical Body */}
+                  <div className="p-5 space-y-4 overflow-y-auto mobile-scroll">
+                    {/* Risk Ring + Vitals Summary */}
+                    <div className="flex items-center gap-3.5 p-3.5 rounded-3xl bg-[#FFF3E6]/70 dark:bg-orange-950/35 border border-[#FFC894] dark:border-orange-800/50">
+                      <div
+                        className={`relative w-14 h-14 rounded-full flex items-center justify-center shrink-0 ${
+                          currentPatient.risk >= 70 ? 'risk-halo-high' : ''
+                        }`}
+                      >
+                        <svg className="w-14 h-14 -rotate-90" viewBox="0 0 64 64">
+                          <circle
+                            cx="32"
+                            cy="32"
+                            r="26"
+                            fill="none"
+                            stroke={isDark ? '#334155' : '#FFE4C9'}
+                            strokeWidth="6"
+                          />
+                          <circle
+                            cx="32"
+                            cy="32"
+                            r="26"
+                            fill="none"
+                            stroke="#FF6B00"
+                            strokeWidth="6"
+                            strokeLinecap="round"
+                            strokeDasharray="163.36"
+                            strokeDashoffset={163.36 - (163.36 * currentPatient.risk) / 100}
+                          />
+                        </svg>
+                        <span className="absolute font-mono text-sm font-extrabold text-[#18181B] dark:text-white tabular-nums">
+                          {currentPatient.risk}
+                        </span>
+                      </div>
+
+                      <div className="min-w-0 flex-1">
+                        <div className="text-xs font-extrabold text-[#E05D00] dark:text-orange-300">
+                          {t.riskTitle} · XGBoost ONNX
+                        </div>
+                        <div className="text-[11px] text-[#52525B] dark:text-slate-300 mt-0.5 leading-snug">
+                          {currentPatient.complaint}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* 3-Column Vitals Delta Grid */}
+                    <div className="grid grid-cols-3 gap-2">
+                      <div className="p-2.5 rounded-2xl bg-[#F4F4F5] dark:bg-slate-900">
+                        <div className="text-[9px] font-bold text-[#71717A] dark:text-slate-400">
+                          {t.vitalBp}
+                        </div>
+                        <div className="text-xs font-mono font-extrabold text-[#18181B] dark:text-white mt-0.5">
+                          {currentPatient.bp}
+                        </div>
+                        <div className="text-[10px] font-mono font-bold text-[#FF6B00]">
+                          {currentPatient.bpDelta}
+                        </div>
+                      </div>
+
+                      <div className="p-2.5 rounded-2xl bg-[#F4F4F5] dark:bg-slate-900">
+                        <div className="text-[9px] font-bold text-[#71717A] dark:text-slate-400">
+                          {t.vitalSugar}
+                        </div>
+                        <div className="text-xs font-mono font-extrabold text-[#18181B] dark:text-white mt-0.5">
+                          {currentPatient.sugar.replace(' mg/dL', '')}
+                        </div>
+                        <div className="text-[10px] font-mono font-bold text-[#FF6B00]">
+                          {currentPatient.sugarDelta}
+                        </div>
+                      </div>
+
+                      <div className="p-2.5 rounded-2xl bg-[#F4F4F5] dark:bg-slate-900">
+                        <div className="text-[9px] font-bold text-[#71717A] dark:text-slate-400">
+                          {t.vitalRefill}
+                        </div>
+                        <div className="text-xs font-mono font-extrabold text-[#18181B] dark:text-white mt-0.5 truncate">
+                          {currentPatient.refill}
+                        </div>
+                        <div className="text-[10px] font-mono text-[#71717A]">SQLite</div>
+                      </div>
+                    </div>
+
+                    {/* Top 3 SHAP Risk Drivers */}
+                    <div className="space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#71717A] dark:text-slate-400">
+                          {t.shapTitle}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setGuidelineOpen(g => !g)}
+                          className="text-[11px] font-extrabold text-[#FF6B00] hover:underline"
+                        >
+                          {guidelineOpen ? t.hideGuideline : t.viewGuideline}
+                        </button>
+                      </div>
+
+                      {currentPatient.shap.map((s, idx) => (
+                        <div key={idx} className="space-y-1">
+                          <div className="flex items-center justify-between gap-2 text-[11px] font-bold text-[#18181B] dark:text-slate-200">
+                            <span className="truncate">{s.label}</span>
+                            <span className="font-mono text-[#FF6B00] shrink-0">+{s.pct}%</span>
+                          </div>
+                          <div className="h-2 w-full rounded-full bg-[#F4F4F5] dark:bg-slate-800 overflow-hidden">
+                            <div
+                              className="h-full rounded-full bg-[#FF6B00]"
+                              style={{ width: `${s.pct}%` }}
+                            />
+                          </div>
+                        </div>
+                      ))}
+
+                      {guidelineOpen && (
+                        <div className="p-3 rounded-2xl bg-[#FFF3E6] dark:bg-orange-950/40 border border-[#FFC894] dark:border-orange-800/50 text-[11px] text-[#18181B] dark:text-slate-200 leading-relaxed">
+                          <strong className="text-[#E05D00] dark:text-orange-300">
+                            {t.guidelineHeader}:
+                          </strong>{' '}
+                          {t.guidelineText}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Voice-to-Prescription Section */}
+                    <div className="pt-3 border-t border-[#E4E4E7] dark:border-indigo-900/50 space-y-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="text-xs font-extrabold text-[#18181B] dark:text-white">
+                            {t.voiceTitle}
+                          </div>
+                          <div className="text-[10px] text-[#71717A] dark:text-slate-400 truncate">
+                            {t.voiceSub}
+                          </div>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={handleSimulateVoice}
+                          className="btn-tap h-9 px-3 rounded-full bg-[#FFF3E6] dark:bg-orange-950/60 text-[#E05D00] dark:text-orange-300 border border-[#FFC894] dark:border-orange-800/50 text-[11px] font-extrabold inline-flex items-center gap-1.5 shrink-0"
+                        >
+                          <Icon name="mic" className="w-3.5 h-3.5 text-[#FF6B00]" />
+                          <span>{voiceState === 'listening' ? t.recordingBtn : t.speakBtn}</span>
+                        </button>
+                      </div>
+
+                      {/* Audio Equalizer Bar */}
+                      <div
+                        className={`flex items-center gap-2.5 px-3 py-2 rounded-2xl bg-[#F4F4F5] dark:bg-slate-900 ${
+                          voiceState === 'listening' ? 'is-recording' : ''
+                        }`}
+                      >
+                        <div className="flex items-center gap-1 h-4 shrink-0">
+                          {[0.1, 0.25, 0.4, 0.15, 0.35, 0.5, 0.2].map((d, i) => (
+                            <span key={i} className="eq-bar" style={{ animationDelay: `${d}s` }} />
+                          ))}
+                        </div>
+                        <span className="text-[10px] font-mono text-[#71717A] dark:text-slate-400 truncate">
+                          {voiceState === 'listening'
+                            ? t.micListening
+                            : voiceState === 'done'
+                            ? t.micDone
+                            : t.micReady}
+                        </span>
+                      </div>
+
+                      {lang !== 'en' && (
+                        <div className="p-3 rounded-2xl bg-[#FFF3E6]/65 dark:bg-orange-950/30 border border-[#FFC894] dark:border-orange-800/40">
+                          <div className="text-[9px] font-extrabold uppercase text-[#E05D00] dark:text-orange-300 mb-0.5">
+                            {t.regionalTranscriptLabel}
+                          </div>
+                          <div className="text-[11px] font-semibold text-[#18181B] dark:text-slate-100 leading-relaxed">
+                            {regionalDictationText}
+                          </div>
+                        </div>
+                      )}
+
+                      <textarea
+                        rows="2"
+                        value={rxNoteDraft}
+                        onChange={e => setRxNoteDraft(e.target.value)}
+                        className="w-full rounded-2xl border border-[#E4E4E7] dark:border-indigo-900/60 bg-[#F4F4F5] dark:bg-slate-900 px-3 py-2 text-[11px] font-mono text-[#18181B] dark:text-slate-200 focus:outline-none focus:border-[#FF6B00]"
+                      />
+
+                      {/* BioBERT NER Tags */}
+                      <div className="flex flex-wrap gap-1.5">
+                        {currentPatient.ner.map((n, i) => (
+                          <span
+                            key={`${selectedId}-${i}-${voiceState}`}
+                            className="ner-pill-pop h-6 px-2.5 rounded-full bg-[#FFF3E6] dark:bg-orange-950/50 border border-[#FFC894] dark:border-orange-800/50 text-[10px] font-mono font-bold text-[#E05D00] dark:text-orange-300 inline-flex items-center gap-1"
+                          >
+                            <span>{n.tag}:</span>
+                            <span>{n.val}</span>
+                          </span>
+                        ))}
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={handleApproveSignOff}
+                        className="btn-tap btn-orange-fab w-full h-11 rounded-full text-white text-xs font-extrabold inline-flex items-center justify-center gap-2"
+                      >
+                        <Icon name="check-circle" className="w-4 h-4" />
+                        <span>
+                          {currentPatient.signedOff
+                            ? t.signedOffBadge.replace('✓ ', '')
+                            : t.approveBtn}
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* ===============================================================
+                IN-APP LIVE CAMERA ABHA QR SCANNER SHEET
+                =============================================================== */}
+            <AbhaCameraScannerSheet
+              isOpen={qrScannerOpen}
+              isDark={isDark}
+              t={t}
+              sortedPatients={sortedPatients}
+              getLocalizedPatient={getLocalizedPatient}
+              getRiskPillClasses={getRiskPillClasses}
+              onClose={() => setQrScannerOpen(false)}
+              onDecodedQr={handleDecodedAbhaQr}
+              onSelectCachedPatient={p => {
+                const locP = getLocalizedPatient(p);
+                setSelectedId(p.id);
+                setActiveTab('triage');
+                setQrScannerOpen(false);
+                setConsultSheetOpen(true);
+                showMobileToast(t.scannerLocked, locP.name);
+              }}
+            />
+
+            {/* ===============================================================
+                IN-APP MOBILE SNACKBAR TOAST
+                =============================================================== */}
+            {toastMsg && (
+              <div className="absolute bottom-20 left-4 right-4 z-50 pointer-events-none">
+                <div className="app-card-in rounded-2xl bg-[#18181B] dark:bg-slate-900 text-white border border-zinc-700 px-3.5 py-2.5 shadow-xl flex items-center gap-2.5">
+                  <span className="w-2 h-2 rounded-full bg-[#FF6B00] shrink-0" />
+                  <div className="min-w-0">
+                    <div className="text-[11px] font-extrabold truncate">{toastMsg.title}</div>
+                    <div className="text-[10px] font-mono text-zinc-300 truncate">{toastMsg.sub}</div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>

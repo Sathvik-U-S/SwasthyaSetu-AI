@@ -1,7 +1,73 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 body {
   background-color: #f8fafc;
   color: #0f172a;
   font-family: system-ui, -apple-system, sans-serif;
+}
+
+.dark body {
+  background-color: #0b0f26;
+  color: #f8fafc;
+}
+
+/* Global Midnight-Navy Dark Theme Surface & Input Overrides */
+.dark .bg-slate-50 {
+  background-color: #0b0f26 !important;
+}
+
+.dark .bg-white {
+  background-color: #141937 !important;
+}
+
+.dark .bg-slate-100,
+.dark .bg-slate-200,
+.dark .bg-slate-200\/80,
+.dark .bg-zinc-200\/80 {
+  background-color: #101530 !important;
+}
+
+.dark .border-slate-100,
+.dark .border-slate-200,
+.dark .border-slate-300 {
+  border-color: #252c52 !important;
+}
+
+.dark .text-slate-900,
+.dark .text-slate-800,
+.dark .text-zinc-900 {
+  color: #f8fafc !important;
+}
+
+.dark .text-slate-700,
+.dark .text-slate-600,
+.dark .text-zinc-600 {
+  color: #cbd5e1 !important;
+}
+
+.dark .text-slate-500 {
+  color: #94a3b8 !important;
+}
+
+.dark input,
+.dark select,
+.dark textarea {
+  background-color: #0b0f26 !important;
+  color: #f8fafc !important;
+  border-color: #252c52 !important;
+}
+
+.dark input::placeholder,
+.dark textarea::placeholder {
+  color: #64748b !important;
+}
+
+@keyframes starPulse {
+  0%, 100% { opacity: 0.45; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+
+.night-star-twinkle {
+  animation: starPulse 2.4s ease-in-out infinite;
 }
