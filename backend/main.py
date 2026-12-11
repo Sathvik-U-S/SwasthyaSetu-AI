@@ -270,6 +270,20 @@ def list_asha_tasks():
     return [dict(r) for r in rows]
 
 
+@app.delete("/api/asha/tasks/{task_id}")
+def delete_asha_task(task_id: str):
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute(
+        _q("DELETE FROM asha_tasks WHERE task_id = ? OR visit_uuid = ?"),
+        (task_id, task_id),
+    )
+    removed = cur.rowcount
+    conn.commit()
+    conn.close()
+    return {"deleted": True, "task_id": task_id, "removed_count": removed}
+
+
 @app.post("/api/asha/tasks/{task_id}/checkin")
 def submit_asha_checkin(task_id: str, checkin: AshaCheckInRequest):
     conn = get_db()

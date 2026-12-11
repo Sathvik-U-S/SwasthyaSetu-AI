@@ -399,6 +399,19 @@ export default function RoleLoginGate({ onLogin, isDark = false, onToggleTheme }
               )}
             </button>
           </div>
+
+          <div className="flex items-center justify-between gap-2 pt-1 text-xs text-slate-500 dark:text-slate-400">
+            <span>Trouble logging in?</span>
+            <a
+              href="https://www.mohfw.gov.in/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-[#F26A0F] text-[#F26A0F] font-semibold inline-flex items-center gap-1.5 transition"
+            >
+              Troubleshoot
+              <ArrowRight className="w-3.5 h-3.5" />
+            </a>
+          </div>
         </div>
       </div>
     </div>

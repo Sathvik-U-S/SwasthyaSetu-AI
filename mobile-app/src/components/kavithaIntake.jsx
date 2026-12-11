@@ -180,6 +180,7 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
   const audioChunksRef = useRef([]);
   const [registryCount, setRegistryCount] = useState(() => getAllPatients().length);
   const scannerRef = useRef(null);
+  const scanHandledRef = useRef(false);
 
   useEffect(() => {
     if (!patient.abha_id) return;
@@ -195,19 +196,52 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
 
   const stopScanner = async () => {
     const qr = scannerRef.current;
-    if (!qr) return;
-    try {
-      if (qr.isScanning) {
-        await qr.stop();
-      }
-      qr.clear();
-    } catch {
-      // Ignore cleanup errors
-    }
     scannerRef.current = null;
+    if (qr) {
+      try {
+        if (qr.isScanning) {
+          await qr.stop();
+        }
+        qr.clear();
+      } catch {
+        // Ignore cleanup errors
+      }
+    }
+    try {
+      document.querySelectorAll('#abha-qr-reader video').forEach((video) => {
+        const stream = video.srcObject;
+        if (stream && typeof stream.getTracks === 'function') {
+          stream.getTracks().forEach((track) => track.stop());
+        }
+        video.srcObject = null;
+      });
+    } catch {
+      // Ignore stream cleanup errors
+    }
   };
 
+  function isValidAbhaQr(rawText) {
+    const text = String(rawText || '').trim();
+    if (!text) return false;
+    if (/^\d{2}-\d{4}-\d{4}-\d{4}$/.test(text) || /^\d{14}$/.test(text) || /^TMP-\d+$/i.test(text)) {
+      return true;
+    }
+    try {
+      const parsed = JSON.parse(text);
+      return Boolean(parsed && typeof parsed === 'object' && (parsed.hidn || parsed.abha_id || parsed.hid || parsed.name));
+    } catch {
+      return false;
+    }
+  }
+
   function triggerVerificationSequence(decodedText) {
+    if (!isValidAbhaQr(decodedText)) {
+      stopScanner();
+      setScannerOpen(false);
+      setScanStage('scanning');
+      setScanBanner('Invalid QR: Scanned code is not a valid ABHA Health Card QR.');
+      return;
+    }
     setScanStage('verifying');
     setTimeout(() => {
       setScanStage('verified');
@@ -251,6 +285,7 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
 
         await stopScanner();
         if (cancelled) return;
+        scanHandledRef.current = false;
 
         const qr = new Html5Qrcode('abha-qr-reader');
         scannerRef.current = qr;
@@ -259,6 +294,8 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
           preferred,
           { fps: 12, qrbox: { width: 220, height: 220 }, aspectRatio: 1.0 },
           (decodedText) => {
+            if (scanHandledRef.current) return;
+            scanHandledRef.current = true;
             stopScanner();
             triggerVerificationSequence(decodedText);
           },
@@ -949,13 +986,25 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
             <label className="block text-xs font-semibold text-slate-600 mb-1">
               {t.mobileLabel}
             </label>
-            <input
-              type="text"
-              placeholder="10-digit mobile"
-              value={patient.mobile}
-              onChange={(e) => setPatient({ ...patient, mobile: e.target.value })}
-              className="w-full rounded-xl border border-slate-300 px-3 py-2"
-            />
+            <div className="flex items-center rounded-xl border border-slate-300 overflow-hidden focus-within:border-teal-600">
+              <span className="px-3 py-2 bg-slate-100 text-slate-700 font-semibold text-xs border-r border-slate-300 select-none">
+                +91
+              </span>
+              <input
+                type="tel"
+                inputMode="numeric"
+                maxLength={10}
+                placeholder="10-digit mobile"
+                value={String(patient.mobile || '').replace(/^\+?91/, '').replace(/\D/g, '').slice(0, 10)}
+                onChange={(e) =>
+                  setPatient({
+                    ...patient,
+                    mobile: e.target.value.replace(/\D/g, '').slice(0, 10),
+                  })
+                }
+                className="w-full px-3 py-2 focus:outline-none"
+              />
+            </div>
           </div>
           <div>
             <label className="block text-xs font-semibold text-slate-600 mb-1">{t.ageLabel}</label>

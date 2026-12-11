@@ -18,6 +18,7 @@ import {
   Sparkles,
   Check,
   Edit3,
+  Trash2,
 } from 'lucide-react';
 import { getAllPatients, getAllVisits } from '../db/localStore';
 import IvrReminderModal from './IvrReminderModal';
@@ -387,6 +388,7 @@ export default function AshaDashboard({ apiBase, airplaneMode, visits = [], lang
       const matchedPatient = patientByAbha.get(task.abha_id) || null;
       const key = task.visit_uuid || task.task_id;
       const localOverride = localAshaState[key] || localAshaState[task.task_id];
+      if (localOverride?.dismissed) continue;
       const useOverride =
         localOverride &&
         (localOverride.pendingSync ||
@@ -653,6 +655,38 @@ export default function AshaDashboard({ apiBase, airplaneMode, visits = [], lang
     setSubmittingKey(null);
   }
 
+  async function handleRemoveFollowup(item) {
+    const targetId = item.task_id || item.visit_uuid || item.key;
+    const nowIso = new Date().toISOString();
+
+    setLocalAshaState((prev) => {
+      const next = {
+        ...prev,
+        [item.key]: { ...(prev[item.key] || {}), dismissed: true, updated_at: nowIso },
+      };
+      if (item.task_id) {
+        next[item.task_id] = { ...(prev[item.task_id] || {}), dismissed: true, updated_at: nowIso };
+      }
+      saveLocalAshaState(next);
+      return next;
+    });
+
+    setBackendTasks((prev) =>
+      prev.filter((t) => t.task_id !== item.task_id && t.visit_uuid !== item.visit_uuid)
+    );
+
+    if (!airplaneMode && apiBase && targetId) {
+      try {
+        await fetch(`${apiBase}/api/asha/tasks/${encodeURIComponent(targetId)}`, {
+          method: 'DELETE',
+        });
+        await fetchTasks();
+      } catch {
+        // Offline or server unreachable: keep removed locally
+      }
+    }
+  }
+
   async function handleCopyOrShareReferral(item, mode = 'copy') {
     const activePhc = {
       name: item.phc_name || phcContact.name,
@@ -893,6 +927,15 @@ export default function AshaDashboard({ apiBase, airplaneMode, visits = [], lang
                     <span className="text-xs font-semibold text-slate-600">
                       {item.village}
                     </span>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveFollowup(item)}
+                      className="px-2 py-1 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-semibold inline-flex items-center gap-1 transition cursor-pointer"
+                      title="Remove from ASHA Follow-Up"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                      Remove
+                    </button>
                   </div>
                   <div className="flex flex-wrap items-center gap-2 text-xs text-slate-700">
                     <span className="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 font-mono font-semibold text-slate-800">
