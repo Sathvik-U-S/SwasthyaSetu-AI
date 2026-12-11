@@ -79,6 +79,7 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
   const [lastTriageResult, setLastTriageResult] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isListening, setIsListening] = useState(false);
+  const [isTranscribing, setIsTranscribing] = useState(false);
   const [voiceError, setVoiceError] = useState('');
   const mediaRecorderRef = useRef(null);
   const audioChunksRef = useRef([]);
@@ -331,6 +332,7 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
       };
       recorder.onstop = async () => {
         stream.getTracks().forEach((t) => t.stop());
+        setIsTranscribing(true);
         const blob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
         const fd = new FormData();
         fd.append('audio', blob, 'asha_note.webm');
@@ -349,6 +351,8 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
           }
         } catch (err) {
           setVoiceError('Could not reach backend Whisper ASR. Ensure backend is running.');
+        } finally {
+          setIsTranscribing(false);
         }
       };
       mediaRecorderRef.current = recorder;

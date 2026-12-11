@@ -72,6 +72,7 @@ export default function DoctorQueue({ visits, onVisitsUpdated }) {
   const [rxDrafts, setRxDrafts] = useState({});
   const [transcripts, setTranscripts] = useState({});
   const [recordingId, setRecordingId] = useState(null);
+  const [transcribingId, setTranscribingId] = useState(null);
   const [voiceError, setVoiceError] = useState('');
   const mediaRecorderRef = useRef(null);
   const audioChunksRef = useRef([]);
@@ -204,6 +205,7 @@ export default function DoctorQueue({ visits, onVisitsUpdated }) {
       };
       recorder.onstop = async () => {
         stream.getTracks().forEach((t) => t.stop());
+        setTranscribingId(visit.visit_uuid);
         const blob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
         const fd = new FormData();
         fd.append('audio', blob, 'doctor_rx.webm');
@@ -224,6 +226,8 @@ export default function DoctorQueue({ visits, onVisitsUpdated }) {
           }
         } catch {
           setVoiceError('Could not reach backend Whisper ASR. Use Demo Voice Clip or type Rx below.');
+        } finally {
+          setTranscribingId(null);
         }
       };
       mediaRecorderRef.current = recorder;
@@ -839,7 +843,11 @@ export default function DoctorQueue({ visits, onVisitsUpdated }) {
                     >
                       {recordingId === v.visit_uuid ? (
                         <>
-                          <MicOff className="w-3.5 h-3.5" /> Stop Mic
+                          <MicOff className="w-3.5 h-3.5" /> Recording... Click to Stop
+                        </>
+                      ) : transcribingId === v.visit_uuid ? (
+                        <>
+                          <Mic className="w-3.5 h-3.5 animate-pulse" /> Transcribing (~3-4s)...
                         </>
                       ) : (
                         <>
