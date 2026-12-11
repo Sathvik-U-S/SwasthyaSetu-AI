@@ -177,8 +177,19 @@ async def voice_upload_test(audio: UploadFile = File(...)):
         with tempfile.NamedTemporaryFile(delete=False, suffix=".webm") as tmp:
             tmp.write(data)
             tmp_path = tmp.name
+        import av
+        import numpy as np
+
+        container = av.open(tmp_path)
+        resampler = av.audio.resampler.AudioResampler(format="fltp", layout="mono", rate=16000)
+        chunks = []
+        for frame in container.decode(audio=0):
+            for resampled in resampler.resample(frame):
+                chunks.append(resampled.to_ndarray().flatten())
+        audio_np = np.concatenate(chunks).astype(np.float32) if chunks else np.zeros(0, dtype=np.float32)
+
         model = get_whisper_model()
-        segments, info = model.transcribe(tmp_path, beam_size=1)
+        segments, info = model.transcribe(audio_np, beam_size=1)
         transcript = " ".join(seg.text.strip() for seg in segments).strip()
         return {
             "audio_captured": True,
