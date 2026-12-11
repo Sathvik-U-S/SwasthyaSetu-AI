@@ -1,0 +1,62 @@
+{
+  "features": [
+    "age",
+    "gender_code",
+    "systolic_bp",
+    "diastolic_bp",
+    "random_glucose",
+    "spo2",
+    "symptom_severity_score",
+    "bp_sys_delta",
+    "glucose_delta",
+    "days_since_last_visit",
+    "missed_doses_7d",
+    "days_overdue_refill",
+    "adherence_ratio"
+  ],
+  "feature_labels": {
+    "age": "Patient age risk factor",
+    "gender_code": "Demographic baseline",
+    "systolic_bp": "Elevated systolic blood pressure",
+    "diastolic_bp": "Elevated diastolic blood pressure",
+    "random_glucose": "High blood glucose reading",
+    "spo2": "Low blood oxygen (SpO2)",
+    "symptom_severity_score": "Active clinical symptoms reported",
+    "bp_sys_delta": "Upward systolic BP surge since last visit",
+    "glucose_delta": "Sharp blood sugar spike since last visit",
+    "days_since_last_visit": "Long gap since previous checkup",
+    "missed_doses_7d": "Missed daily tablets in past 7 days",
+    "days_overdue_refill": "Overdue for medicine refill",
+    "adherence_ratio": "Low overall medication consistency"
+  },
+  "baseline_means": {
+    "age": 44.97,
+    "gender_code": 0.42,
+    "systolic_bp": 128.94,
+    "diastolic_bp": 80.21,
+    "random_glucose": 136.99,
+    "spo2": 97.26,
+    "symptom_severity_score": 1.0,
+    "bp_sys_delta": 3.9,
+    "glucose_delta": 8.28,
+    "days_since_last_visit": 33.92,
+    "missed_doses_7d": 1.75,
+    "days_overdue_refill": 5.64,
+    "adherence_ratio": 0.63
+  },
+  "global_shap_importance": {
+    "age": 0.3282,
+    "gender_code": 0.0015,
+    "systolic_bp": 0.6973,
+    "diastolic_bp": 0.2166,
+    "random_glucose": 0.511,
+    "spo2": 0.2003,
+    "symptom_severity_score": 1.0133,
+    "bp_sys_delta": 0.3266,
+    "glucose_delta": 0.519,
+    "days_since_last_visit": 0.0797,
+    "missed_doses_7d": 0.031,
+    "days_overdue_refill": 0.9457,
+    "adherence_ratio": 1.1042
+  }
+}
