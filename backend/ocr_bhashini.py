@@ -153,13 +153,18 @@ class VoiceCheckRequest(BaseModel):
 
 
 _whisper_model = None
+MEDICAL_PROMPT = (
+    "Patient vitals, BP, blood sugar, dizziness, chest pain, "
+    "Tablet Metformin 500 mg, Amlodipine 5 mg, Telmisartan 40 mg, "
+    "Glimepiride, Atorvastatin, Paracetamol, OD, BD, TDS, ASHA follow-up."
+)
 
 
 def get_whisper_model():
     global _whisper_model
     if _whisper_model is None:
         from faster_whisper import WhisperModel
-        _whisper_model = WhisperModel("tiny", device="cpu", compute_type="int8")
+        _whisper_model = WhisperModel("small", device="cpu", compute_type="int8")
     return _whisper_model
 
 
@@ -190,7 +195,7 @@ async def voice_upload_test(audio: UploadFile = File(...)):
         audio_np = np.concatenate(chunks).astype(np.float32) if chunks else np.zeros(0, dtype=np.float32)
 
         model = get_whisper_model()
-        segments, info = model.transcribe(audio_np, beam_size=1)
+        segments, info = model.transcribe(audio_np, beam_size=3, initial_prompt=MEDICAL_PROMPT)
         transcript = " ".join(seg.text.strip() for seg in segments).strip()
         return {
             "audio_captured": True,
