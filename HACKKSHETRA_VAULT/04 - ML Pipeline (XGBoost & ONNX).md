@@ -26,11 +26,20 @@ Related: [[00 - Index]] | [[01 - Architecture Overview]] | [[02 - Mobile App (Ed
 12. `days_overdue_refill`
 13. `adherence_ratio`
 
-### 3. Training & ONNX Export (`train_and_export(df)`)
-- Trains `xgb.XGBClassifier(n_estimators=100, max_depth=4, learning_rate=0.08)` on `df[FEATURES].astype(np.float32).to_numpy()`.
-- Converts to ONNX (`opset 12`, `ai.onnx.ml: 2`, `zipmap=False`) via `skl2onnx` + `onnxmltools` (`convert_xgboost`).
-- Validates 4 clinical test vectors with `onnxruntime` and computes global SHAP importances via `shap.TreeExplainer`.
-- Outputs `artifacts/triage_model.onnx` & `artifacts/model_metadata.json`, and copies both to `mobile-app/public/triage_model.onnx` and `mobile-app/src/model_metadata.json`.
+### 3. XGBoost Architecture, Hyperparameters & ONNX Export (`train_and_export(df)`)
+- **What XGBoost Is**: Extreme Gradient Boosting (`xgb.XGBClassifier`) — an ensemble of sequential decision trees where each new tree corrects the residual errors of prior trees using gradient descent on log-loss (`binary:logistic`).
+- **Why XGBoost for Rural Triage**: Handles tabular clinical vitals + missing/zeroed first-visit deltas natively, trains in <1s, and exports to a tiny, deterministic **ONNX** graph (`triage_model.onnx`) that runs in milliseconds on budget Android CPUs with zero internet.
+- **Exact Hyperparameters**:
+  - `n_estimators = 100` (100 boosted trees)
+  - `max_depth = 4` (shallow trees to prevent overfitting on 4,000 camp samples)
+  - `learning_rate = 0.08` (shrinkage per boosting step)
+  - Input matrix: `df[FEATURES].astype(np.float32).to_numpy()` (required so `onnxmltools` maps features to `f0..f12` without name errors)
+- **ONNX Conversion & Validation**:
+  - Converted via `skl2onnx` + `onnxmltools` (`convert_xgboost`, `opset 12`, `ai.onnx.ml: 2`, `zipmap=False`).
+  - Validated against 4 clinical test vectors with `onnxruntime` and evaluated with `roc_auc_score` + `shap.TreeExplainer`.
+  - Outputs `artifacts/triage_model.onnx` & `artifacts/model_metadata.json`, copied to `mobile-app/public/triage_model.onnx` and `mobile-app/src/model_metadata.json`.
+- **On-Device Explainability (Exact SHAP Ablation in `triageEngine.js`)**:
+  - Computes full risk probability `pFull` and healthy baseline `pBase`, then runs **exact single-feature ablation** across all 13 features (`pFull - pAblated`, scaled to `pFull - pBase`) to surface the top-4 plain-English risk drivers.
 
 ### 4. Seed Data & QR Cards (`generate_seed_and_qrs()`)
 - Generates `artifacts/seed_patients.json` and 3 ABHA QR PNGs in `artifacts/qr_cards/`:
