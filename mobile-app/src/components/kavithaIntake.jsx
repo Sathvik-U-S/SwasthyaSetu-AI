@@ -179,6 +179,19 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
   const mediaRecorderRef = useRef(null);
   const audioChunksRef = useRef([]);
   const [registryCount, setRegistryCount] = useState(() => getAllPatients().length);
+
+  useEffect(() => {
+    if (typeof navigator !== 'undefined' && !navigator.onLine) return;
+    fetch(`${API_BASE}/api/privacy-inspector`)
+      .then((r) => (r.ok ? r.json() : []))
+      .then((records) => {
+        if (Array.isArray(records) && records.length > 0) {
+          const uniqueAbhas = new Set(records.map((rec) => rec.raw_payload?.abha_id).filter(Boolean));
+          setRegistryCount(Math.max(getAllPatients().length, uniqueAbhas.size || records.length));
+        }
+      })
+      .catch(() => {});
+  }, []);
   const scannerRef = useRef(null);
 
   useEffect(() => {
@@ -721,68 +734,61 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
         {showPresets && (
           <div className="mb-4 p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center gap-2">
             <span className="text-[11px] font-semibold text-slate-500">
-              Seeded Longitudinal History Cases:
+              Demo Edge-Case Patients (7):
             </span>
-            {seededPatients[0] && (
+            {[
+              {
+                label: '1. Acute HTN Crisis (Swaroop, 62y)',
+                cls: 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100',
+                patient: { abha_id: '91-1001-2001-3001', abha_address: 'swaroop@abdm', name: 'Swaroop', gender: 'M', dob: '1964-04-12', mobile: '9845011001' },
+                vitals: { systolic_bp: 188, diastolic_bp: 112, random_glucose: 265, spo2: 95, symptom_severity_score: 2, symptoms_text: 'Dizziness, headache', missed_doses_7d: 5, days_overdue_refill: 15 },
+              },
+              {
+                label: '2. Silent Drift (Shishir, 58y)',
+                cls: 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100',
+                patient: { abha_id: '91-1002-2002-3002', abha_address: 'shishir@abdm', name: 'Shishir', gender: 'M', dob: '1968-07-20', mobile: '9845011002' },
+                vitals: { systolic_bp: 152, diastolic_bp: 94, random_glucose: 194, spo2: 98, symptom_severity_score: 0, symptoms_text: 'Asymptomatic — silent drift', missed_doses_7d: 4, days_overdue_refill: 8 },
+              },
+              {
+                label: '3. Hypoglycemia <70 (Pannaga, 54y)',
+                cls: 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100',
+                patient: { abha_id: '91-1003-2003-3003', abha_address: 'pannaga@abdm', name: 'Pannaga', gender: 'F', dob: '1972-02-14', mobile: '9845011003' },
+                vitals: { systolic_bp: 112, diastolic_bp: 72, random_glucose: 52, spo2: 97, symptom_severity_score: 3, symptoms_text: 'Sweating, tremors, confusion', missed_doses_7d: 1, days_overdue_refill: 0 },
+              },
+              {
+                label: '4. Critical Hypoxia <=90% (Chinmai, 65y)',
+                cls: 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100',
+                patient: { abha_id: '91-1004-2004-3004', abha_address: 'chinmai@abdm', name: 'Chinmai', gender: 'F', dob: '1961-11-05', mobile: '9845011004' },
+                vitals: { systolic_bp: 138, diastolic_bp: 86, random_glucose: 145, spo2: 86, symptom_severity_score: 3, symptoms_text: 'Breathlessness on exertion', missed_doses_7d: 2, days_overdue_refill: 3 },
+              },
+              {
+                label: '5. Hypotensive Shock <90 (Ashwin, 48y)',
+                cls: 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100',
+                patient: { abha_id: '91-1005-2005-3005', abha_address: 'ashwin@abdm', name: 'Ashwin', gender: 'M', dob: '1978-09-18', mobile: '9845011005' },
+                vitals: { systolic_bp: 82, diastolic_bp: 54, random_glucose: 108, spo2: 95, symptom_severity_score: 3, symptoms_text: 'Fainting episode, cold extremities', missed_doses_7d: 0, days_overdue_refill: 0 },
+              },
+              {
+                label: '6. Moderate Gap (Dheemanth, 45y)',
+                cls: 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100',
+                patient: { abha_id: '91-1006-2006-3006', abha_address: 'dheemanth@abdm', name: 'Dheemanth', gender: 'M', dob: '1981-05-09', mobile: '9845011006' },
+                vitals: { systolic_bp: 148, diastolic_bp: 92, random_glucose: 168, spo2: 98, symptom_severity_score: 1, symptoms_text: 'Mild fatigue, skipped evening dose', missed_doses_7d: 3, days_overdue_refill: 5 },
+              },
+              {
+                label: '7. Routine Baseline (Abhiram, 34y)',
+                cls: 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100',
+                patient: { abha_id: '91-1007-2007-3007', abha_address: 'abhiram@abdm', name: 'Abhiram', gender: 'M', dob: '1992-01-22', mobile: '9845011007' },
+                vitals: { systolic_bp: 118, diastolic_bp: 76, random_glucose: 102, spo2: 99, symptom_severity_score: 0, symptoms_text: 'Routine checkup — no complaints', missed_doses_7d: 0, days_overdue_refill: 0 },
+              },
+            ].map((item) => (
               <button
+                key={item.label}
                 type="button"
-                onClick={() =>
-                  loadLongitudinalScenario(seededPatients[0], {
-                    systolic_bp: 170,
-                    diastolic_bp: 105,
-                    random_glucose: 265,
-                    spo2: 96,
-                    symptom_severity_score: 2,
-                    symptoms_text: 'Dizziness when standing, mild fatigue',
-                    missed_doses_7d: 5,
-                    days_overdue_refill: 15,
-                  })
-                }
-                className="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-xs font-semibold hover:bg-rose-100"
+                onClick={() => loadLongitudinalScenario(item.patient, item.vitals)}
+                className={`px-2.5 py-1 rounded-lg border text-xs font-semibold ${item.cls}`}
               >
-                1. Acute Surge (Ramesh, 62y)
+                {item.label}
               </button>
-            )}
-            {seededPatients[1] && (
-              <button
-                type="button"
-                onClick={() =>
-                  loadLongitudinalScenario(seededPatients[1], {
-                    systolic_bp: 142,
-                    diastolic_bp: 90,
-                    random_glucose: 194,
-                    spo2: 98,
-                    symptom_severity_score: 0,
-                    symptoms_text: 'Asymptomatic — silent glycemic & BP drift',
-                    missed_doses_7d: 4,
-                    days_overdue_refill: 8,
-                  })
-                }
-                className="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold hover:bg-amber-100"
-              >
-                2. Silent Drift (Lakshmi, 58y)
-              </button>
-            )}
-            {seededPatients[2] && (
-              <button
-                type="button"
-                onClick={() =>
-                  loadLongitudinalScenario(seededPatients[2], {
-                    systolic_bp: 118,
-                    diastolic_bp: 78,
-                    random_glucose: 108,
-                    spo2: 99,
-                    symptom_severity_score: 0,
-                    symptoms_text: 'Routine screening check',
-                    missed_doses_7d: 0,
-                    days_overdue_refill: 0,
-                  })
-                }
-                className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold hover:bg-emerald-100"
-              >
-                3. Routine Baseline (Arjun, 34y)
-              </button>
-            )}
+            ))}
           </div>
         )}
 

@@ -18,6 +18,7 @@
 - [[10 - Architecture Bottlenecks & Stack Alternatives]] — Deep bottleneck analysis & better tech-stack alternatives
 - [[11 - Triage Engine Stress Test & Safety Guardrails]] — XGBoost extreme-input stress test, U-shaped retraining, and physiological bounds
 - [[12 - Future High-Impact Features & Innovations]] — 13 practical, high-impact rural healthcare features to add next
+- [[13 - Judge Demo Patients & Edge Cases]] — 7 named demo patients (Swaroop, Shishir, Pannaga, Chinmai, Ashwin, Dheemanth, Abhiram) & edge cases
 
 ## Target Users & Closed-Loop Workflow
 
