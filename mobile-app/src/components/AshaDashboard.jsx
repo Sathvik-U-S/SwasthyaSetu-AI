@@ -693,7 +693,7 @@ export default function AshaDashboard({ apiBase, airplaneMode, visits = [], lang
   return (
     <div className="space-y-4">
       {/* Header & Queue Summary */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-4">
+      <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <div className="flex flex-wrap items-center gap-2">
@@ -763,7 +763,7 @@ export default function AshaDashboard({ apiBase, airplaneMode, visits = [], lang
                     : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
                 }`}
               >
-                <span>{tab.label}</span>
+                <span>{ashaT[tab.id] || tab.label}</span>
                 <span
                   className={`px-1.5 py-0.2 rounded-full text-[11px] ${
                     active ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-800'
@@ -828,7 +828,7 @@ export default function AshaDashboard({ apiBase, airplaneMode, visits = [], lang
 
       {/* Empty State */}
       {filteredPatients.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-2">
+        <div className="bg-white rounded-xl border border-slate-200 p-8 text-center space-y-2">
           <Clock className="w-9 h-9 text-slate-400 mx-auto" />
           <h3 className="text-sm font-bold text-slate-900">
             {counts.all === 0
@@ -879,7 +879,7 @@ export default function AshaDashboard({ apiBase, airplaneMode, visits = [], lang
           return (
             <div
               key={item.key}
-              className={`bg-white rounded-2xl border p-4 sm:p-5 shadow-sm space-y-4 ${
+              className={`bg-white rounded-xl border p-4 sm:p-5 shadow-sm space-y-4 ${
                 isUrgent ? 'border-rose-400 ring-2 ring-rose-100' : 'border-slate-200'
               }`}
             >
@@ -947,13 +947,13 @@ export default function AshaDashboard({ apiBase, airplaneMode, visits = [], lang
                   <p className="text-[10px] text-slate-500">Pulse Oximetry</p>
                 </div>
 
-                <div className="rounded-xl bg-slate-900 text-white p-2.5 flex flex-col justify-between">
-                  <p className="text-[11px] font-bold text-slate-300 uppercase flex items-center gap-1">
-                    <Activity className="w-3 h-3 text-teal-400" />
+                <div className="rounded-xl bg-white border border-slate-200 p-2.5 flex flex-col justify-between">
+                  <p className="text-[11px] font-bold text-slate-500 uppercase flex items-center gap-1">
+                    <Activity className="w-3 h-3 text-[#FF6B00]" />
                     XGBoost Risk
                   </p>
                   <div className="flex items-center justify-between gap-1 mt-0.5">
-                    <span className="text-base font-extrabold">
+                    <span className="text-base font-extrabold text-slate-900">
                       {(item.risk_score * 100).toFixed(0)}%
                     </span>
                     <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${riskBadge}`}>
@@ -964,10 +964,10 @@ export default function AshaDashboard({ apiBase, airplaneMode, visits = [], lang
               </div>
 
               {/* Top 3 SHAP Reason Drivers */}
-              <div className="rounded-xl bg-indigo-50/60 border border-indigo-200 p-3 space-y-2">
+              <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-xs font-bold text-indigo-950 flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
+                  <p className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5 text-[#FF6B00]" />
                     Top 3 SHAP Reason Drivers
                   </p>
                   <span className="text-[11px] font-semibold text-slate-700">
@@ -1006,19 +1006,19 @@ export default function AshaDashboard({ apiBase, airplaneMode, visits = [], lang
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold inline-flex items-center gap-1.5 transition"
+                  className="h-10 px-3.5 rounded-xl bg-white hover:bg-orange-50/60 text-slate-800 border border-slate-200 hover:border-[#FF6B00] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap transition"
                 >
-                  <MessageCircle className="w-4 h-4 shrink-0" />
-                  WhatsApp Alert
+                  <MessageCircle className="w-4 h-4 text-[#FF6B00] shrink-0" />
+                  {ashaT.whatsapp}
                 </a>
 
                 <button
                   type="button"
                   onClick={() => setIvrTarget(item)}
-                  className="h-10 px-3.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-900 border border-teal-300 text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap transition cursor-pointer"
+                  className="h-10 px-3.5 rounded-xl bg-white hover:bg-orange-50/60 text-slate-800 border border-slate-200 hover:border-[#FF6B00] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap transition cursor-pointer"
                 >
-                  <PhoneCall className="w-4 h-4 text-teal-700 shrink-0" />
-                  IVR Call
+                  <PhoneCall className="w-4 h-4 text-[#FF6B00] shrink-0" />
+                  {ashaT.ivr}
                 </button>
 
                 {!isHighDanger && (
@@ -1137,9 +1137,9 @@ export default function AshaDashboard({ apiBase, airplaneMode, visits = [], lang
                     type="button"
                     disabled={submittingKey === item.key}
                     onClick={() => handleOutcomeAction(item, 'stabilizing')}
-                    className="h-10 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-60 text-white text-xs font-bold flex items-center justify-center gap-2 whitespace-nowrap transition cursor-pointer"
+                    className="h-10 px-4 rounded-xl bg-white hover:bg-orange-50/60 disabled:opacity-60 text-slate-800 border border-slate-300 hover:border-[#FF6B00] text-xs font-semibold flex items-center justify-center gap-2 whitespace-nowrap transition cursor-pointer"
                   >
-                    <CheckCircle2 className="w-4 h-4 shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-[#FF6B00] shrink-0" />
                     {submittingKey === item.key ? 'Saving...' : 'Stabilizing'}
                   </button>
 
@@ -1147,7 +1147,7 @@ export default function AshaDashboard({ apiBase, airplaneMode, visits = [], lang
                     type="button"
                     disabled={submittingKey === item.key}
                     onClick={() => handleOutcomeAction(item, 'urgent')}
-                    className="h-10 px-4 rounded-xl bg-rose-700 hover:bg-rose-800 disabled:opacity-60 text-white text-xs font-bold flex items-center justify-center gap-2 whitespace-nowrap transition cursor-pointer"
+                    className="h-10 px-4 rounded-xl bg-[#FF6B00] hover:bg-[#E66000] disabled:opacity-60 text-white text-xs font-semibold flex items-center justify-center gap-2 whitespace-nowrap transition cursor-pointer"
                   >
                     <AlertTriangle className="w-4 h-4 shrink-0" />
                     {submittingKey === item.key ? 'Escalating...' : 'PHC Urgent'}
@@ -1158,7 +1158,7 @@ export default function AshaDashboard({ apiBase, airplaneMode, visits = [], lang
               {/* 1-Tap 108 / PHC Emergency Referral Card */}
               {showReferralCard && (
                 <div
-                  className={`rounded-2xl border-2 p-4 space-y-3 ${
+                  className={`rounded-xl border-2 p-4 space-y-3 ${
                     isUrgent
                       ? 'bg-rose-950 text-white border-rose-500 shadow-md'
                       : 'bg-rose-50 text-rose-950 border-rose-400'

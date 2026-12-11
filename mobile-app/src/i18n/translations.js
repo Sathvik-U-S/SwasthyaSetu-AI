@@ -1,4 +1,4 @@
-﻿export const INDIC_LANGUAGES = [
+export const INDIC_LANGUAGES = [
   { code: 'en', nativeLabel: 'English', speechLocale: 'en-IN' },
   { code: 'kn', nativeLabel: 'ಕನ್ನಡ', speechLocale: 'kn-IN' },
   { code: 'hi', nativeLabel: 'हिन्दी', speechLocale: 'hi-IN' },
@@ -304,3 +304,15 @@ export const TRANSLATIONS = {
     submittingBtn: 'অন-ডিভাইস AI বিশ্লেষণ চলছে...',
   },
 };
+
+export function useTranslation(lang = 'en') {
+  const dict = TRANSLATIONS[lang] || TRANSLATIONS.en;
+  const t = (key, vars = {}) => {
+    let str = dict[key] ?? TRANSLATIONS.en[key] ?? key;
+    for (const [k, v] of Object.entries(vars)) {
+      str = str.replace(new RegExp(`\\{${k}\\}`, 'g'), String(v));
+    }
+    return str;
+  };
+  return { t, dict };
+}

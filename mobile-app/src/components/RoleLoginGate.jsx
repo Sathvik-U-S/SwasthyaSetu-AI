@@ -3,9 +3,9 @@ import {
   Activity,
   ArrowRight,
   Check,
+  ChevronDown,
   Eye,
   EyeOff,
-  Globe,
   KeyRound,
   Loader2,
   Lock,
@@ -14,6 +14,7 @@ import {
   UserCheck,
 } from 'lucide-react';
 import DayNightThemeToggle from './DayNightThemeToggle';
+import LanguageDropdown from './LanguageDropdown';
 import { INDIC_LANGUAGES } from '../i18n/translations';
 
 const LOGIN_I18N = {
@@ -212,43 +213,51 @@ export default function RoleLoginGate({ onLogin, isDark = false, onToggleTheme }
   };
 
   return (
-    <div className="min-h-screen w-full flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-200">
-      {/* Login Form */}
-      <div className="flex-1 flex flex-col justify-between p-6 sm:p-10">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-[10px] bg-[#F26A0F] flex items-center justify-center">
-              <Activity className="w-4 h-4 text-white" />
-            </div>
-            <span className="text-sm font-bold">SwasthyaSetu AI</span>
-          </div>
+    <div
+      className={`min-h-screen w-full flex items-center justify-center p-4 transition-colors duration-200 ${
+        isDark ? 'bg-slate-950 text-slate-100' : 'text-slate-900'
+      }`}
+      style={
+        isDark
+          ? undefined
+          : { background: 'radial-gradient(circle at top, #FFF3E8 0%, #F8FAFC 65%)' }
+      }
+    >
+      <div className="w-full max-w-md rounded-xl shadow-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+        {/* 4px Tangerine Top Accent Bar */}
+        <div className="h-1 w-full bg-[#FF6B00]" />
 
-          <div className="flex items-center gap-2">
-            <div className="inline-flex items-center gap-1.5 h-10 px-3 rounded-[10px] border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold">
-              <Globe className="w-4 h-4 text-[#F26A0F] shrink-0" />
-              <select
-                aria-label="Login Language Selector"
+        <div className="p-6 sm:p-7 space-y-5">
+          {/* Top Row: Portal Badge + Language + Day/Night Toggle */}
+          <div className="flex items-center justify-between gap-2">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-[#FFF7ED] dark:bg-[#FF6B00]/15 border border-[#FF6B00]/35 text-[#FF6B00] text-xs font-semibold whitespace-nowrap">
+              <Lock className="w-3.5 h-3.5 shrink-0" />
+              {copy.portal}
+            </div>
+
+            <div className="flex items-center gap-2">
+              <LanguageDropdown
                 value={lang}
-                onChange={(e) => setLang(e.target.value)}
-                className="bg-transparent focus:outline-none cursor-pointer text-xs font-semibold text-slate-800 dark:text-slate-100"
-              >
-                {INDIC_LANGUAGES.map((l) => (
-                  <option key={l.code} value={l.code} className="bg-white dark:bg-slate-900">
-                    {l.nativeLabel}
-                  </option>
-                ))}
-              </select>
+                onChange={setLang}
+                ariaLabel="Login Language Selector"
+              />
+              {onToggleTheme && (
+                <DayNightThemeToggle isDark={isDark} onToggle={onToggleTheme} className="w-12 h-6" />
+              )}
             </div>
-            {onToggleTheme && <DayNightThemeToggle isDark={isDark} onToggle={onToggleTheme} />}
           </div>
-        </div>
 
-        <div className="w-full max-w-md mx-auto my-auto py-8 space-y-6">
-          <div className="space-y-1">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-              {copy.signIn}
-            </h1>
-            <p className="text-sm text-slate-600 dark:text-slate-400">{copy.tagline}</p>
+          {/* Brand Header */}
+          <div className="text-center space-y-2 pt-1">
+            <div className="w-11 h-11 mx-auto rounded-md bg-[#FF6B00] text-white flex items-center justify-center shadow-md shadow-[#FF6B00]/25">
+              <Activity className="w-6 h-6" />
+            </div>
+            <div>
+              <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                Swasthya<span className="text-[#FF6B00]">Setu</span> AI
+              </h1>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{copy.tagline}</p>
+            </div>
           </div>
 
           {/* Role Selection Cards */}
@@ -304,7 +313,7 @@ export default function RoleLoginGate({ onLogin, isDark = false, onToggleTheme }
                   value={userId}
                   onChange={(e) => setUserId(e.target.value)}
                   placeholder={cfg.idPlaceholder}
-                  className="w-full h-12 pl-10 pr-3.5 rounded-[10px] border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#F26A0F] focus:ring-2 focus:ring-[#F26A0F]/20"
+                  className="w-full h-12 pl-10 pr-3.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#F26A0F] focus:ring-2 focus:ring-[#F26A0F]/20"
                   required
                 />
               </div>
@@ -325,7 +334,7 @@ export default function RoleLoginGate({ onLogin, isDark = false, onToggleTheme }
                   value={secret}
                   onChange={(e) => setSecret(e.target.value)}
                   placeholder={cfg.secretPlaceholder}
-                  className="w-full h-12 pl-10 pr-11 rounded-[10px] border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#F26A0F] focus:ring-2 focus:ring-[#F26A0F]/20"
+                  className="w-full h-12 pl-10 pr-11 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#F26A0F] focus:ring-2 focus:ring-[#F26A0F]/20"
                   required
                 />
                 <button
@@ -342,7 +351,7 @@ export default function RoleLoginGate({ onLogin, isDark = false, onToggleTheme }
             {error && (
               <div
                 role="alert"
-                className="text-xs text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 rounded-[10px] px-3 py-2.5 font-medium"
+                className="text-xs text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 rounded-lg px-3 py-2.5 font-medium"
               >
                 {error}
               </div>
@@ -351,7 +360,7 @@ export default function RoleLoginGate({ onLogin, isDark = false, onToggleTheme }
             <button
               type="submit"
               disabled={isUnlocking}
-              className="w-full h-12 rounded-[10px] bg-[#F26A0F] hover:bg-[#D95B08] active:scale-[0.99] disabled:opacity-70 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 shadow-sm transition-all duration-150 cursor-pointer"
+              className="w-full h-12 rounded-lg bg-[#F26A0F] hover:bg-[#D95B08] active:scale-[0.99] disabled:opacity-70 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 shadow-sm transition-all duration-150 cursor-pointer"
             >
               {isUnlocking ? (
                 <>
@@ -391,8 +400,6 @@ export default function RoleLoginGate({ onLogin, isDark = false, onToggleTheme }
             </button>
           </div>
         </div>
-
-        <div />
       </div>
     </div>
   );
