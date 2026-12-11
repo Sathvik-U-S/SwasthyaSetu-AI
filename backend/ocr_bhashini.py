@@ -152,6 +152,52 @@ class VoiceCheckRequest(BaseModel):
     source_lang: str = "en"
 
 
+_whisper_model = None
+
+
+def get_whisper_model():
+    global _whisper_model
+    if _whisper_model is None:
+        from faster_whisper import WhisperModel
+        _whisper_model = WhisperModel("tiny", device="cpu", compute_type="int8")
+    return _whisper_model
+
+
+@router.post("/voice/upload-test")
+async def voice_upload_test(audio: UploadFile = File(...)):
+    """
+    Receives recorded audio from browser/APK and transcribes it offline using faster-whisper (tiny).
+    """
+    data = await audio.read()
+    if not data:
+        raise HTTPException(status_code=400, detail="Empty audio file")
+
+    tmp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(delete=False, suffix=".webm") as tmp:
+            tmp.write(data)
+            tmp_path = tmp.name
+        model = get_whisper_model()
+        segments, info = model.transcribe(tmp_path, beam_size=1)
+        transcript = " ".join(seg.text.strip() for seg in segments).strip()
+        return {
+            "audio_captured": True,
+            "size_bytes": len(data),
+            "language": info.language,
+            "transcript": transcript,
+        }
+    except Exception as exc:
+        return {
+            "audio_captured": True,
+            "size_bytes": len(data),
+            "transcript": "",
+            "error": str(exc),
+        }
+    finally:
+        if tmp_path and os.path.exists(tmp_path):
+            os.remove(tmp_path)
+
+
 @router.post("/voice/clinical-check")
 def voice_clinical_check(req: VoiceCheckRequest):
     """
