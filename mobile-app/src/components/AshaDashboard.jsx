@@ -223,8 +223,8 @@ function buildWhatsAppAlertMessage(item) {
   const driversText =
     item.shap_drivers.length > 0
       ? item.shap_drivers
-          .map((d, idx) => `${idx + 1}. ${d.label} (+${(Number(d.impact || 0) * 100).toFixed(0)}%)`)
-          .join('\n')
+        .map((d, idx) => `${idx + 1}. ${d.label} (+${(Number(d.impact || 0) * 100).toFixed(0)}%)`)
+        .join('\n')
       : `1. ${item.top_driver || 'Elevated chronic deterioration risk'}`;
 
   return [
@@ -756,13 +756,12 @@ export default function AshaDashboard({ apiBase, airplaneMode, visits = [], lang
           <div className="flex flex-wrap items-center gap-2">
             {/* Sync / Offline Status Badge */}
             <span
-              className={`px-3 py-1.5 rounded-full border text-xs font-bold flex items-center gap-1.5 ${
-                airplaneMode
-                  ? 'bg-amber-50 border-amber-300 text-amber-900'
-                  : backendReachable
+              className={`px-3 py-1.5 rounded-full border text-xs font-bold flex items-center gap-1.5 ${airplaneMode
+                ? 'bg-amber-50 border-amber-300 text-amber-900'
+                : backendReachable
                   ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
                   : 'bg-slate-100 border-slate-300 text-slate-800'
-              }`}
+                }`}
             >
               {airplaneMode || !backendReachable ? (
                 <WifiOff className="w-3.5 h-3.5" />
@@ -772,8 +771,8 @@ export default function AshaDashboard({ apiBase, airplaneMode, visits = [], lang
               {airplaneMode
                 ? 'Offline Mode (Local Queue)'
                 : backendReachable
-                ? 'Cloud Synced'
-                : 'Offline Fallback'}
+                  ? 'Cloud Synced'
+                  : 'Offline Fallback'}
               {counts.pendingSync > 0 ? ` • ${counts.pendingSync} Queued` : ''}
             </span>
 
@@ -789,8 +788,8 @@ export default function AshaDashboard({ apiBase, airplaneMode, visits = [], lang
           </div>
         </div>
 
-        {/* Filter Tabs */}
-        <div className="flex flex-wrap gap-2 pt-1 border-t border-slate-100">
+        {/* 2x2 Filter Tabs */}
+        <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
           {FILTER_TABS.map((tab) => {
             const tabCount = counts[tab.id];
             const active = filterTab === tab.id;
@@ -799,19 +798,17 @@ export default function AshaDashboard({ apiBase, airplaneMode, visits = [], lang
                 key={tab.id}
                 type="button"
                 onClick={() => setFilterTab(tab.id)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 cursor-pointer ${
-                  active
-                    ? tab.id === 'urgent'
-                      ? 'bg-rose-700 text-white border-rose-700'
-                      : 'bg-slate-900 text-white border-slate-900'
-                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
-                }`}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 cursor-pointer ${active
+                  ? tab.id === 'urgent'
+                    ? 'bg-rose-700 text-white border-rose-700'
+                    : 'bg-slate-900 text-white border-slate-900'
+                  : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                  }`}
               >
                 <span>{ashaT[tab.id] || tab.label}</span>
                 <span
-                  className={`px-1.5 py-0.2 rounded-full text-[11px] ${
-                    active ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-800'
-                  }`}
+                  className={`px-1.5 py-0.2 rounded-full text-[11px] ${active ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-800'
+                    }`}
                 >
                   {tabCount}
                 </span>
@@ -819,15 +816,19 @@ export default function AshaDashboard({ apiBase, airplaneMode, visits = [], lang
             );
           })}
 
-          <button
-            type="button"
-            onClick={() => setEditingPhc((prev) => !prev)}
-            className="ml-auto px-2.5 py-1.5 rounded-xl border border-slate-200 text-[11px] font-semibold text-slate-600 hover:bg-slate-100 flex items-center gap-1 cursor-pointer"
-          >
-            <Edit3 className="w-3 h-3" />
-            PHC: {phcContact.phone}
-          </button>
         </div>
+
+        <button
+          type="button"
+          onClick={() => setEditingPhc((prev) => !prev)}
+          className="w-full px-3 py-2 rounded-md border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 flex items-center justify-between cursor-pointer"
+        >
+          <span className="inline-flex items-center gap-1.5">
+            <Edit3 className="w-3.5 h-3.5 text-[#FF6B00]" />
+            PHC: {phcContact.phone}
+          </span>
+          <span className="text-[#FF6B00]">Edit</span>
+        </button>
 
         {editingPhc && (
           <form
@@ -908,11 +909,10 @@ export default function AshaDashboard({ apiBase, airplaneMode, visits = [], lang
                   key={p.key}
                   type="button"
                   onClick={() => setSelectedPatientId(p.key)}
-                  className={`w-full text-left rounded-lg p-3.5 border transition-all cursor-pointer flex items-center justify-between gap-3 shadow-xs ${
-                    isSelected
-                      ? 'border-l-4 border-l-[#FF6B00] bg-[#FFF7ED]/40 border-[#FF6B00]/40'
-                      : 'bg-white border-slate-200 hover:border-[#FF6B00]'
-                  }`}
+                  className={`w-full text-left rounded-lg p-3.5 border transition-all cursor-pointer flex items-center justify-between gap-3 shadow-xs ${isSelected
+                    ? 'border-l-4 border-l-[#FF6B00] bg-[#FFF7ED]/40 border-[#FF6B00]/40'
+                    : 'bg-white border-slate-200 hover:border-[#FF6B00]'
+                    }`}
                 >
                   <span className="w-10 h-10 rounded-md bg-[#FFF7ED] border border-[#FED7AA] text-[#C2410C] font-bold text-xs flex items-center justify-center shrink-0">
                     {initials}
@@ -929,11 +929,10 @@ export default function AshaDashboard({ apiBase, airplaneMode, visits = [], lang
                     </p>
                     <div className="flex flex-wrap items-center gap-1.5 mt-2">
                       <span
-                        className={`text-[11px] font-bold px-2 py-0.5 rounded ${
-                          p.risk_level === 'HIGH'
-                            ? 'bg-[#FF6B00] text-white'
-                            : 'bg-slate-800 text-white'
-                        }`}
+                        className={`text-[11px] font-bold px-2 py-0.5 rounded ${p.risk_level === 'HIGH'
+                          ? 'bg-[#FF6B00] text-white'
+                          : 'bg-slate-800 text-white'
+                          }`}
                       >
                         {(p.risk_score * 100).toFixed(0)}% {p.risk_level}
                       </span>
@@ -961,437 +960,320 @@ export default function AshaDashboard({ apiBase, airplaneMode, visits = [], lang
               </button>
             )}
             {[filteredPatients.find((p) => p.key === (selectedPatientId || filteredPatients[0]?.key))].filter(Boolean).map((item) => {
-          const f = forms[item.key] || {};
-          const isUrgent = item.status === 'Urgent PHC Referral';
-          const isStable = item.status === 'Stabilizing';
-          const isHighDanger = isUrgent || item.risk_score >= 0.8;
-          const showReferralCard = isHighDanger || Boolean(expandedReferralIds[item.key]);
+              const f = forms[item.key] || {};
+              const isUrgent = item.status === 'Urgent PHC Referral';
+              const isStable = item.status === 'Stabilizing';
+              const isHighDanger = isUrgent || item.risk_score >= 0.8;
+              const showReferralCard = isHighDanger || Boolean(expandedReferralIds[item.key]);
 
-          const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(
-            buildWhatsAppAlertMessage(item)
-          )}`;
+              const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(
+                buildWhatsAppAlertMessage(item)
+              )}`;
 
-          const statusBadge = isUrgent
-            ? 'bg-rose-100 text-rose-900 border-rose-400'
-            : isStable
-            ? 'bg-emerald-100 text-emerald-900 border-emerald-400'
-            : 'bg-amber-100 text-amber-900 border-amber-400';
+              const statusBadge = isUrgent
+                ? 'bg-rose-100 text-rose-900 border-rose-400'
+                : isStable
+                  ? 'bg-emerald-100 text-emerald-900 border-emerald-400'
+                  : 'bg-amber-100 text-amber-900 border-amber-400';
 
-          const riskBadge =
-            item.risk_level === 'HIGH'
-              ? 'bg-rose-700 text-white'
-              : 'bg-amber-600 text-white';
+              const riskBadge =
+                item.risk_level === 'HIGH'
+                  ? 'bg-rose-700 text-white'
+                  : 'bg-amber-600 text-white';
 
-          const activePhc = {
-            name: item.phc_name || phcContact.name,
-            phone: item.phc_phone || phcContact.phone,
-          };
+              const activePhc = {
+                name: item.phc_name || phcContact.name,
+                phone: item.phc_phone || phcContact.phone,
+              };
 
-          const lastIvrLog = ivrLastSentMap[item.key];
+              const lastIvrLog = ivrLastSentMap[item.key];
 
-          return (
-            <div
-              key={item.key}
-              className={`bg-white rounded-xl border p-4 sm:p-5 shadow-sm space-y-4 ${
-                isUrgent ? 'border-rose-400 ring-2 ring-rose-100' : 'border-slate-200'
-              }`}
-            >
-              {/* Patient Identity Header */}
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="text-base font-bold text-slate-900">
-                      {item.patient_name} ({item.age}y, {item.gender})
-                    </h3>
-                    <span className="text-xs font-semibold text-slate-600">
-                      {item.village}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveFollowup(item)}
-                      className="px-2.5 py-1 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-semibold inline-flex items-center gap-1 transition cursor-pointer"
-                      title="Delete from ASHA Follow-Up"
-                    >
-                      <Trash2 className="w-3 h-3" />
-                      Delete
-                    </button>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-slate-700">
-                    <span className="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 font-mono font-semibold text-slate-800">
-                      ABHA: {item.abha_id}
-                    </span>
-                    <span className="font-mono text-slate-600">+91-{item.mobile}</span>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span
-                    className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${
-                      item.pendingSync
-                        ? 'bg-amber-100 text-amber-900 border border-amber-300'
-                        : 'bg-slate-100 text-slate-700 border border-slate-200'
+              return (
+                <div
+                  key={item.key}
+                  className={`bg-white rounded-xl border p-4 sm:p-5 shadow-sm space-y-4 ${isUrgent ? 'border-rose-400 ring-2 ring-rose-100' : 'border-slate-200'
                     }`}
-                  >
-                    {item.source}
-                  </span>
-                  <span className={`px-3 py-1 rounded-full border text-xs font-bold ${statusBadge}`}>
-                    {item.status}
-                  </span>
-                </div>
-              </div>
-
-              {/* High-Contrast Latest Vitals + XGBoost Risk Score */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                <div className="rounded-xl bg-slate-50 border border-slate-200 p-2.5">
-                  <p className="text-[11px] font-bold text-slate-500 uppercase">Latest BP</p>
-                  <p className="text-sm font-extrabold text-slate-900 mt-0.5">
-                    {item.latest_bp} <span className="text-[11px] font-semibold text-slate-500">mmHg</span>
-                  </p>
-                  {item.followup_bp && item.followup_bp !== item.camp_bp && (
-                    <p className="text-[10px] text-slate-500">Camp: {item.camp_bp}</p>
-                  )}
-                </div>
-
-                <div className="rounded-xl bg-slate-50 border border-slate-200 p-2.5">
-                  <p className="text-[11px] font-bold text-slate-500 uppercase">Blood Sugar</p>
-                  <p className="text-sm font-extrabold text-slate-900 mt-0.5">
-                    {item.latest_glucose}{' '}
-                    <span className="text-[11px] font-semibold text-slate-500">mg/dL</span>
-                  </p>
-                  {item.followup_glucose && item.followup_glucose !== item.camp_glucose && (
-                    <p className="text-[10px] text-slate-500">Camp: {item.camp_glucose}</p>
-                  )}
-                </div>
-
-                <div className="rounded-xl bg-slate-50 border border-slate-200 p-2.5">
-                  <p className="text-[11px] font-bold text-slate-500 uppercase">SpO2</p>
-                  <p className="text-sm font-extrabold text-slate-900 mt-0.5">{item.spo2}%</p>
-                  <p className="text-[10px] text-slate-500">Pulse Oximetry</p>
-                </div>
-
-                <div className="rounded-xl bg-white border border-slate-200 p-2.5 flex flex-col justify-between">
-                  <p className="text-[11px] font-bold text-slate-500 uppercase flex items-center gap-1">
-                    <Activity className="w-3 h-3 text-[#FF6B00]" />
-                    XGBoost Risk
-                  </p>
-                  <div className="flex items-center justify-between gap-1 mt-0.5">
-                    <span className="text-base font-extrabold text-slate-900">
-                      {(item.risk_score * 100).toFixed(0)}%
-                    </span>
-                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${riskBadge}`}>
-                      {item.risk_level}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Top 3 SHAP Reason Drivers */}
-              <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-[#FF6B00]" />
-                    Top 3 SHAP Reason Drivers
-                  </p>
-                  <span className="text-[11px] font-semibold text-slate-700">
-                    Rx: {item.prescription_text}
-                  </span>
-                </div>
-                {item.shap_drivers.length > 0 ? (
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    {item.shap_drivers.slice(0, 3).map((driver, idx) => (
-                      <div
-                        key={`${item.key}-shap-${idx}`}
-                        className="bg-white rounded-lg border border-indigo-100 px-2.5 py-2 text-xs"
-                      >
-                        <div className="flex items-center justify-between gap-1 font-bold text-indigo-900">
-                          <span>#{idx + 1}</span>
-                          <span className="font-mono text-[11px]">
-                            +{(Number(driver.impact || 0) * 100).toFixed(0)}%
-                          </span>
-                        </div>
-                        <p className="text-[11px] text-slate-800 mt-0.5 leading-snug">
-                          {driver.label}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-xs text-slate-600">
-                    Primary driver: {item.top_driver || 'Elevated chronic deterioration risk'}
-                  </p>
-                )}
-              </div>
-
-              {/* 1-Tap WhatsApp Alert, Exotel IVR Modal & Emergency Referral Card Toggle */}
-              <div className="flex flex-wrap items-center gap-2">
-                <a
-                  href={whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="h-10 px-3.5 rounded-xl bg-white hover:bg-orange-50/60 text-slate-800 border border-slate-200 hover:border-[#FF6B00] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap transition"
                 >
-                  <MessageCircle className="w-4 h-4 text-[#FF6B00] shrink-0" />
-                  {ashaT.whatsapp}
-                </a>
-
-                <button
-                  type="button"
-                  onClick={() => setIvrTarget(item)}
-                  className="h-10 px-3.5 rounded-xl bg-white hover:bg-orange-50/60 text-slate-800 border border-slate-200 hover:border-[#FF6B00] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap transition cursor-pointer"
-                >
-                  <PhoneCall className="w-4 h-4 text-[#FF6B00] shrink-0" />
-                  {ashaT.ivr}
-                </button>
-
-                {!isHighDanger && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setExpandedReferralIds((prev) => ({
-                        ...prev,
-                        [item.key]: !prev[item.key],
-                      }))
-                    }
-                    className="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-bold inline-flex items-center gap-1.5 transition cursor-pointer"
-                  >
-                    <ShieldAlert className="w-4 h-4" />
-                    {showReferralCard ? 'Hide 108 / PHC Card' : '108 / PHC Referral Card'}
-                  </button>
-                )}
-
-                {lastIvrLog && (
-                  <span className="text-[11px] font-semibold text-teal-800 bg-teal-50 border border-teal-200 px-2.5 py-1 rounded-full">
-                    {lastIvrLog.status} ({lastIvrLog.language})
-                  </span>
-                )}
-              </div>
-
-              {/* Recorded Check-In Banner */}
-              {item.followup_bp && (
-                <div
-                  className={`p-3 rounded-xl border text-xs flex flex-wrap items-center justify-between gap-2 ${
-                    isUrgent
-                      ? 'bg-rose-50 border-rose-300 text-rose-950'
-                      : 'bg-emerald-50 border-emerald-300 text-emerald-950'
-                  }`}
-                >
-                  <span className="flex items-center gap-1.5 font-bold">
-                    {isUrgent ? (
-                      <AlertTriangle className="w-4 h-4 text-rose-700 shrink-0" />
-                    ) : (
-                      <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
-                    )}
-                    Day-3 Vitals Logged: BP {item.followup_bp} mmHg
-                    {item.followup_glucose ? ` | Sugar ${item.followup_glucose} mg/dL` : ''} |{' '}
-                    {item.symptom_status || item.status}
-                  </span>
-                  {item.asha_notes && <span className="text-slate-700">{item.asha_notes}</span>}
-                </div>
-              )}
-
-              {/* Day-3 Home Check-In Vitals + Two Outcome Controls */}
-              <div className="bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-xs font-bold text-slate-900">
-                    Day-3 Recovery Check-In &amp; Vitals Update
-                  </p>
-                  <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-800 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={Boolean(f.adherence_ok)}
-                      onChange={(e) => updateForm(item.key, 'adherence_ok', e.target.checked)}
-                      className="rounded border-slate-400"
-                    />
-                    Taking tablets daily
-                  </label>
-                </div>
-
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
-                  <div>
-                    <label className="block font-bold text-slate-700 mb-1">Home Sys BP</label>
-                    <input
-                      type="number"
-                      value={f.followup_bp_sys ?? 134}
-                      onChange={(e) => updateForm(item.key, 'followup_bp_sys', e.target.value)}
-                      className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 font-bold text-slate-900"
-                    />
-                  </div>
-                  <div>
-                    <label className="block font-bold text-slate-700 mb-1">Home Dia BP</label>
-                    <input
-                      type="number"
-                      value={f.followup_bp_dia ?? 84}
-                      onChange={(e) => updateForm(item.key, 'followup_bp_dia', e.target.value)}
-                      className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 font-bold text-slate-900"
-                    />
-                  </div>
-                  <div>
-                    <label className="block font-bold text-slate-700 mb-1">Home Sugar</label>
-                    <input
-                      type="number"
-                      value={f.followup_glucose ?? 158}
-                      onChange={(e) => updateForm(item.key, 'followup_glucose', e.target.value)}
-                      className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 font-bold text-slate-900"
-                    />
-                  </div>
-                  <div>
-                    <label className="block font-bold text-slate-700 mb-1">Home SpO2 (%)</label>
-                    <input
-                      type="number"
-                      value={f.followup_spo2 ?? 97}
-                      onChange={(e) => updateForm(item.key, 'followup_spo2', e.target.value)}
-                      className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 font-bold text-slate-900"
-                    />
-                  </div>
-                </div>
-
-                <input
-                  type="text"
-                  value={f.asha_notes ?? ''}
-                  onChange={(e) => updateForm(item.key, 'asha_notes', e.target.value)}
-                  placeholder="ASHA home observation notes (tablet adherence, symptoms)..."
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900"
-                />
-
-                {/* Two Clear Day-3 Outcome Buttons */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-                  <button
-                    type="button"
-                    disabled={submittingKey === item.key}
-                    onClick={() => handleOutcomeAction(item, 'stabilizing')}
-                    className="h-10 px-4 rounded-xl bg-white hover:bg-orange-50/60 disabled:opacity-60 text-slate-800 border border-slate-300 hover:border-[#FF6B00] text-xs font-semibold flex items-center justify-center gap-2 whitespace-nowrap transition cursor-pointer"
-                  >
-                    <CheckCircle2 className="w-4 h-4 text-[#FF6B00] shrink-0" />
-                    {submittingKey === item.key ? 'Saving...' : 'Stabilizing'}
-                  </button>
-
-                  <button
-                    type="button"
-                    disabled={submittingKey === item.key}
-                    onClick={() => handleOutcomeAction(item, 'urgent')}
-                    className="h-10 px-4 rounded-xl bg-[#FF6B00] hover:bg-[#E66000] disabled:opacity-60 text-white text-xs font-semibold flex items-center justify-center gap-2 whitespace-nowrap transition cursor-pointer"
-                  >
-                    <AlertTriangle className="w-4 h-4 shrink-0" />
-                    {submittingKey === item.key ? 'Escalating...' : 'PHC Urgent'}
-                  </button>
-                </div>
-              </div>
-
-              {/* 1-Tap 108 / PHC Emergency Referral Card */}
-              {showReferralCard && (
-                <div
-                  className={`rounded-xl border-2 p-4 space-y-3 ${
-                    isUrgent
-                      ? 'bg-rose-950 text-white border-rose-500 shadow-md'
-                      : 'bg-rose-50 text-rose-950 border-rose-400'
-                  }`}
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <ShieldAlert
-                        className={`w-5 h-5 shrink-0 ${
-                          isUrgent ? 'text-rose-300' : 'text-rose-700'
-                        }`}
-                      />
-                      <div>
-                        <h4 className="text-sm font-extrabold tracking-tight">
-                          Emergency Escalation
-                        </h4>
-                        <p
-                          className={`text-[11px] ${
-                            isUrgent ? 'text-rose-200' : 'text-rose-800'
-                          }`}
+                  {/* Patient Identity Header */}
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="text-base font-bold text-slate-900">
+                          {item.patient_name} ({item.age}y, {item.gender})
+                        </h3>
+                        <span className="text-xs font-semibold text-slate-600">
+                          {item.village}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveFollowup(item)}
+                          className="px-2.5 py-1 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-semibold inline-flex items-center gap-1 transition cursor-pointer"
+                          title="Delete from ASHA Follow-Up"
                         >
-                          Danger signs detected · Immediate referral
-                        </p>
+                          <Trash2 className="w-3 h-3" />
+                          Delete
+                        </button>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-slate-700">
+                        <span className="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 font-mono font-semibold text-slate-800">
+                          ABHA: {item.abha_id}
+                        </span>
+                        <span className="font-mono text-slate-600">+91-{item.mobile}</span>
                       </div>
                     </div>
 
-                    <span
-                      className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
-                        isUrgent
-                          ? 'bg-rose-600 text-white'
-                          : 'bg-rose-200 text-rose-900'
-                      }`}
-                    >
-                      {activePhc.name}
-                    </span>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span
+                        className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${item.pendingSync
+                          ? 'bg-amber-100 text-amber-900 border border-amber-300'
+                          : 'bg-slate-100 text-slate-700 border border-slate-200'
+                          }`}
+                      >
+                        {item.source}
+                      </span>
+                      <span className={`px-3 py-1 rounded-full border text-xs font-bold ${statusBadge}`}>
+                        {item.status}
+                      </span>
+                    </div>
                   </div>
 
-                  <div
-                    className={`rounded-xl p-3 text-xs space-y-1 ${
-                      isUrgent
-                        ? 'bg-rose-900/70 border border-rose-700 text-rose-50'
-                        : 'bg-white border border-rose-200 text-slate-800'
-                    }`}
-                  >
-                    <p>
-                      <strong>Patient:</strong> {item.patient_name} ({item.age}y/{item.gender}) |{' '}
-                      <strong>ABHA:</strong> {item.abha_id}
-                    </p>
-                    <p>
-                      <strong>Vitals:</strong> BP {item.latest_bp} mmHg | Sugar{' '}
-                      {item.latest_glucose} mg/dL | SpO2 {item.spo2}% |{' '}
-                      <strong>Risk:</strong> {(item.risk_score * 100).toFixed(0)}%
-                    </p>
-                    <p>
-                      <strong>Top Driver:</strong>{' '}
-                      {item.shap_drivers[0]?.label || item.top_driver}
-                    </p>
+                  {/* High-Contrast Latest Vitals + XGBoost Risk Score */}
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    <div className="rounded-xl bg-slate-50 border border-slate-200 p-2.5">
+                      <p className="text-[11px] font-bold text-slate-500 uppercase">Latest BP</p>
+                      <p className="text-sm font-extrabold text-slate-900 mt-0.5">
+                        {item.latest_bp} <span className="text-[11px] font-semibold text-slate-500">mmHg</span>
+                      </p>
+                      {item.followup_bp && item.followup_bp !== item.camp_bp && (
+                        <p className="text-[10px] text-slate-500">Camp: {item.camp_bp}</p>
+                      )}
+                    </div>
+
+                    <div className="rounded-xl bg-slate-50 border border-slate-200 p-2.5">
+                      <p className="text-[11px] font-bold text-slate-500 uppercase">Blood Sugar</p>
+                      <p className="text-sm font-extrabold text-slate-900 mt-0.5">
+                        {item.latest_glucose}{' '}
+                        <span className="text-[11px] font-semibold text-slate-500">mg/dL</span>
+                      </p>
+                      {item.followup_glucose && item.followup_glucose !== item.camp_glucose && (
+                        <p className="text-[10px] text-slate-500">Camp: {item.camp_glucose}</p>
+                      )}
+                    </div>
+
+                    <div className="rounded-xl bg-slate-50 border border-slate-200 p-2.5">
+                      <p className="text-[11px] font-bold text-slate-500 uppercase">SpO2</p>
+                      <p className="text-sm font-extrabold text-slate-900 mt-0.5">{item.spo2}%</p>
+                      <p className="text-[10px] text-slate-500">Pulse Oximetry</p>
+                    </div>
+
+                    <div className="rounded-xl bg-white border border-slate-200 p-2.5 flex flex-col justify-between">
+                      <p className="text-[11px] font-bold text-slate-500 uppercase flex items-center gap-1">
+                        <Activity className="w-3 h-3 text-[#FF6B00]" />
+                        XGBoost Risk
+                      </p>
+                      <div className="flex items-center justify-between gap-1 mt-0.5">
+                        <span className="text-base font-extrabold text-slate-900">
+                          {(item.risk_score * 100).toFixed(0)}%
+                        </span>
+                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${riskBadge}`}>
+                          {item.risk_level}
+                        </span>
+                      </div>
+                    </div>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    <a
-                      href="tel:108"
-                      className="h-10 px-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold flex items-center justify-center gap-2 whitespace-nowrap transition"
-                    >
-                      <Ambulance className="w-4 h-4 shrink-0" />
-                      Call 108
-                    </a>
+                  {/* Top 3 SHAP Reason Drivers */}
+                  <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                        <Sparkles className="w-3.5 h-3.5 text-[#FF6B00]" />
+                        Top 3 SHAP Reason Drivers
+                      </p>
+                      <span className="text-[11px] font-semibold text-slate-700">
+                        Rx: {item.prescription_text}
+                      </span>
+                    </div>
+                    {item.shap_drivers.length > 0 ? (
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        {item.shap_drivers.slice(0, 3).map((driver, idx) => (
+                          <div
+                            key={`${item.key}-shap-${idx}`}
+                            className="bg-white rounded-lg border border-indigo-100 px-2.5 py-2 text-xs"
+                          >
+                            <div className="flex items-center justify-between gap-1 font-bold text-indigo-900">
+                              <span>#{idx + 1}</span>
+                              <span className="font-mono text-[11px]">
+                                +{(Number(driver.impact || 0) * 100).toFixed(0)}%
+                              </span>
+                            </div>
+                            <p className="text-[11px] text-slate-800 mt-0.5 leading-snug">
+                              {driver.label}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-xs text-slate-600">
+                        Primary driver: {item.top_driver || 'Elevated chronic deterioration risk'}
+                      </p>
+                    )}
+                  </div>
 
-                    <a
-                      href={`tel:${activePhc.phone}`}
-                      className={`h-10 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-2 border whitespace-nowrap transition ${
-                        isUrgent
-                          ? 'bg-white text-rose-950 border-white hover:bg-rose-100'
-                          : 'bg-slate-900 text-white border-slate-900 hover:bg-slate-800'
-                      }`}
-                    >
-                      <Building2 className="w-4 h-4 shrink-0" />
-                      Call PHC
-                    </a>
-
+                  {/* Exotel IVR Modal & Emergency Referral Card Toggle */}
+                  <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
-                      onClick={() => handleCopyOrShareReferral(item, 'share')}
-                      className={`h-10 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 border whitespace-nowrap transition cursor-pointer ${
-                        isUrgent
-                          ? 'bg-rose-900 hover:bg-rose-800 text-white border-rose-400'
-                          : 'bg-white hover:bg-rose-100 text-rose-950 border-rose-300'
-                      }`}
+                      onClick={() => setIvrTarget(item)}
+                      className="w-full h-10 px-4 rounded-md bg-white hover:bg-orange-50/60 text-slate-800 border border-slate-200 hover:border-[#FF6B00] text-xs font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap transition cursor-pointer"
                     >
-                      {copiedId === item.key ? (
-                        <>
-                          <Check className="w-4 h-4 shrink-0" />
-                          Copied
-                        </>
-                      ) : (
-                        <>
-                          {typeof navigator !== 'undefined' && navigator.share ? (
-                            <Share2 className="w-4 h-4 shrink-0" />
-                          ) : (
-                            <Copy className="w-4 h-4 shrink-0" />
-                          )}
-                          Copy Summary
-                        </>
-                      )}
+                      <PhoneCall className="w-4 h-4 text-[#FF6B00] shrink-0" />
+                      {ashaT.ivr}
                     </button>
+
+                    {!isHighDanger && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExpandedReferralIds((prev) => ({
+                            ...prev,
+                            [item.key]: !prev[item.key],
+                          }))
+                        }
+                        className="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-bold inline-flex items-center gap-1.5 transition cursor-pointer"
+                      >
+                        <ShieldAlert className="w-4 h-4" />
+                        {showReferralCard ? 'Hide 108 / PHC Card' : '108 / PHC Referral Card'}
+                      </button>
+                    )}
+
+                    {lastIvrLog && (
+                      <span className="text-[11px] font-semibold text-teal-800 bg-teal-50 border border-teal-200 px-2.5 py-1 rounded-full">
+                        {lastIvrLog.status} ({lastIvrLog.language})
+                      </span>
+                    )}
                   </div>
+
+                  {/* Recorded Check-In Banner */}
+                  {item.followup_bp && (
+                    <div
+                      className={`p-3 rounded-xl border text-xs flex flex-wrap items-center justify-between gap-2 ${isUrgent
+                        ? 'bg-rose-50 border-rose-300 text-rose-950'
+                        : 'bg-emerald-50 border-emerald-300 text-emerald-950'
+                        }`}
+                    >
+                      <span className="flex items-center gap-1.5 font-bold">
+                        {isUrgent ? (
+                          <AlertTriangle className="w-4 h-4 text-rose-700 shrink-0" />
+                        ) : (
+                          <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
+                        )}
+                        Day-3 Vitals Logged: BP {item.followup_bp} mmHg
+                        {item.followup_glucose ? ` | Sugar ${item.followup_glucose} mg/dL` : ''} |{' '}
+                        {item.symptom_status || item.status}
+                      </span>
+                      {item.asha_notes && <span className="text-slate-700">{item.asha_notes}</span>}
+                    </div>
+                  )}
+
+                  {/* Day-3 Home Check-In Vitals + Two Outcome Controls */}
+                  <div className="bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-xs font-bold text-slate-900">
+                        Day-3 Recovery Check-In &amp; Vitals Update
+                      </p>
+                      <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-800 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={Boolean(f.adherence_ok)}
+                          onChange={(e) => updateForm(item.key, 'adherence_ok', e.target.checked)}
+                          className="rounded border-slate-400"
+                        />
+                        Taking tablets daily
+                      </label>
+                    </div>
+
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+                      <div>
+                        <label className="block font-bold text-slate-700 mb-1">Home Sys BP</label>
+                        <input
+                          type="number"
+                          value={f.followup_bp_sys ?? 134}
+                          onChange={(e) => updateForm(item.key, 'followup_bp_sys', e.target.value)}
+                          className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 font-bold text-slate-900"
+                        />
+                      </div>
+                      <div>
+                        <label className="block font-bold text-slate-700 mb-1">Home Dia BP</label>
+                        <input
+                          type="number"
+                          value={f.followup_bp_dia ?? 84}
+                          onChange={(e) => updateForm(item.key, 'followup_bp_dia', e.target.value)}
+                          className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 font-bold text-slate-900"
+                        />
+                      </div>
+                      <div>
+                        <label className="block font-bold text-slate-700 mb-1">Home Sugar</label>
+                        <input
+                          type="number"
+                          value={f.followup_glucose ?? 158}
+                          onChange={(e) => updateForm(item.key, 'followup_glucose', e.target.value)}
+                          className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 font-bold text-slate-900"
+                        />
+                      </div>
+                      <div>
+                        <label className="block font-bold text-slate-700 mb-1">Home SpO2 (%)</label>
+                        <input
+                          type="number"
+                          value={f.followup_spo2 ?? 97}
+                          onChange={(e) => updateForm(item.key, 'followup_spo2', e.target.value)}
+                          className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 font-bold text-slate-900"
+                        />
+                      </div>
+                    </div>
+
+                    <input
+                      type="text"
+                      value={f.asha_notes ?? ''}
+                      onChange={(e) => updateForm(item.key, 'asha_notes', e.target.value)}
+                      placeholder="ASHA home observation notes (tablet adherence, symptoms)..."
+                      className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900"
+                    />
+
+                    {/* Two Clear Day-3 Outcome Buttons */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                      <button
+                        type="button"
+                        disabled={submittingKey === item.key}
+                        onClick={() => handleOutcomeAction(item, 'stabilizing')}
+                        className="h-10 px-4 rounded-xl bg-white hover:bg-orange-50/60 disabled:opacity-60 text-slate-800 border border-slate-300 hover:border-[#FF6B00] text-xs font-semibold flex items-center justify-center gap-2 whitespace-nowrap transition cursor-pointer"
+                      >
+                        <CheckCircle2 className="w-4 h-4 text-[#FF6B00] shrink-0" />
+                        {submittingKey === item.key ? 'Saving...' : 'Stabilizing'}
+                      </button>
+
+                      <button
+                        type="button"
+                        disabled={submittingKey === item.key}
+                        onClick={() => handleOutcomeAction(item, 'urgent')}
+                        className="h-10 px-4 rounded-xl bg-[#FF6B00] hover:bg-[#E66000] disabled:opacity-60 text-white text-xs font-semibold flex items-center justify-center gap-2 whitespace-nowrap transition cursor-pointer"
+                      >
+                        <AlertTriangle className="w-4 h-4 shrink-0" />
+                        {submittingKey === item.key ? 'Escalating...' : 'PHC Urgent'}
+                      </button>
+                    </div>
+                  </div>
+
+                  {showReferralCard && (
+                    <div className="rounded-md p-3 text-xs bg-slate-50 border border-slate-200 text-slate-800">
+                      <p>
+                        <strong>Patient:</strong> {item.patient_name} ({item.age}y/{item.gender}) |{' '}
+                        <strong>ABHA:</strong> {item.abha_id}
+                      </p>
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
-          );
-        })}
+              );
+            })}
           </div>
         </div>
       )}

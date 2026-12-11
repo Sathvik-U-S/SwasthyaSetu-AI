@@ -193,7 +193,7 @@ export default function App() {
                   : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
               }`}
             >
-              <ClipboardPlus className="w-4 h-4 shrink-0" />
+              <ClipboardPlus className="w-4 h-4 text-[#FF6B00] shrink-0" />
               <span>Check-In &amp; Vitals</span>
             </button>
           )}
@@ -209,7 +209,7 @@ export default function App() {
                   : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
               }`}
             >
-              <Stethoscope className="w-4 h-4 shrink-0" />
+              <Stethoscope className="w-4 h-4 text-[#FF6B00] shrink-0" />
               <span>{t.tab2} ({visits.length})</span>
             </button>
           )}
@@ -225,7 +225,7 @@ export default function App() {
                   : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
               }`}
             >
-              <Home className="w-4 h-4 shrink-0" />
+              <Home className="w-4 h-4 text-[#FF6B00] shrink-0" />
               <span>ASHA Follow-Up</span>
             </button>
           )}
@@ -241,7 +241,7 @@ export default function App() {
                   : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
               }`}
             >
-              <Shield className="w-4 h-4 shrink-0" />
+              <Shield className="w-4 h-4 text-[#FF6B00] shrink-0" />
               <span>{t.tab4}</span>
             </button>
           )}

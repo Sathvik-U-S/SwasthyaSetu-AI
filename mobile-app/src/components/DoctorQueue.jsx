@@ -958,13 +958,17 @@ export default function DoctorQueue({ visits, onVisitsUpdated, lang = 'en' }) {
 
                     <button
                       type="button"
-                      onClick={() =>
-                        applyDictationText(
-                          v.visit_uuid,
-                          'Start Tablet Amlodipine 5 mg once daily and Tablet Metformin 500 mg twice daily for 30 days, ASHA home BP check in 3 days'
-                        )
-                      }
-                      className="px-3 py-1.5 rounded-xl bg-white border border-[#FF6B00]/30 text-indigo-800 text-xs font-semibold hover:bg-orange-100"
+                      onClick={() => {
+                        const demoText =
+                          'Start Tablet Amlodipine 5 mg once daily and Tablet Metformin 500 mg twice daily for 30 days, ASHA home BP check in 3 days';
+                        if (transcripts[v.visit_uuid] === demoText) {
+                          setTranscripts((prev) => ({ ...prev, [v.visit_uuid]: '' }));
+                          setRxDrafts((prev) => ({ ...prev, [v.visit_uuid]: '' }));
+                        } else {
+                          applyDictationText(v.visit_uuid, demoText);
+                        }
+                      }}
+                      className="px-3 py-1.5 rounded-md bg-white border border-[#FF6B00]/30 text-[#FF6B00] text-xs font-semibold hover:bg-orange-50 cursor-pointer"
                     >
                       Demo Voice Clip
                     </button>

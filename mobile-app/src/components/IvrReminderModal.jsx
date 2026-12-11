@@ -251,7 +251,7 @@ export default function IvrReminderModal({
         </div>
 
         {/* Recipient & Schedule Preview */}
-        <div className="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-2">
+        <div className="rounded-md bg-white border border-slate-200 p-3.5 space-y-2 shadow-xs">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <p className="text-sm font-bold text-slate-900">{resolvedName}</p>
@@ -259,14 +259,14 @@ export default function IvrReminderModal({
                 +91-{resolvedMobile} {resolvedAbha ? `| ABHA: ${resolvedAbha}` : ''}
               </p>
             </div>
-            <span className="px-2.5 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-[11px] font-bold">
+            <span className="px-2.5 py-1 rounded-md bg-[#FFF7ED] border border-[#FED7AA] text-[#C2410C] text-[11px] font-bold">
               Day-3 Check-In &amp; Refill ({resolvedOverdue}d)
             </span>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-200/80">
             <label htmlFor="ivr-lang-select" className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-              <Globe className="w-3.5 h-3.5 text-teal-600" />
+              <Globe className="w-3.5 h-3.5 text-[#FF6B00]" />
               Language:
             </label>
             <select
@@ -288,21 +288,21 @@ export default function IvrReminderModal({
         </div>
 
         {/* Voice IVR Prompt Preview */}
-        <div className="p-3.5 rounded-xl bg-slate-900 text-white space-y-2.5">
+        <div className="p-3.5 rounded-md bg-[#FFF7ED] border border-[#FED7AA] text-slate-900 space-y-2.5">
           <div className="flex items-center justify-between text-xs">
-            <span className="text-teal-400 font-bold">
+            <span className="text-[#FF6B00] font-bold">
               IVR Voice Prompt ({activeLangObj.nativeLabel})
             </span>
-            <span className="font-mono text-[11px] text-slate-300">{activeLangObj.speechLocale}</span>
+            <span className="font-mono text-[11px] text-slate-500">{activeLangObj.speechLocale}</span>
           </div>
-          <p className="text-xs text-slate-100 leading-relaxed">&ldquo;{scripts.voice}&rdquo;</p>
+          <p className="text-xs text-slate-800 leading-relaxed">&ldquo;{scripts.voice}&rdquo;</p>
 
           <div className="pt-1 flex flex-wrap items-center gap-2">
             {!isPlaying ? (
               <button
                 type="button"
                 onClick={playVoiceCall}
-                className="px-3.5 py-2 rounded-lg bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-xs flex items-center gap-1.5"
+                className="px-3.5 py-2 rounded-md bg-[#FF6B00] hover:bg-[#E66000] text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer"
               >
                 <Volume2 className="w-3.5 h-3.5" />
                 Play Voice Preview
@@ -311,7 +311,7 @@ export default function IvrReminderModal({
               <button
                 type="button"
                 onClick={stopVoiceCall}
-                className="px-3.5 py-2 rounded-lg bg-rose-500 hover:bg-rose-400 text-white font-bold text-xs flex items-center gap-1.5"
+                className="px-3.5 py-2 rounded-md bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer"
               >
                 <Square className="w-3.5 h-3.5" />
                 Stop Audio
@@ -321,15 +321,15 @@ export default function IvrReminderModal({
         </div>
 
         {/* Regional SMS Script Preview */}
-        <div className="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-950 space-y-1.5">
-          <div className="font-bold flex items-center justify-between gap-2 text-indigo-900">
+        <div className="p-3.5 rounded-md bg-slate-50 border border-slate-200 text-xs text-slate-900 space-y-1.5">
+          <div className="font-bold flex items-center justify-between gap-2 text-slate-900">
             <span className="flex items-center gap-1.5">
-              <MessageSquare className="w-3.5 h-3.5" />
+              <MessageSquare className="w-3.5 h-3.5 text-[#FF6B00]" />
               Message Preview ({activeLangObj.nativeLabel})
             </span>
-            <span className="text-[11px] font-mono text-indigo-700">160+ chars Unicode</span>
+            <span className="text-[11px] font-mono text-slate-500">160+ chars Unicode</span>
           </div>
-          <p className="leading-relaxed bg-white/80 rounded-lg p-2.5 border border-indigo-100 text-slate-800">
+          <p className="leading-relaxed bg-white rounded-md p-2.5 border border-slate-200 text-slate-800">
             {scripts.sms}
           </p>
         </div>
