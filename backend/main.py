@@ -149,10 +149,11 @@ def crdt_delta_sync(batch: SyncBatchRequest, background_tasks: BackgroundTasks):
 
     for visit in batch.visits:
         v_dict = visit.model_dump()
-        existing = cur.execute(
+        cur.execute(
             _q("SELECT version, updated_at FROM synced_visits WHERE visit_uuid = ?"),
             (visit.visit_uuid,),
-        ).fetchone()
+        )
+        existing = cur.fetchone()
 
         # CRDT Last-Writer-Wins merge check
         if existing and (
@@ -229,9 +230,11 @@ def crdt_delta_sync(batch: SyncBatchRequest, background_tasks: BackgroundTasks):
 @app.get("/api/privacy-inspector")
 def get_privacy_inspector():
     conn = get_db()
-    rows = conn.execute(
+    cur = conn.cursor()
+    cur.execute(
         "SELECT visit_uuid, version, updated_at, raw_json, masked_json, fhir_bundle_json FROM synced_visits ORDER BY updated_at DESC"
-    ).fetchall()
+    )
+    rows = cur.fetchall()
     conn.close()
     return [
         {
@@ -249,9 +252,11 @@ def get_privacy_inspector():
 @app.get("/api/asha/tasks")
 def list_asha_tasks():
     conn = get_db()
-    rows = conn.execute(
+    cur = conn.cursor()
+    cur.execute(
         "SELECT * FROM asha_tasks ORDER BY risk_score DESC, updated_at DESC"
-    ).fetchall()
+    )
+    rows = cur.fetchall()
     conn.close()
     return [dict(r) for r in rows]
 
@@ -260,9 +265,10 @@ def list_asha_tasks():
 def submit_asha_checkin(task_id: str, checkin: AshaCheckInRequest):
     conn = get_db()
     cur = conn.cursor()
-    task = cur.execute(
-        "SELECT * FROM asha_tasks WHERE task_id = ?", (task_id,)
-    ).fetchone()
+    cur.execute(
+        _q("SELECT * FROM asha_tasks WHERE task_id = ?"), (task_id,)
+    )
+    task = cur.fetchone()
     if not task:
         conn.close()
         raise HTTPException(status_code=404, detail="ASHA task not found")
