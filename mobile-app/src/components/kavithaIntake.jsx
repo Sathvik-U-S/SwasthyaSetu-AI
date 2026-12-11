@@ -1,5 +1,5 @@
-﻿import React, { useEffect, useRef, useState } from 'react';
-import { Html5QrcodeScanner } from 'html5-qrcode';
+import React, { useEffect, useRef, useState } from 'react';
+import { Html5Qrcode } from 'html5-qrcode';
 import {
   QrCode,
   UserCheck,
@@ -14,6 +14,9 @@ import {
   FileText,
   Mic,
   MicOff,
+  Camera,
+  Upload,
+  X,
 } from 'lucide-react';
 import {
   findPatientByAbha,
@@ -57,11 +60,137 @@ const RANDOM_NAMES = [
   { name: 'Prakash Naik', gender: 'M', age: 42 },
 ];
 
+const QR_I18N = {
+  en: {
+    scanCamera: 'Scan via Camera',
+    uploadFiles: 'Upload QR from Files',
+    closeScanner: 'Close QR Scanner',
+    dropTitle: 'Drop ABHA QR image here or click to browse',
+    dropSub: 'Supports PNG, JPG, or WebP screenshots',
+    decoding: 'Decoding ABHA Health ID...',
+    verified: 'ABHA Verified · Auto-Filling Patient Details',
+    phAbha: 'e.g. 91-4829-1034-5521',
+    phName: 'Enter full name',
+    phMobile: '10-digit mobile',
+    phAge: 'e.g. 56',
+    phSys: 'e.g. 148',
+    phDia: 'e.g. 92',
+    phSugar: 'e.g. 210',
+    phNotes: 'Describe or dictate patient complaints...',
+  },
+  kn: {
+    scanCamera: 'ಕ್ಯಾಮೆರಾ ಮೂಲಕ ಸ್ಕ್ಯಾನ್',
+    uploadFiles: 'ಫೈಲ್‌ಗಳಿಂದ QR ಅಪ್‌ಲೋಡ್',
+    closeScanner: 'QR ಸ್ಕ್ಯಾನರ್ ಮುಚ್ಚಿ',
+    dropTitle: 'ABHA QR ಚಿತ್ರವನ್ನು ಇಲ್ಲಿ ಹಾಕಿ ಅಥವಾ ಆಯ್ಕೆಮಾಡಿ',
+    dropSub: 'PNG, JPG, ಅಥವಾ WebP ಚಿತ್ರಗಳು ಬೆಂಬಲಿತವಾಗಿವೆ',
+    decoding: 'ABHA ಆರೋಗ್ಯ ID ಡಿಕೋಡ್ ಆಗುತ್ತಿದೆ...',
+    verified: 'ABHA ಪರಿಶೀಲಿಸಲಾಗಿದೆ · ವಿವರಗಳನ್ನು ತುಂಬಲಾಗುತ್ತಿದೆ',
+    phAbha: 'ಉದಾ. 91-4829-1034-5521',
+    phName: 'ಪೂರ್ಣ ಹೆಸರು ನಮೂದಿಸಿ',
+    phMobile: '10-ಅಂಕಿಯ ಮೊಬೈಲ್',
+    phAge: 'ಉದಾ. 56',
+    phSys: 'ಉದಾ. 148',
+    phDia: 'ಉದಾ. 92',
+    phSugar: 'ಉದಾ. 210',
+    phNotes: 'ರೋಗಿಯ ಲಕ್ಷಣಗಳನ್ನು ಬರೆಯಿರಿ ಅಥವಾ ಮಾತನಾಡಿ...',
+  },
+  hi: {
+    scanCamera: 'कैमरा से स्कैन करें',
+    uploadFiles: 'फ़ाइल से QR अपलोड करें',
+    closeScanner: 'QR स्कैनर बंद करें',
+    dropTitle: 'ABHA QR इमेज यहाँ डालें या चुनें',
+    dropSub: 'PNG, JPG, या WebP स्क्रीनशॉट समर्थित हैं',
+    decoding: 'ABHA हेल्थ ID डिकोड हो रहा है...',
+    verified: 'ABHA सत्यापित · रोगी विवरण भरा जा रहा है',
+    phAbha: 'उदा. 91-4829-1034-5521',
+    phName: 'पूरा नाम दर्ज करें',
+    phMobile: '10-अंकीय मोबाइल',
+    phAge: 'उदा. 56',
+    phSys: 'उदा. 148',
+    phDia: 'उदा. 92',
+    phSugar: 'उदा. 210',
+    phNotes: 'रोगी की समस्या लिखें या बोलें...',
+  },
+  ta: {
+    scanCamera: 'கேமரா மூலம் ஸ்கேன்',
+    uploadFiles: 'கோப்பிலிருந்து QR பதிவேற்று',
+    closeScanner: 'QR ஸ்கேனரை மூடு',
+    dropTitle: 'ABHA QR படத்தை இங்கே இடவும் அல்லது தேர்ந்தெடுக்கவும்',
+    dropSub: 'PNG, JPG, அல்லது WebP படங்கள் ஆதரிக்கப்படுகின்றன',
+    decoding: 'ABHA சுகாதார ID டிகோட் ஆகிறது...',
+    verified: 'ABHA சரிபார்க்கப்பட்டது · விவரங்கள் நிரப்பப்படுகின்றன',
+    phAbha: 'எ.கா. 91-4829-1034-5521',
+    phName: 'முழு பெயரை உள்ளிடவும்',
+    phMobile: '10-இலக்க கைபேசி',
+    phAge: 'எ.கா. 56',
+    phSys: 'எ.கா. 148',
+    phDia: 'எ.கா. 92',
+    phSugar: 'எ.கா. 210',
+    phNotes: 'நோயாளி அறிகுறிகளை எழுதவும் அல்லது பேசவும்...',
+  },
+  te: {
+    scanCamera: 'కెమెరాతో స్కాన్ చేయండి',
+    uploadFiles: 'ఫైల్ నుండి QR అప్‌లోడ్',
+    closeScanner: 'QR స్కానర్ మూసివేయండి',
+    dropTitle: 'ABHA QR చిత్రాన్ని ఇక్కడ వేయండి లేదా ఎంచుకోండి',
+    dropSub: 'PNG, JPG, లేదా WebP చిత్రాలు మద్దతు ఉన్నాయి',
+    decoding: 'ABHA హెల్త్ ID డీకోడ్ అవుతోంది...',
+    verified: 'ABHA ధృవీకరించబడింది · వివరాలు నింపబడుతున్నాయి',
+    phAbha: 'ఉదా. 91-4829-1034-5521',
+    phName: 'పూర్తి పేరు నమోదు చేయండి',
+    phMobile: '10-అంకెల మొబైల్',
+    phAge: 'ఉదా. 56',
+    phSys: 'ఉదా. 148',
+    phDia: 'ఉదా. 92',
+    phSugar: 'ఉదా. 210',
+    phNotes: 'రోగి లక్షణాలను వ్రాయండి లేదా మాట్లాడండి...',
+  },
+  mr: {
+    scanCamera: 'कॅमेऱ्याने स्कॅन करा',
+    uploadFiles: 'फाइलमधून QR अपलोड करा',
+    closeScanner: 'QR स्कॅनर बंद करा',
+    dropTitle: 'ABHA QR इमेज येथे टाका किंवा निवडा',
+    dropSub: 'PNG, JPG, किंवा WebP स्क्रीनशॉट समर्थित',
+    decoding: 'ABHA हेल्थ ID डीकोड होत आहे...',
+    verified: 'ABHA सत्यापित · तपशील भरले जात आहेत',
+    phAbha: 'उदा. 91-4829-1034-5521',
+    phName: 'पूर्ण नाव टाका',
+    phMobile: '10-अंकी मोबाईल',
+    phAge: 'उदा. 56',
+    phSys: 'उदा. 148',
+    phDia: 'उदा. 92',
+    phSugar: 'उदा. 210',
+    phNotes: 'रुग्णाची लक्षणे लिहा किंवा बोला...',
+  },
+  bn: {
+    scanCamera: 'ক্যামেরা দিয়ে স্ক্যান করুন',
+    uploadFiles: 'ফাইল থেকে QR আপলোড করুন',
+    closeScanner: 'QR স্ক্যানার বন্ধ করুন',
+    dropTitle: 'ABHA QR ছবি এখানে দিন বা নির্বাচন করুন',
+    dropSub: 'PNG, JPG, বা WebP স্ক্রিনশট সমর্থিত',
+    decoding: 'ABHA হেলথ ID ডিকোড হচ্ছে...',
+    verified: 'ABHA যাচাইকৃত · রোগীর তথ্য পূরণ হচ্ছে',
+    phAbha: 'যেমন 91-4829-1034-5521',
+    phName: 'পুরো নাম লিখুন',
+    phMobile: '10-সংখ্যার মোবাইল',
+    phAge: 'যেমন 56',
+    phSys: 'যেমন 148',
+    phDia: 'যেমন 92',
+    phSugar: 'যেমন 210',
+    phNotes: 'রোগীর লক্ষণ লিখুন বা বলুন...',
+  },
+};
+
 export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
   const t = TRANSLATIONS[lang] || TRANSLATIONS.en;
+  const qrT = QR_I18N[lang] || QR_I18N.en;
   const activeLangObj = INDIC_LANGUAGES.find((l) => l.code === lang) || INDIC_LANGUAGES[0];
 
   const [scannerOpen, setScannerOpen] = useState(false);
+  const [scanMode, setScanMode] = useState('camera');
+  const [scanStage, setScanStage] = useState('scanning');
+  const [cameraError, setCameraError] = useState('');
   const [ocrOpen, setOcrOpen] = useState(false);
   const [showPresets, setShowPresets] = useState(false);
   const [scanBanner, setScanBanner] = useState('');
@@ -86,27 +215,77 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
     }
   }, [patient.abha_id]);
 
-  useEffect(() => {
-    if (!scannerOpen) return;
-    const scanner = new Html5QrcodeScanner(
-      'abha-qr-reader',
-      { fps: 10, qrbox: { width: 220, height: 220 } },
-      false
-    );
-    scanner.render(
-      (decodedText) => {
+  const triggerVerificationSequence = (decodedText) => {
+    setScanStage('verifying');
+    setTimeout(() => {
+      setScanStage('verified');
+      setTimeout(() => {
         handleDecodedQr(decodedText);
-        scanner.clear().catch(() => {});
         setScannerOpen(false);
-      },
-      () => {}
-    );
-    scannerRef.current = scanner;
+        setScanStage('scanning');
+      }, 700);
+    }, 450);
+  };
+
+  useEffect(() => {
+    if (!scannerOpen) {
+      setScanStage('scanning');
+      setCameraError('');
+      return;
+    }
+    if (scanMode !== 'camera') {
+      setCameraError('');
+      return;
+    }
+
+    let cancelled = false;
+    const html5QrCode = new Html5Qrcode('abha-qr-reader');
+    scannerRef.current = html5QrCode;
+
+    const onSuccess = (decodedText) => {
+      if (cancelled) return;
+      html5QrCode
+        .stop()
+        .then(() => html5QrCode.clear())
+        .catch(() => {})
+        .finally(() => {
+          if (!cancelled) triggerVerificationSequence(decodedText);
+        });
+    };
+
+    const config = { fps: 10, qrbox: { width: 220, height: 220 } };
+
+    html5QrCode
+      .start({ facingMode: 'environment' }, config, onSuccess, () => {})
+      .catch(async () => {
+        try {
+          const cameras = await Html5Qrcode.getCameras();
+          if (!cancelled && cameras && cameras.length > 0) {
+            await html5QrCode.start(cameras[0].id, config, onSuccess, () => {});
+            return;
+          }
+          if (!cancelled) {
+            setCameraError('No camera detected or permission denied. Upload a QR image below.');
+          }
+        } catch (err) {
+          if (!cancelled) {
+            setCameraError(
+              `Camera unavailable (${err?.message || 'permission denied'}). Upload a QR image below.`
+            );
+          }
+        }
+      });
 
     return () => {
-      scanner.clear().catch(() => {});
+      cancelled = true;
+      if (html5QrCode.isScanning) {
+        html5QrCode
+          .stop()
+          .then(() => html5QrCode.clear())
+          .catch(() => {});
+      }
     };
-  }, [scannerOpen]);
+  }, [scannerOpen, scanMode]);
 
   function handleDecodedQr(rawText) {
     try {
@@ -502,7 +681,201 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
 
         {scannerOpen && (
           <div className="mb-4 p-3 border border-teal-200 rounded-xl bg-teal-50/40">
-            <div id="abha-qr-reader" className="max-w-sm mx-auto" />
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div className="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 gap-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCameraError('');
+                    setScanMode('camera');
+                  }}
+                  className={`px-3.5 py-2 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition cursor-pointer ${
+                    scanMode === 'camera'
+                      ? 'bg-[#FF6B00] text-white shadow-xs'
+                      : 'text-slate-700 hover:bg-white/70'
+                  }`}
+                >
+                  <Camera className="w-3.5 h-3.5" />
+                  {qrT.scanCamera}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCameraError('');
+                    setScanMode('file');
+                  }}
+                  className={`px-3.5 py-2 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition cursor-pointer ${
+                    scanMode === 'file'
+                      ? 'bg-[#FF6B00] text-white shadow-xs'
+                      : 'text-slate-700 hover:bg-white/70'
+                  }`}
+                >
+                  <Upload className="w-3.5 h-3.5" />
+                  {qrT.uploadFiles}
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setScannerOpen(false)}
+                className="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700 inline-flex items-center gap-1 cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+                {qrT.closeScanner}
+              </button>
+            </div>
+
+            <style>{`
+              @keyframes qrScanSweep {
+                0% { transform: translateY(0px); }
+                100% { transform: translateY(196px); }
+              }
+              @keyframes qrRingDraw {
+                0% { stroke-dashoffset: 251; }
+                100% { stroke-dashoffset: 0; }
+              }
+              @keyframes qrCheckDraw {
+                0% { stroke-dashoffset: 48; }
+                100% { stroke-dashoffset: 0; }
+              }
+              .qr-sweep-bar {
+                animation: qrScanSweep 1.8s ease-in-out infinite alternate;
+              }
+              .qr-ring-anim {
+                stroke-dasharray: 251;
+                animation: qrRingDraw 0.45s ease-out forwards;
+              }
+              .qr-check-anim {
+                stroke-dasharray: 48;
+                animation: qrCheckDraw 0.45s ease-out forwards;
+              }
+            `}</style>
+
+            {scanStage !== 'scanning' ? (
+              <div className="py-8 flex flex-col items-center justify-center gap-3">
+                {scanStage === 'verifying' ? (
+                  <>
+                    <svg className="w-24 h-24 -rotate-90" viewBox="0 0 96 96">
+                      <circle
+                        cx="48"
+                        cy="48"
+                        r="40"
+                        fill="none"
+                        stroke="#E2E8F0"
+                        strokeWidth="6"
+                      />
+                      <circle
+                        cx="48"
+                        cy="48"
+                        r="40"
+                        fill="none"
+                        stroke="#10B981"
+                        strokeWidth="6"
+                        strokeLinecap="round"
+                        className="qr-ring-anim"
+                      />
+                    </svg>
+                    <p className="text-xs font-bold text-emerald-700">
+                      {qrT.decoding}
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <div className="w-24 h-24 flex items-center justify-center scale-100 transition-transform duration-300">
+                      <svg className="w-24 h-24" viewBox="0 0 68 68">
+                        <circle
+                          cx="34"
+                          cy="34"
+                          r="30"
+                          fill="#ECFDF5"
+                          stroke="#10B981"
+                          strokeWidth="4"
+                        />
+                        <path
+                          d="M20 34 L30 44 L48 24"
+                          fill="none"
+                          stroke="#10B981"
+                          strokeWidth="5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          className="qr-check-anim"
+                        />
+                      </svg>
+                    </div>
+                    <p className="text-xs font-bold text-emerald-700">
+                      {qrT.verified}
+                    </p>
+                  </>
+                )}
+              </div>
+            ) : (
+              <>
+                <div className={`relative max-w-sm mx-auto ${scanMode === 'file' ? 'hidden' : ''}`}>
+                  <div
+                    id="abha-qr-reader"
+                    className="w-full rounded-xl overflow-hidden"
+                  />
+                  {/* Stage 1 Viewfinder Overlay */}
+                  <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                    <div className="relative w-56 h-56">
+                      <span className="absolute top-0 left-0 w-7 h-7 border-t-4 border-l-4 border-[#FF6B00] rounded-tl-2xl" />
+                      <span className="absolute top-0 right-0 w-7 h-7 border-t-4 border-r-4 border-[#FF6B00] rounded-tr-2xl" />
+                      <span className="absolute bottom-0 left-0 w-7 h-7 border-b-4 border-l-4 border-[#FF6B00] rounded-bl-2xl" />
+                      <span className="absolute bottom-0 right-0 w-7 h-7 border-b-4 border-r-4 border-[#FF6B00] rounded-br-2xl" />
+                      <div className="qr-sweep-bar h-6 w-full bg-gradient-to-b from-[#FF6B00]/10 via-[#FF6B00]/45 to-[#FF6B00]/10 border-b-2 border-[#FF6B00]" />
+                    </div>
+                  </div>
+                </div>
+
+                {scanMode === 'file' && (
+                  <label
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={async (e) => {
+                      e.preventDefault();
+                      const file = e.dataTransfer.files?.[0];
+                      if (!file) return;
+                      try {
+                        const qr = scannerRef.current || new Html5Qrcode('abha-qr-reader');
+                        const decoded = await qr.scanFile(file, true);
+                        triggerVerificationSequence(decoded);
+                      } catch {
+                        setCameraError('Could not read a valid QR code from that image.');
+                      }
+                    }}
+                    className="flex flex-col items-center justify-center gap-2 p-6 rounded-xl border-2 border-dashed border-slate-300 hover:border-[#FF6B00] bg-slate-50/70 text-center cursor-pointer transition"
+                  >
+                    <Upload className="w-6 h-6 text-[#FF6B00]" />
+                    <span className="text-xs font-bold text-slate-800">
+                      {qrT.dropTitle}
+                    </span>
+                    <span className="text-[11px] text-slate-500">
+                      {qrT.dropSub}
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        try {
+                          const qr = scannerRef.current || new Html5Qrcode('abha-qr-reader');
+                          const decoded = await qr.scanFile(file, true);
+                          triggerVerificationSequence(decoded);
+                        } catch {
+                          setCameraError('Could not read a valid QR code from that image.');
+                        }
+                      }}
+                    />
+                  </label>
+                )}
+              </>
+            )}
+
+            {cameraError && (
+              <p className="text-xs text-amber-700 text-center font-medium mt-2">{cameraError}</p>
+            )}
           </div>
         )}
 
@@ -520,7 +893,7 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
             </label>
             <input
               type="text"
-              placeholder="e.g. 91-4829-1034-5521"
+              placeholder={qrT.phAbha}
               value={patient.abha_id}
               onChange={(e) => setPatient({ ...patient, abha_id: e.target.value })}
               className="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono text-xs bg-slate-50"
@@ -531,7 +904,7 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
             <input
               type="text"
               required
-              placeholder="Enter full name"
+              placeholder={qrT.phName}
               value={patient.name}
               onChange={(e) => setPatient({ ...patient, name: e.target.value })}
               className="w-full rounded-xl border border-slate-300 px-3 py-2"
@@ -543,7 +916,7 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
             </label>
             <input
               type="text"
-              placeholder="10-digit mobile"
+              placeholder={qrT.phMobile}
               value={patient.mobile}
               onChange={(e) => setPatient({ ...patient, mobile: e.target.value })}
               className="w-full rounded-xl border border-slate-300 px-3 py-2"
@@ -556,7 +929,7 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
               required
               min="1"
               max="115"
-              placeholder="e.g. 56"
+              placeholder={qrT.phAge}
               value={patient.age}
               onChange={(e) => setPatient({ ...patient, age: e.target.value })}
               className="w-full rounded-xl border border-slate-300 px-3 py-2"
@@ -628,7 +1001,7 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
             <input
               type="number"
               required
-              placeholder="e.g. 148"
+              placeholder={qrT.phSys}
               value={vitals.systolic_bp}
               onChange={(e) => setVitals({ ...vitals, systolic_bp: e.target.value })}
               className="w-full rounded-xl border border-slate-300 px-3 py-2 font-semibold"
@@ -641,7 +1014,7 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
             <input
               type="number"
               required
-              placeholder="e.g. 92"
+              placeholder={qrT.phDia}
               value={vitals.diastolic_bp}
               onChange={(e) => setVitals({ ...vitals, diastolic_bp: e.target.value })}
               className="w-full rounded-xl border border-slate-300 px-3 py-2 font-semibold"
@@ -654,7 +1027,7 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
             <input
               type="number"
               required
-              placeholder="e.g. 210"
+              placeholder={qrT.phSugar}
               value={vitals.random_glucose}
               onChange={(e) => setVitals({ ...vitals, random_glucose: e.target.value })}
               className="w-full rounded-xl border border-slate-300 px-3 py-2 font-semibold"
@@ -741,7 +1114,7 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
             type="text"
             value={vitals.symptoms_text}
             onChange={(e) => setVitals({ ...vitals, symptoms_text: e.target.value })}
-            placeholder="Describe or dictate patient complaints..."
+            placeholder={qrT.phNotes}
             className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
           />
         </div>
