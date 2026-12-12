@@ -402,9 +402,21 @@ export default function DoctorQueue({ visits, onVisitsUpdated, lang = 'en' }) {
   const guardrailAlerts = v ? checkPrescriptionGuardrails(currentRx, v) : [];
   const guidelines = v ? getIcmrGuidelineAdvice(v) : [];
   const priorHistory = v
-    ? (Array.isArray(v.history) ? v.history : []).filter(
-        (h) => !h.visit_uuid || h.visit_uuid !== v.visit_uuid
-      )
+    ? (() => {
+        const embedded = (Array.isArray(v.history) ? v.history : []).filter(
+          (h) => !h.visit_uuid || h.visit_uuid !== v.visit_uuid
+        );
+        if (embedded.length > 0) return embedded;
+        return visits
+          .filter(
+            (other) =>
+              other.abha_id &&
+              other.abha_id === v.abha_id &&
+              other.visit_uuid !== v.visit_uuid &&
+              (other.visit_date || '') <= (v.visit_date || '')
+          )
+          .sort((a, b) => (a.visit_date || '').localeCompare(b.visit_date || ''));
+      })()
     : [];
   const hasCriticalGuardrail = guardrailAlerts.some((a) => a.severity === 'CRITICAL');
 
@@ -1025,7 +1037,7 @@ export default function DoctorQueue({ visits, onVisitsUpdated, lang = 'en' }) {
                           />
                           <div>
                             <span
-                              className={`inline-block px-1.5 py-0.5 rounded text-[10px] font-bold uppercase mr-1.5 ${
+                              className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase mb-1 ${
                                 isCritical
                                   ? 'bg-rose-600 text-white'
                                   : 'bg-amber-600 text-white'
@@ -1033,8 +1045,10 @@ export default function DoctorQueue({ visits, onVisitsUpdated, lang = 'en' }) {
                             >
                               {alert.severity} GUARDRAIL
                             </span>
-                            <span className="font-bold">{alert.title}: </span>
-                            <span>{alert.message}</span>
+                            <div>
+                              <span className="font-bold">{alert.title}: </span>
+                              <span>{alert.message}</span>
+                            </div>
                           </div>
                         </div>
                       );

@@ -92,7 +92,7 @@ export default function IvrReminderModal({
   const resolvedRx = patient?.prescription_text || '';
   const resolvedTaskId = patient?.task_id || patient?.visit_uuid || '';
 
-  const [selectedLang, setSelectedLang] = useState(defaultLang || 'kn');
+  const [selectedLang, setSelectedLang] = useState(defaultLang || 'en');
   const [isPlaying, setIsPlaying] = useState(false);
   const [dtmfChoice, setDtmfChoice] = useState('');
   const [isDispatching, setIsDispatching] = useState(false);
