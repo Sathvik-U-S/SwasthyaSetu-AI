@@ -32,7 +32,7 @@ export const TRANSLATIONS = {
     genderLabel: 'Gender',
     male: 'Male',
     female: 'Female',
-    villageLabel: 'Village Cluster',
+    villageLabel: 'Village',
     step2Title: 'Vitals',
     sysBpLabel: 'Systolic BP (mmHg)',
     diaBpLabel: 'Diastolic BP (mmHg)',
@@ -48,7 +48,7 @@ export const TRANSLATIONS = {
     ashaNotesLabel: 'Symptom Notes',
     voiceNoteBtn: 'Voice Input',
     listeningBtn: 'Listening...',
-    submitBtn: 'Save Offline & Run On-Device AI Triage',
+    submitBtn: 'Save & Run AI Risk Check',
     submittingBtn: 'Running On-Device ONNX XGBoost...',
   },
   kn: {
