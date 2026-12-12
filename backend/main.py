@@ -39,7 +39,15 @@ DB_PATH = "cloud_swasthyasetu.db"
 
 def get_db():
     if USE_POSTGRES:
-        return psycopg2.connect(DATABASE_URL, cursor_factory=RealDictCursor)
+        try:
+            return psycopg2.connect(DATABASE_URL, cursor_factory=RealDictCursor)
+        except psycopg2.OperationalError:
+            fallback_hostaddr = os.getenv("DB_HOSTADDR", "18.136.225.198")
+            return psycopg2.connect(
+                DATABASE_URL,
+                hostaddr=fallback_hostaddr,
+                cursor_factory=RealDictCursor,
+            )
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA journal_mode=WAL")
