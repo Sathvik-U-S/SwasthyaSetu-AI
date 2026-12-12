@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import Tesseract from 'tesseract.js';
 import { FileText, Upload, Sparkles, X, CheckCircle2, Loader2, Cpu } from 'lucide-react';
 
@@ -240,12 +240,6 @@ export default function PrescriptionOcrModal({ isOpen, onClose, onApplyHistory }
             Scan Sample PHC Slip
           </button>
         </div>
-
-        {imageSrc && (
-          <div className="rounded-xl border border-slate-200 overflow-hidden bg-slate-50 max-h-44 flex items-center justify-center">
-            <img src={imageSrc} alt="Prescription slip" className="object-contain max-h-44" />
-          </div>
-        )}
 
         {isScanning && (
           <div className="p-3 rounded-xl bg-teal-50 border border-teal-200 text-xs text-teal-800 space-y-1.5">

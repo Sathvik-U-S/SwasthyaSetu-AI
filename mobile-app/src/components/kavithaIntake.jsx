@@ -446,8 +446,21 @@ export default function KavithaIntake({ onVisitSaved, lang = 'en' }) {
 
   function handleOcrHistoryImported(extracted) {
     setOcrHistoryEntry(extracted);
+    setVitals((prev) => ({
+      ...prev,
+      ...(extracted.systolic_bp ? { systolic_bp: extracted.systolic_bp } : {}),
+      ...(extracted.diastolic_bp ? { diastolic_bp: extracted.diastolic_bp } : {}),
+      ...(extracted.random_glucose ? { random_glucose: extracted.random_glucose } : {}),
+      ...(extracted.prescription
+        ? {
+            symptoms_text: prev.symptoms_text
+              ? `${prev.symptoms_text}; Prior Rx: ${extracted.prescription}`
+              : `Prior Rx: ${extracted.prescription}`,
+          }
+        : {}),
+    }));
     setScanBanner(
-      `OCR Slip Digitized (${extracted.visit_date}): Imported prior BP ${extracted.systolic_bp}/${extracted.diastolic_bp}, Sugar ${extracted.random_glucose}, Rx: ${extracted.prescription}`
+      `OCR Slip Digitized (${extracted.visit_date}): Imported BP ${extracted.systolic_bp}/${extracted.diastolic_bp}, Sugar ${extracted.random_glucose}, Rx: ${extracted.prescription}`
     );
   }
 

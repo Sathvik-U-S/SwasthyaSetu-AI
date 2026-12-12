@@ -77,11 +77,18 @@ const DOC_I18N = {
     allTiers: 'All Tiers',
     bp: 'Blood Pressure',
     sugar: 'Random Sugar',
-    refillOverdue: 'Refill Due',
+    refillOverdue: 'Medicine Gap',
     signedOff: 'Signed Off (HITL Verified)',
     searchPh: 'Search name, ABHA ID, village...',
     rank: 'Rank',
     daysUnit: 'days',
+    queueTitle: 'Dr. Ravi — Patient Queue',
+    clinicalSuggestions: "Clinical Suggestions (Doctor's Decision):",
+    topRiskFactors: 'Top Risk Factors',
+    voiceRxTitle: 'Voice Dictation & Structured Rx Parser',
+    dictateBtn: 'Dictate Rx',
+    demoClipBtn: 'Demo Voice Clip',
+    signIssueBtn: 'Sign & Issue Rx (Dr. Ravi)',
   },
   kn: {
     totalQueue: 'ಒಟ್ಟು ಸರದಿ',
@@ -96,6 +103,13 @@ const DOC_I18N = {
     searchPh: 'ಹೆಸರು, ABHA ID, ಗ್ರಾಮ ಹುಡುಕಿ...',
     rank: 'ಶ್ರೇಣಿ',
     daysUnit: 'ದಿನಗಳು',
+    queueTitle: 'ಡಾ. ರವಿ — ರೋಗಿಗಳ ಸರದಿ',
+    clinicalSuggestions: 'ವೈದ್ಯಕೀಯ ಸಲಹೆಗಳು (ವೈದ್ಯರ ನಿರ್ಧಾರ):',
+    topRiskFactors: 'ಪ್ರಮುಖ ಅಪಾಯದ ಅಂಶಗಳು',
+    voiceRxTitle: 'ಧ್ವನಿ ಔಷಧಿ ಚೀಟಿ (Rx ಪಾರ್ಸರ್)',
+    dictateBtn: 'ಧ್ವನಿ Rx',
+    demoClipBtn: 'ಡೆಮೊ ಧ್ವನಿ',
+    signIssueBtn: 'ಅನುಮೋದಿಸಿ ಮತ್ತು Rx ನೀಡಿ (ಡಾ. ರವಿ)',
   },
   hi: {
     totalQueue: 'कुल कतार',
@@ -110,6 +124,13 @@ const DOC_I18N = {
     searchPh: 'नाम, ABHA ID, गाँव खोजें...',
     rank: 'रैंक',
     daysUnit: 'दिन',
+    queueTitle: 'डॉ. रवि — रोगी कतार',
+    clinicalSuggestions: 'चिकित्सा सुझाव (डॉक्टर का निर्णय):',
+    topRiskFactors: 'प्रमुख जोखिम कारक',
+    voiceRxTitle: 'वॉइस डिक्टेशन और Rx पार्सर',
+    dictateBtn: 'बोलें Rx',
+    demoClipBtn: 'डेमो क्लिप',
+    signIssueBtn: 'हस्ताक्षर करें और Rx दें (डॉ. रवि)',
   },
   ta: {
     totalQueue: 'மொத்த வரிசை',
@@ -138,6 +159,13 @@ const DOC_I18N = {
     searchPh: 'పేరు, ABHA ID, గ్రామం వెతకండి...',
     rank: 'ర్యాంక్',
     daysUnit: 'రోజులు',
+    queueTitle: 'డా. రవి — రోగుల క్యూ',
+    clinicalSuggestions: 'వైద్య సూచనలు (డాక్టర్ నిర్ణయం):',
+    topRiskFactors: 'ప్రధాన ప్రమాద కారకాలు',
+    voiceRxTitle: 'వాయిస్ Rx & పార్సర్',
+    dictateBtn: 'వాయిస్ Rx',
+    demoClipBtn: 'డెమో క్లిప్',
+    signIssueBtn: 'సంతకం & Rx ఇవ్వండి (డా. రవి)',
   },
   mr: {
     totalQueue: 'एकूण रांग',
@@ -166,11 +194,18 @@ const DOC_I18N = {
     searchPh: 'নাম, ABHA ID, গ্রাম খুঁজুন...',
     rank: 'র‍্যাঙ্ক',
     daysUnit: 'দিন',
+    queueTitle: 'ডাঃ রবি — রোগীর সারি',
+    clinicalSuggestions: 'চিকিৎসা পরামর্শ (ডাক্তারের সিদ্ধান্ত):',
+    topRiskFactors: 'প্রধান ঝুঁকির কারণ',
+    voiceRxTitle: 'ভয়েস Rx ও পার্সার',
+    dictateBtn: 'ভয়েস Rx',
+    demoClipBtn: 'ডেমো ক্লিপ',
+    signIssueBtn: 'স্বাক্ষর ও Rx দিন (ডাঃ রবি)',
   },
 };
 
 export default function DoctorQueue({ visits, onVisitsUpdated, lang = 'en' }) {
-  const docT = DOC_I18N[lang] || DOC_I18N.en;
+  const docT = { ...DOC_I18N.en, ...(DOC_I18N[lang] || {}) };
   const [rxDrafts, setRxDrafts] = useState({});
   const [transcripts, setTranscripts] = useState({});
   const [recordingId, setRecordingId] = useState(null);
@@ -431,7 +466,7 @@ export default function DoctorQueue({ visits, onVisitsUpdated, lang = 'en' }) {
             </div>
             <div>
               <h2 className="text-base sm:text-lg font-bold text-slate-900 leading-tight">
-                Dr. Ravi — Patient Queue
+                {docT.queueTitle || 'Dr. Ravi — Patient Queue'}
               </h2>
             </div>
           </div>
@@ -643,7 +678,7 @@ export default function DoctorQueue({ visits, onVisitsUpdated, lang = 'en' }) {
 
             <div className="flex flex-wrap items-center gap-1.5">
               <Filter className="w-3 h-3 text-slate-400 mr-0.5" />
-              {['ALL', 'HIGH', 'MODERATE', 'LOW'].map((tier) => (
+              {['ALL', 'HIGH', 'MODERATE', 'ROUTINE'].map((tier) => (
                 <button
                   key={tier}
                   type="button"
@@ -819,7 +854,7 @@ export default function DoctorQueue({ visits, onVisitsUpdated, lang = 'en' }) {
                   <p className="text-[11px] text-slate-500 mt-0.5">
                     {v.history && v.history.length > 0
                       ? `Delta: ${v.bp_sys_delta >= 0 ? `+${v.bp_sys_delta}` : v.bp_sys_delta}`
-                      : 'Baseline Visit'}
+                      : ''}
                   </p>
                 </div>
 
@@ -835,7 +870,7 @@ export default function DoctorQueue({ visits, onVisitsUpdated, lang = 'en' }) {
                   <p className="text-[11px] text-slate-500 mt-0.5">
                     {v.history && v.history.length > 0
                       ? `Delta: ${v.glucose_delta >= 0 ? `+${v.glucose_delta}` : v.glucose_delta}`
-                      : 'Baseline Visit'}
+                      : ''}
                   </p>
                 </div>
 
@@ -858,7 +893,7 @@ export default function DoctorQueue({ visits, onVisitsUpdated, lang = 'en' }) {
                     {v.spo2}%
                   </p>
                   <p className="text-[11px] text-slate-500 mt-0.5">
-                    {v.spo2 < 95 ? 'Low SpO2 Watch' : 'Normal Range'}
+                    {v.spo2 < 95 ? 'Low SpO2 Watch' : ''}
                   </p>
                 </div>
 
@@ -878,7 +913,7 @@ export default function DoctorQueue({ visits, onVisitsUpdated, lang = 'en' }) {
                     <span className="text-[11px] font-normal text-slate-500">days</span>
                   </p>
                   <p className="text-[11px] text-slate-500 mt-0.5">
-                    {v.days_overdue_refill >= 7 ? 'Adherence Risk' : 'On Track'}
+                    {''}
                   </p>
                 </div>
               </div>
@@ -887,7 +922,7 @@ export default function DoctorQueue({ visits, onVisitsUpdated, lang = 'en' }) {
               {openGuidelineId === v.visit_uuid && (
                 <div className="bg-[#FFF7ED] border border-[#FF6B00]/30 rounded-xl p-3.5 space-y-2 text-xs">
                   <p className="font-bold text-[#FF6B00]">
-                    Clinical Suggestions (Doctor&apos;s Decision):
+                    {docT.clinicalSuggestions}
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {guidelines.map((g, i) => (
@@ -905,7 +940,7 @@ export default function DoctorQueue({ visits, onVisitsUpdated, lang = 'en' }) {
                 <div className="bg-slate-50 rounded-xl p-4 border border-slate-200">
                   <p className="text-xs font-bold text-slate-800 mb-2.5 flex items-center gap-1.5">
                     <BarChart2 className="w-3.5 h-3.5 text-[#FF6B00]" />
-                    Top Risk Factors
+                    {docT.topRiskFactors}
                   </p>
                   {v.shap_drivers && v.shap_drivers.length > 0 ? (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-2.5">
@@ -933,7 +968,7 @@ export default function DoctorQueue({ visits, onVisitsUpdated, lang = 'en' }) {
                   )}
                 </div>
 
-                <VitalsTrendChart history={priorHistory} currentVisit={v} />
+                <VitalsTrendChart history={priorHistory} currentVisit={v} lang={lang} />
               </div>
 
               {/* Offline Voice-to-Prescription & Clinical NER */}
@@ -941,7 +976,7 @@ export default function DoctorQueue({ visits, onVisitsUpdated, lang = 'en' }) {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
                     <FileText className="w-4 h-4 text-[#FF6B00]" />
-                    Voice Dictation &amp; Structured Rx Parser
+                    {docT.voiceRxTitle}
                   </span>
 
                   <div className="flex flex-wrap items-center gap-1.5">
@@ -964,7 +999,7 @@ export default function DoctorQueue({ visits, onVisitsUpdated, lang = 'en' }) {
                         </>
                       ) : (
                         <>
-                          <Mic className="w-3.5 h-3.5" /> Dictate Rx
+                          <Mic className="w-3.5 h-3.5" /> {docT.dictateBtn}
                         </>
                       )}
                     </button>
@@ -983,7 +1018,7 @@ export default function DoctorQueue({ visits, onVisitsUpdated, lang = 'en' }) {
                       }}
                       className="px-3 py-1.5 rounded-md bg-white border border-[#FF6B00]/30 text-[#FF6B00] text-xs font-semibold hover:bg-orange-50 cursor-pointer"
                     >
-                      Demo Voice Clip
+                      {docT.demoClipBtn}
                     </button>
                   </div>
                 </div>
@@ -1093,7 +1128,7 @@ export default function DoctorQueue({ visits, onVisitsUpdated, lang = 'en' }) {
                       </>
                     ) : (
                       <>
-                        <AlertCircle className="w-4 h-4" /> Sign &amp; Issue Rx (Dr. Ravi)
+                        <AlertCircle className="w-4 h-4" /> {docT.signIssueBtn || 'Sign & Issue Rx (Dr. Ravi)'}
                       </>
                     )}
                   </button>
